@@ -140,10 +140,10 @@ async function main() {
     ok: failed.length === 0,
     checks,
     cutoverNotes: [
-      "Design HTML comes from Cursor/Grok models via Automations (AIWP_AI_BACKEND=cursor).",
-      "Create Automations from grok/automations/AIWP-52-intake.md and AIWP-53-cursor-models.md in the Agents Window.",
-      "Intake queues jobs under grok/jobs/pending/; design Automation finalizes with --html (no personal AI keys).",
-      "Deactivate n8n.bestechvision.com workflows and cancel n8n.",
+      "Runtime is Grok scripts only (npm run aiwp:server / aiwp:intake).",
+      "AIWP_AI_BACKEND=cursor + AIWP_DESIGN_MODE=cursor-agent (Grok/Cursor models; no personal AI keys).",
+      "Pending design jobs: npm run aiwp:jobs → process via Automations AIWP-53-cursor-models.",
+      "n8n Docker/Cloud is commented out — do not re-enable unless rolling back.",
     ],
   };
 

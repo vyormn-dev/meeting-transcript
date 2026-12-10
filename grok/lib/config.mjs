@@ -47,8 +47,12 @@ export function loadRuntimeConfig() {
       env("GROK_DESIGN_WEBHOOK_URL") ||
       ""
     ).replace(/\/$/, ""),
-    /** Legacy n8n — disabled unless explicitly set; prefer inline / Grok webhook */
-    n8nBaseUrl: (env("N8N_BASE_URL") || "").replace(/\/$/, ""),
+    /**
+     * Legacy n8n Cloud base URL — intentionally unused.
+     * Kept for verify reporting only; never call n8n webhooks from Grok scripts.
+     */
+    n8nBaseUrl: "",
+    // n8nBaseUrl: (env("N8N_BASE_URL") || "").replace(/\/$/, ""),
     serverPort: Number(env("AIWP_SERVER_PORT", "8787")) || 8787,
     serverHost: env("AIWP_SERVER_HOST", "0.0.0.0"),
     intakeCronMs: Number(env("AIWP_INTAKE_INTERVAL_MS", "300000")) || 300000,
@@ -81,16 +85,18 @@ export function loadRuntimeConfig() {
 export function resolveDesignWebhookUrl(cfg) {
   if (cfg.designMode === "inline") return "";
   if (cfg.designWebhookUrl) return cfg.designWebhookUrl;
-  if (cfg.n8nBaseUrl) {
-    return `${cfg.n8nBaseUrl}/webhook/aiwp/transcript-to-website-design`;
-  }
+  // Legacy n8n webhook (disabled):
+  // if (cfg.n8nBaseUrl) {
+  //   return `${cfg.n8nBaseUrl}/webhook/aiwp/transcript-to-website-design`;
+  // }
   return "";
 }
 
 export function useInlineDesign(cfg) {
   if (cfg.designMode === "webhook" || cfg.designMode === "cursor-agent") return false;
   if (cfg.designMode === "inline") return true;
-  return !cfg.designWebhookUrl && !cfg.n8nBaseUrl && cfg.aiBackend !== "cursor";
+  // Default to inline Grok design when no webhook is configured
+  return !cfg.designWebhookUrl && cfg.aiBackend !== "cursor";
 }
 
 export function useCursorAgentDesign(cfg) {

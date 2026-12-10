@@ -62,12 +62,19 @@ const server = http.createServer(async (req, res) => {
   }
 
   try {
-    if (req.method === "GET" && path === "/health") {
+    if (req.method === "GET" && (path === "/" || path === "/health")) {
       send(res, 200, {
         ok: true,
         runtime: "grok-aiwp",
         designMode: cfg.designMode,
+        aiBackend: cfg.aiBackend,
         intakeIntervalMs: cfg.intakeCronMs,
+        endpoints: {
+          health: "GET /health",
+          intake: "POST /run/intake",
+          design: "POST /webhook/aiwp/transcript-to-website-design",
+          manual: "POST /webhook/manual-transcript-upload",
+        },
       });
       return;
     }
@@ -80,7 +87,7 @@ const server = http.createServer(async (req, res) => {
         clientEmail: body.clientEmail || null,
         designProvider: body.designProvider || null,
       });
-      // Continue async after accept (n8n Respond Accepted parity)
+      // Continue async after accept (202 Accepted)
       setImmediate(() => {
         runDesign(body)
           .then((out) => console.log("[design]", JSON.stringify({ ok: out.ok, mode: out.mode })))
@@ -114,7 +121,7 @@ server.listen(port, host, () => {
     JSON.stringify(
       {
         ok: true,
-        message: "Grok AIWP server (n8n replacement)",
+        message: "Grok AIWP server",
         listen: `http://${host}:${port}`,
         health: `http://127.0.0.1:${port}/health`,
         designWebhook: `http://127.0.0.1:${port}/webhook/aiwp/transcript-to-website-design`,

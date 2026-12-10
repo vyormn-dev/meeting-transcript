@@ -83,20 +83,26 @@ function validatePayload(body, cfg) {
 }
 
 async function loadApprovedDesign(sb, clientEmail) {
-  const rows = await sb.get(
-    "design_concepts",
-    `client_email=eq.${encodeURIComponent(clientEmail)}&select=${encodeURIComponent(
-      "id,status,approval_status,provider,prototype_html,design_spec,version_number,design_version_label,updated_at,created_at",
-    )}&order=updated_at.desc&limit=10`,
-  );
-  const list = Array.isArray(rows) ? rows : [];
-  return (
-    list.find(
-      (r) =>
-        r.prototype_html &&
-        (["approved", "ready"].includes(r.status) || r.approval_status === "approved"),
-    ) || null
-  );
+  try {
+    const rows = await sb.get(
+      "design_concepts",
+      `client_email=eq.${encodeURIComponent(clientEmail)}&select=${encodeURIComponent(
+        "id,status,approval_status,provider,prototype_html,design_spec,version_number,design_version_label,updated_at,created_at",
+      )}&order=updated_at.desc&limit=10`,
+    );
+    const list = Array.isArray(rows) ? rows : [];
+    return (
+      list.find(
+        (r) =>
+          r.prototype_html &&
+          (["approved", "ready"].includes(r.status) || r.approval_status === "approved"),
+      ) || null
+    );
+  } catch (e) {
+    // Intake Supabase may not have design_concepts (lives on AIwebsite) — continue without surgical mode
+    console.warn("[design] loadApprovedDesign skipped:", String(e?.message || e));
+    return null;
+  }
 }
 
 async function collectClientAssets(drive, ctx) {

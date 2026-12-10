@@ -13,7 +13,8 @@
     "aiwp:export-transcript": "node grok/aiwp-export-transcript.mjs",
     "aiwp:verify": "node grok/verify-cutover.mjs",
     "aiwp:intake:dry": "node grok/aiwp-intake.mjs --dry-run",
-    "aiwp:design:dry": "node grok/aiwp-design.mjs --dry-run"
+    "aiwp:design:dry": "node grok/aiwp-design.mjs --dry-run",
+    "aiwp:jobs": "node grok/scripts/list-design-jobs.mjs"
   },
   "dependencies": {
     "googleapis": "^144.0.0"

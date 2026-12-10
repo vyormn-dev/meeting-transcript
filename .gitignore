@@ -9,6 +9,7 @@ grok/jobs/pending/
 grok/jobs/done/
 grok/jobs/_transcript.txt
 grok/jobs/_*.html
+grok/jobs/_cloud_secrets.env
 *.pem
 *.key
 .DS_Store
