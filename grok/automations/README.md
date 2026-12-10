@@ -1,9 +1,10 @@
 # Create the two Grok Automations
 
-The Automations editor handoff from chat requires the **Agents Window**. Use these drafts there:
+The Automations editor handoff from chat requires the **Agents Window**. Prefer the **one-shot hands-off** automation:
 
-1. [`AIWP-52-intake.md`](AIWP-52-intake.md) — cron every 5 minutes → `npm run aiwp:intake`
-2. [`AIWP-53-design.md`](AIWP-53-design.md) — webhook → `node grok/aiwp-design.mjs --payload …`
+1. [`AIWP-full-pipeline.md`](AIWP-full-pipeline.md) — cron every 5 minutes → intake + 3 Cursor/Grok designs + Figma + Design Review  
+2. [`AIWP-52-intake.md`](AIWP-52-intake.md) — intake only (optional split)  
+3. [`AIWP-53-cursor-models.md`](AIWP-53-cursor-models.md) — design jobs only (optional split)
 
 ## Checklist after creating them
 
