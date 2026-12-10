@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Premium Real Estate Website</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --neon-green: #39ff14;
+      --golden: #ffd700;
+      --black: #101010;
+      --white: #fff;
+      --footer-bg: #181818;
+      --footer-link: #fff;
+      --footer-link-hover: var(--neon-green);
+      --transition: 0.2s cubic-bezier(.4,0,.2,1);
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Montserrat', Arial, sans-serif;
+      background: var(--black);
+      color: var(--white);
+      min-height: 100%;
+      box-sizing: border-box;
+    }
+    a {
+      color: inherit;
+      text-decoration: none;
+      transition: color var(--transition);
+    }
+    /* NAVBAR */
+    .navbar {
+      width: 100%;
+      background: rgba(16,16,16,0.95);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2rem;
+      height: 72px;
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 100;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+    .navbar-logo {
+      display: flex;
+      align-items: center;
+      font-weight: 800;
+      font-size: 1.5rem;
+      color: var(--neon-green);
+      letter-spacing: 1px;
+      user-select: none;
+    }
+    .navbar-logo::before {
+      content: '';
+      display: inline-block;
+      width: 38px;
+      height: 38px;
+      background: linear-gradient(135deg, var(--neon-green) 60%, var(--golden) 100%);
+      border-radius: 8px;
+      margin-right: 12px;
+      box-shadow: 0 2px 8px rgba(57,255,20,0.15);
+    }
+    .navbar-links {
+      display: flex;
+      gap: 2rem;
+      align-items: center;
+    }
+    .navbar-link {
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--white);
+      padding: 8px 0;
+      border-bottom: 2px solid transparent;
+      transition: color var(--transition), border-color var(--transition);
+      cursor: pointer;
+    }
+    .navbar-link.active,
+    .navbar-link:hover {
+      color: var(--neon-green);
+      border-bottom: 2px solid var(--neon-green);
+    }
+    .navbar-menu-btn {
+      display: none;
+      background: none;
+      border: none;
+      color: var(--white);
+      font-size: 2rem;
+      cursor: pointer;
+      padding: 0 8px;
+    }
+    /* HERO */
+    .hero {
+      position: relative;
+      min-height: 60vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+      margin-top: 72px;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      z-index: 0;
+    }
+    .hero-overlay {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: linear-gradient(120deg, rgba(16,16,16,0.88) 70%, rgba(16,16,16,0.6) 100%);
+      z-index: 1;
+    }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      color: var(--white);
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 2rem 1rem;
+    }
+    .hero-title {
+      font-size: 2.6rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      margin-bottom: 1rem;
+      color: var(--neon-green);
+      text-shadow: 0 4px 24px rgba(0,0,0,0.25);
+    }
+    .hero-subtitle {
+      font-size: 1.25rem;
+      font-weight: 400;
+      margin-bottom: 2rem;
+      color: var(--white);
+      text-shadow: 0 2px 8px rgba(0,0,0,0.18);
+    }
+    .hero-btn {
+      background: linear-gradient(90deg, var(--neon-green), var(--golden));
+      color: var(--black);
+      font-weight: 700;
+      font-size: 1.1rem;
+      border: none;
+      border-radius: 6px;
+      padding: 0.85em 2.2em;
+      cursor: pointer;
+      box-shadow: 0 2px 16px rgba(39,255,20,0.13);
+      transition: background var(--transition), color var(--transition), box-shadow var(--transition);
+    }
+    .hero-btn:hover {
+      background: linear-gradient(90deg, var(--golden), var(--neon-green));
+      color: var(--black);
+      box-shadow: 0 4px 24px rgba(255,215,0,0.18);
+    }
+    /* FEATURED HOUSES */
+    .section {
+      padding: 3.5rem 1rem 2.5rem 1rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .section-title {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--golden);
+      margin-bottom: 2rem;
+      text-align: center;
+      letter-spacing: 0.5px;
+    }
+    .houses-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 2rem;
+      margin-bottom: 1rem;
+    }
+    .house-card {
+      background: #181818;
+      border-radius: 14px;
+      box-shadow: 0 2px 16px rgba(16,16,16,0.13);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: box-shadow var(--transition), transform var(--transition);
+      position: relative;
+    }
+    .house-card:hover {
+      box-shadow: 0 8px 32px rgba(57,255,20,0.13), 0 2px 16px rgba(255,215,0,0.09);
+      transform: translateY(-4px) scale(1.01);
+    }
+    .house-img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      display: block;
+      background: #222;
+    }
+    .house-card-content {
+      padding: 1.2rem 1.1rem 1.1rem 1.1rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .house-title {
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: var(--neon-green);
+      margin-bottom: 0.3rem;
+    }
+    .house-location {
+      font-size: 0.98rem;
+      color: #d1d1d1;
+      margin-bottom: 0.8rem;
+    }
+    .house-price {
+      font-size: 1.13rem;
+      font-weight: 600;
+      color: var(--golden);
+      margin-bottom: 1.1rem;
+    }
+    .house-card-actions {
+      display: flex;
+      gap: 0.7rem;
+      align-items: center;
+    }
+    .btn {
+      display: inline-block;
+      font-weight: 600;
+      font-size: 1rem;
+      border: none;
+      border-radius: 5px;
+      padding: 0.65em 1.3em;
+      cursor: pointer;
+      transition: background var(--transition), color var(--transition), box-shadow var(--transition);
+      background: var(--neon-green);
+      color: var(--black);
+      box-shadow: 0 2px 8px rgba(57,255,20,0.08);
+    }
+    .btn:hover {
+      background: var(--golden);
+      color: var(--black);
+      box-shadow: 0 4px 16px rgba(255,215,0,0.14);
+    }
+    .btn-secondary {
+      background: transparent;
+      color: var(--golden);
+      border: 2px solid var(--golden);
+      box-shadow: none;
+    }
+    .btn-secondary:hover {
+      background: var(--golden);
+      color: var(--black);
+    }
+    /* FAQ */
+    .faq-section {
+      background: var(--golden);
+      color: var(--black);
+      padding: 3.5rem 1rem 2.5rem 1rem;
+      margin: 0;
+    }
+    .faq-title {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 2rem;
+      text-align: center;
+      letter-spacing: 0.5px;
+      color: var(--black);
+    }
+    .faq-list {
+      max-width: 800px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    .faq-item {
+      background: #fffbe6;
+      border-radius: 10px;
+      padding: 1.2rem 1.3rem;
+      box-shadow: 0 2px 12px rgba(255,215,0,0.09);
+    }
+    .faq-q {
+      font-weight: 700;
+      font-size: 1.08rem;
+      margin-bottom: 0.5rem;
+      color: var(--black);
+    }
+    .faq-a {
+      font-size: 1rem;
+      color: #222;
+    }
+    /* ABOUT US */
+    .about-section {
+      max-width: 800px;
+      margin: 90px auto 0 auto;
+      padding: 2.5rem 1rem 2.5rem 1rem;
+      background: #181818;
+      border-radius: 14px;
+      box-shadow: 0 2px 16px rgba(16,16,16,0.13);
+      color: var(--white);
+    }
+    .about-title {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--golden);
+      margin-bottom: 1.5rem;
+      text-align: center;
+    }
+    .about-content {
+      font-size: 1.13rem;
+      line-height: 1.7;
+      color: #eaeaea;
+      text-align: center;
+    }
+    /* CONTACT US */
+    .contact-section {
+      max-width: 900px;
+      margin: 90px auto 0 auto;
+      padding: 2.5rem 1rem 2.5rem 1rem;
+      background: #181818;
+      border-radius: 14px;
+      box-shadow: 0 2px 16px rgba(16,16,16,0.13);
+      color: var(--white);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2.5rem;
+      justify-content: space-between;
+    }
+    .contact-form {
+      flex: 1 1 320px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+    .contact-form label {
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+      color: var(--golden);
+    }
+    .contact-form input,
+    .contact-form textarea {
+      padding: 0.7em 1em;
+      border-radius: 6px;
+      border: 1px solid #333;
+      background: #222;
+      color: var(--white);
+      font-size: 1rem;
+      font-family: inherit;
+      resize: none;
+      transition: border-color var(--transition);
+    }
+    .contact-form input:focus,
+    .contact-form textarea:focus {
+      border-color: var(--neon-green);
+      outline: none;
+    }
+    .contact-form button {
+      align-self: flex-start;
+      margin-top: 0.5rem;
+    }
+    .contact-details {
+      flex: 1 1 280px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      justify-content: flex-start;
+    }
+    .contact-details-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--golden);
+      margin-bottom: 0.5rem;
+    }
+    .contact-details-list {
+      font-size: 1.05rem;
+      color: #eaeaea;
+      line-height: 1.7;
+    }
+    .contact-map {
+      width: 100%;
+      height: 220px;
+      border-radius: 10px;
+      border: none;
+      margin-top: 1.2rem;
+      box-shadow: 0 2px 12px rgba(16,16,16,0.10);
+    }
+    /* HOUSE DETAIL */
+    .house-detail-section {
+      max-width: 900px;
+      margin: 90px auto 0 auto;
+      padding: 2.5rem 1rem 2.5rem 1rem;
+      background: #181818;
+      border-radius: 14px;
+      box-shadow: 0 2px 16px rgba(16,16,16,0.13);
+      color: var(--white);
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+    .house-detail-img {
+      width: 100%;
+      max-height: 340px;
+      object-fit: cover;
+      border-radius: 10px;
+      background: #222;
+      margin-bottom: 1.5rem;
+    }
+    .house-detail-title {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--neon-green);
+      margin-bottom: 0.5rem;
+    }
+    .house-detail-location {
+      font-size: 1.1rem;
+      color: #d1d1d1;
+      margin-bottom: 1.2rem;
+    }
+    .house-detail-info {
+      font-size: 1.13rem;
+      color: #eaeaea;
+      margin-bottom: 1.2rem;
+      line-height: 1.7;
+    }
+    .house-detail-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2.2rem;
+      margin-bottom: 1.5rem;
+    }
+    .house-detail-list-item {
+      font-size: 1.05rem;
+      color: var(--golden);
+      font-weight: 600;
+      background: #222;
+      padding: 0.7em 1.2em;
+      border-radius: 7px;
+      margin-bottom: 0.5rem;
+    }
+    .house-detail-back {
+      align-self: flex-start;
+    }
+    /* FOOTER */
+    .footer {
+      background: var(--footer-bg);
+      color: var(--footer-link);
+      padding: 3rem 1rem 2rem 1rem;
+      margin-top: 3rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2.5rem;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-top: 3px solid var(--golden);
+    }
+    .footer-col {
+      flex: 1 1 220px;
+      min-width: 0;
+      margin-bottom: 1.5rem;
+    }
+    .footer-logo {
+      font-weight: 800;
+      font-size: 1.4rem;
+      color: var(--neon-green);
+      letter-spacing: 1px;
+      display: flex;
+      align-items: center;
+      margin-bottom: 1.2rem;
+    }
+    .footer-logo::before {
+      content: '';
+      display: inline-block;
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, var(--neon-green) 60%, var(--golden) 100%);
+      border-radius: 8px;
+      margin-right: 10px;
+      box-shadow: 0 2px 8px rgba(57,255,20,0.13);
+    }
+    .footer-links {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      margin-bottom: 1.2rem;
+    }
+    .footer-link {
+      color: var(--footer-link);
+      font-size: 1.05rem;
+      font-weight: 600;
+      transition: color var(--transition);
+      cursor: pointer;
+      width: fit-content;
+    }
+    .footer-link:hover {
+      color: var(--footer-link-hover);
+    }
+    .footer-socials {
+      display: flex;
+      gap: 1.2rem;
+      margin-top: 0.7rem;
+    }
+    .footer-social {
+      width: 38px;
+      height: 38px;
+      background: #222;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--golden);
+      font-size: 1.4rem;
+      transition: background var(--transition), color var(--transition);
+      cursor: pointer;
+    }
+    .footer-social:hover {
+      background: var(--golden);
+      color: var(--black);
+    }
+    .footer-contact {
+      font-size: 1.05rem;
+      color: #eaeaea;
+      margin-bottom: 0.7rem;
+      line-height: 1.7;
+    }
+    .footer-bottom {
+      width: 100%;
+      text-align: center;
+      color: #aaa;
+      font-size: 0.98rem;
+      margin-top: 1.5rem;
+      letter-spacing: 0.2px;
+    }
+    /* MOBILE */
+    @media (max-width: 960px) {
+      .section, .about-section, .contact-section, .house-detail-section {
+        max-width: 98vw;
+        padding: 2.2rem 0.5rem 2rem 0.5rem;
+      }
+      .footer {
+        flex-direction: column;
+        gap: 1.5rem;
+        align-items: flex-start;
+      }
+      .contact-section {
+        flex-direction: column;
+        gap: 2rem;
+      }
+    }
+    @media (max-width: 640px) {
+      .navbar {
+        padding: 0 1rem;
+        height: 62px;
+      }
+      .navbar-links {
+        display: none;
+        position: absolute;
+        top: 62px;
+        left: 0;
+        width: 100vw;
+        background: #181818;
+        flex-direction: column;
+        gap: 0;
+        box-shadow: 0 2px 16px rgba(16,16,16,0.13);
+        z-index: 99;
+      }
+      .navbar-links.open {
+        display: flex;
+      }
+      .navbar-link {
+        padding: 1.1rem 0;
+        border-bottom: 1px solid #222;
+        width: 100vw;
+        text-align: center;
+      }
+      .navbar-menu-btn {
+        display: block;
+      }
+      .hero-content {
+        padding: 1.2rem 0.5rem;
+      }
+      .hero-title {
+        font-size: 1.5rem;
+      }
+      .section-title, .faq-title, .about-title {
+        font-size: 1.3rem;
+      }
+      .houses-grid {
+        grid-template-columns: 1fr;
+        gap: 1.2rem;
+      }
+      .house-img {
+        height: 170px;
+      }
+      .footer {
+        padding: 2rem 0.5rem 1.2rem 0.5rem;
+      }
+      .footer-logo {
+        font-size: 1.1rem;
+      }
+      .footer-social {
+        width: 32px;
+        height: 32px;
+        font-size: 1.1rem;
+      }
+      .about-section, .contact-section, .house-detail-section {
+        margin-top: 70px;
+        padding: 1.2rem 0.3rem 1.2rem 0.3rem;
+      }
+      .house-detail-img {
+        max-height: 180px;
+      }
+    }
+    @media (max-width: 390px) {
+      html, body {
+        font-size: 15px;
+      }
+      .navbar {
+        padding: 0 0.3rem;
+      }
+      .footer {
+        padding: 1.2rem 0.1rem 0.8rem 0.1rem;
+      }
+      .about-section, .contact-section, .house-detail-section {
+        padding: 0.6rem 0.1rem 0.6rem 0.1rem;
+      }
+    }
+  </style>
+<style id="aiwp-page-fallback">.page{display:none!important}.page.active,.page.is-active{display:block!important}html:not(.aiwp-routed) #home,html:not(.aiwp-routed) #page-home{display:block!important}</style></head>
+<body>
+<style id="aiwp-figma-banner">
+  .aiwp-figma-banner{position:sticky;top:0;z-index:99999;padding:18px 24px;background:#111827;color:#f8fafc;font-family:Inter,Arial,sans-serif;border-bottom:4px solid #38bdf8}
+  .aiwp-figma-banner small{display:block;opacity:.7;letter-spacing:.12em;text-transform:uppercase;font-size:11px}
+  .aiwp-figma-banner strong{display:block;margin-top:6px;font-size:26px}
+</style>
+<div class="aiwp-figma-banner"><small>AIWP design concept</small><strong>ChatGPT · gpt-4.1</strong></div>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="navbar-logo" onclick="routeTo('home')" style="cursor:pointer;">EstatePro</div>
+    <button class="navbar-menu-btn" aria-label="Open menu" onclick="toggleMenu()">&#9776;</button>
+    <div class="navbar-links" id="navbarLinks">
+      <a class="navbar-link" href="#home" data-route="home">Home</a>
+      <a class="navbar-link" href="#about" data-route="about">About</a>
+      <a class="navbar-link" href="#contact" data-route="contact">Contact Us</a>
+    </div>
+  </nav>
+
+  <!-- PAGES -->
+  <main>
+    <!-- HOME PAGE -->
+    <section id="page-home" style="display:block;">
+      <!-- HERO -->
+      <div class="hero">
+        <img class="hero-bg" src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80" alt="Luxury House">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+          <h1 class="hero-title">Discover Your Dream Home</h1>
+          <div class="hero-subtitle">Premium properties. Unmatched service. Find your perfect place with EstatePro.</div>
+          <button class="hero-btn" onclick="scrollToSection('featured-houses')">Browse Featured Houses</button>
+        </div>
+      </div>
+      <!-- FEATURED HOUSES -->
+      <div class="section" id="featured-houses">
+        <h2 class="section-title">Featured Houses</h2>
+        <div class="houses-grid">
+          <!-- House 1 -->
+          <div class="house-card">
+            <img class="house-img" src="https://images.unsplash.com/photo-1464983953574-0892a716854b?auto=format&fit=crop&w=600&q=80" alt="Modern Villa">
+            <div class="house-card-content">
+              <div>
+                <div class="house-title">Modern Villa</div>
+                <div class="house-location">Beverly Hills, CA</div>
+                <div class="house-price">$4,200,000</div>
+              </div>
+              <div class="house-card-actions">
+                <button class="btn" onclick="routeTo('house1')">View Details</button>
+                <button class="btn btn-secondary">Add to Cart</button>
+              </div>
+            </div>
+          </div>
+          <!-- House 2 -->
+          <div class="house-card">
+            <img class="house-img" src="https://images.unsplash.com/photo-1507089947368-19c1da9775ae?auto=format&fit=crop&w=600&q=80" alt="Lakefront Mansion">
+            <div class="house-card-content">
+              <div>
+                <div class="house-title">Lakefront Mansion</div>
+                <div class="house-location">Lake Tahoe, NV</div>
+                <div class="house-price">$3,750,000</div>
+              </div>
+              <div class="house-card-actions">
+                <button class="btn" onclick="routeTo('house2')">View Details</button>
+                <button class="btn btn-secondary">Add to Cart</button>
+              </div>
+            </div>
+          </div>
+          <!-- House 3 -->
+          <div class="house-card">
+            <img class="house-img" src="https://images.unsplash.com/photo-1512918728675-ed5a9ecdebfd?auto=format&fit=crop&w=600&q=80" alt="Urban Penthouse">
+            <div class="house-card-content">
+              <div>
+                <div class="house-title">Urban Penthouse</div>
+                <div class="house-location">Manhattan, NY</div>
+                <div class="house-price">$5,600,000</div>
+              </div>
+              <div class="house-card-actions">
+                <button class="btn" onclick="routeTo('house3')">View Details</button>
+                <button class="btn btn-secondary">Add to Cart</button>
+              </div>
+            </div>
+          </div>
+          <!-- House 4 -->
+          <div class="house-card">
+            <img class="house-img" src="https://images.unsplash.com/photo-1523217582562-09d0def993a6?auto=format&fit=crop&w=600&q=80" alt="Coastal Retreat">
+            <div class="house-card-content">
+              <div>
+                <div class="house-title">Coastal Retreat</div>
+                <div class="house-location">Malibu, CA</div>
+                <div class="house-price">$6,900,000</div>
+              </div>
+              <div class="house-card-actions">
+                <button class="btn" onclick="routeTo('house4')">View Details</button>
+                <button class="btn btn-secondary">Add to Cart</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- FAQ -->
+      <div class="faq-section">
+        <h2 class="faq-title">Frequently Asked Questions</h2>
+        <div class="faq-list">
+          <div class="faq-item">
+            <div class="faq-q">How do I schedule a viewing?</div>
+            <div class="faq-a">Simply use the contact form on our Contact Us page or call us directly. Our agents will arrange a private tour at your convenience.</div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-q">Are all properties verified?</div>
+            <div class="faq-a">Yes, every listing on EstatePro is thoroughly vetted and verified by our team for authenticity and legal compliance.</div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-q">Can I get assistance with financing?</div>
+            <div class="faq-a">Absolutely. Our in-house experts can guide you through mortgage options and connect you with trusted financial partners.</div>
+          </div>
+        </div>
+      </div>
+      <!-- FOOTER -->
+      <footer class="footer">
+        <div class="footer-col">
+          <div class="footer-logo">EstatePro</div>
+          <div class="footer-contact">
+            123 Golden Avenue, Beverly Hills, CA 90210<br>
+            Phone: (310) 555-0199<br>
+            Email: muhammadtaha3626@gmail.com
+          </div>
+        </div>
+        <div class="footer-col">
+          <div class="footer-links">
+            <a class="footer-link" href="#home" onclick="routeTo('home')">Home</a>
+            <a class="footer-link" href="#about" onclick="routeTo('about')">About</a>
+            <a class="footer-link" href="#contact" onclick="routeTo('contact')">Contact Us</a>
+          </div>
+          <div class="footer-socials">
+            <a class="footer-social" href="https://facebook.com/" target="_self" aria-label="Facebook">
+              <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M22.675 0h-21.35C.595 0 0 .592 0 1.326v21.348C0 23.406.595 24 1.325 24H12.82v-9.294H9.692V11.01h3.128V8.413c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.797.143v3.24l-1.918.001c-1.504 0-1.797.715-1.797 1.763v2.313h3.587l-.467 3.696h-3.12V24h6.116c.73 0 1.325-.594 1.325-1.326V1.326C24 .592 23.405 0 22.675 0"/></svg>
+            </a>
+            <a class="footer-social" href="https://twitter.com/" target="_self" aria-label="Twitter">
+              <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M24 4.557a9.93 9.93 0 0 1-2.828.775 4.932 4.932 0 0 0 2.165-2.724c-.951.564-2.005.974-3.127 1.195a4.916 4.916 0 0 0-8.38 4.482C7.691 8.095 4.066 6.13 1.64 3.161c-.542.93-.856 2.011-.857 3.17 0 2.188 1.115 4.116 2.823 5.247a4.904 4.904 0 0 1-2.229-.616c-.054 2.281 1.581 4.415 3.949 4.89a4.936 4.936 0 0 1-2.224.084c.627 1.956 2.444 3.377 4.6 3.417A9.867 9.867 0 0 1 0 21.543a13.94 13.94 0 0 0 7.548 2.209c9.057 0 14.009-7.496 14.009-13.986 0-.213-.005-.425-.014-.636A9.936 9.936 0 0 0 24 4.557z"/></svg>
+            </a>
+            <a class="footer-social" href="https://instagram.com/" target="_self" aria-label="Instagram">
+              <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 1.366.062 2.633.334 3.608 1.308.974.974 1.246 2.241 1.308 3.608.058 1.266.07 1.646.07 4.85s-.012 3.584-.07 4.85c-.062 1.366-.334 2.633-1.308 3.608-.974.974-2.241 1.246-3.608 1.308-1.266.058-1.646.07-4.85.07s-3.584-.012-4.85-.07c-1.366-.062-2.633-.334-3.608-1.308-.974-.974-1.246-2.241-1.308-3.608C2.175 15.647 2.163 15.267 2.163 12s.012-3.584.07-4.85c.062-1.366.334-2.633 1.308-3.608.974-.974 2.241-1.246 3.608-1.308C8.416 2.175 8.796 2.163 12 2.163zm0-2.163C8.741 0 8.332.013 7.052.072 5.775.13 4.602.388 3.635 1.355 2.669 2.322 2.412 3.495 2.354 4.772.013 8.332 0 8.741 0 12c0 3.259.013 3.668.072 4.948.058 1.277.316 2.45 1.283 3.417.967.967 2.14 1.225 3.417 1.283C8.332 23.987 8.741 24 12 24s3.668-.013 4.948-.072c1.277-.058 2.45-.316 3.417-1.283.967-.967 1.225-2.14 1.283-3.417.059-1.28.072-1.689.072-4.948 0-3.259-.013-3.668-.072-4.948-.058-1.277-.316-2.45-1.283-3.417-.967-.967-2.14-1.225-3.417-1.283C15.668.013 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zm0 10.162a3.999 3.999 0 1 1 0-7.998 3.999 3.999 0 0 1 0 7.998zm6.406-11.845a1.44 1.44 0 1 0 0 2.88 1.44 1.44 0 0 0 0-2.88z"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <div class="footer-contact">
+            <strong>Business Hours:</strong><br>
+            Mon - Fri: 9:00am - 7:00pm<br>
+            Sat: 10:00am - 4:00pm
+          </div>
+        </div>
+        <div class="footer-bottom">
+          &copy; 2024 EstatePro. All rights reserved.
+        </div>
+      </footer>
+    </section>
+
+    <!-- HOUSE DETAIL PAGES -->
+    <!-- House 1 -->
+    <section id="page-house1" style="display:none;">
+      <div class="house-detail-section">
+        <img class="house-detail-img" src="https://images.unsplash.com/photo-1464983953574-0892a716854b?auto=format&fit=crop&w=900&q=80" alt="Modern Villa">
+        <div class="house-detail-title">Modern Villa</div>
+        <div class="house-detail-location">Beverly Hills, CA</div>
+        <div class="house-detail-info">
+          Experience luxury living in this contemporary villa featuring 5 bedrooms, 6 bathrooms, a private pool, and panoramic city views. Designed with open-concept living spaces, floor-to-ceiling windows, and premium finishes throughout.
+        </div>
+        <div class="house-detail-list">
+          <div class="house-detail-list-item">Price: $4,200,000</div>
+          <div class="house-detail-list-item">Bedrooms: 5</div>
+          <div class="house-detail-list-item">Bathrooms: 6</div>
+          <div class="house-detail-list-item">Area: 6,500 sq ft</div>
+          <div class="house-detail-list-item">Garage: 3 cars</div>
+          <div class="house-detail-list-item">Private Pool</div>
+        </div>
+        <button class="btn house-detail-back" onclick="routeTo('home')">Back to Listings</button>
+      </div>
+    </section>
+    <!-- House 2 -->
+    <section id="page-house2" style="display:none;">
+      <div class="house-detail-section">
+        <img class="house-detail-img" src="https://images.unsplash.com/photo-1507089947368-19c1da9775ae?auto=format&fit=crop&w=900&q=80" alt="Lakefront Mansion">
+        <div class="house-detail-title">Lakefront Mansion</div>
+        <div class="house-detail-location">Lake Tahoe, NV</div>
+        <div class="house-detail-info">
+          This stunning mansion sits on the shores of Lake Tahoe, offering 7 bedrooms, 8 bathrooms, a private dock, and breathtaking lake views. Enjoy a gourmet kitchen, home theater, and expansive outdoor entertaining areas.
+        </div>
+        <div class="house-detail-list">
+          <div class="house-detail-list-item">Price: $3,750,000</div>
+          <div class="house-detail-list-item">Bedrooms: 7</div>
+          <div class="house-detail-list-item">Bathrooms: 8</div>
+          <div class="house-detail-list-item">Area: 8,200 sq ft</div>
+          <div class="house-detail-list-item">Private Dock</div>
+          <div class="house-detail-list-item">Home Theater</div>
+        </div>
+        <button class="btn house-detail-back" onclick="routeTo('home')">Back to Listings</button>
+      </div>
+    </section>
+    <!-- House 3 -->
+    <section id="page-house3" style="display:none;">
+      <div class="house-detail-section">
+        <img class="house-detail-img" src="https://images.unsplash.com/photo-1512918728675-ed5a9ecdebfd?auto=format&fit=crop&w=900&q=80" alt="Urban Penthouse">
+        <div class="house-detail-title">Urban Penthouse</div>
+        <div class="house-detail-location">Manhattan, NY</div>
+        <div class="house-detail-info">
+          A breathtaking penthouse in the heart of Manhattan, featuring 4 bedrooms, 5 bathrooms, a wraparound terrace, and floor-to-ceiling windows with skyline views. Includes a chef's kitchen and private elevator access.
+        </div>
+        <div class="house-detail-list">
+          <div class="house-detail-list-item">Price: $5,600,000</div>
+          <div class="house-detail-list-item">Bedrooms: 4</div>
+          <div class="house-detail-list-item">Bathrooms: 5</div>
+          <div class="house-detail-list-item">Area: 4,300 sq ft</div>
+          <div class="house-detail-list-item">Terrace: 1,000 sq ft</div>
+          <div class="house-detail-list-item">Private Elevator</div>
+        </div>
+        <button class="btn house-detail-back" onclick="routeTo('home')">Back to Listings</button>
+      </div>
+    </section>
+    <!-- House 4 -->
+    <section id="page-house4" style="display:none;">
+      <div class="house-detail-section">
+        <img class="house-detail-img" src="https://images.unsplash.com/photo-1523217582562-09d0def993a6?auto=format&fit=crop&w=900&q=80" alt="Coastal Retreat">
+        <div class="house-detail-title">Coastal Retreat</div>
+        <div class="house-detail-location">Malibu, CA</div>
+        <div class="house-detail-info">
+          Escape to this serene coastal retreat with 6 bedrooms, 7 bathrooms, direct beach access, and sweeping ocean views. Features include a spa, infinity pool, and expansive decks for entertaining.
+        </div>
+        <div class="house-detail-list">
+          <div class="house-detail-list-item">Price: $6,900,000</div>
+          <div class="house-detail-list-item">Bedrooms: 6</div>
+          <div class="house-detail-list-item">Bathrooms: 7</div>
+          <div class="house-detail-list-item">Area: 7,800 sq ft</div>
+          <div class="house-detail-list-item">Infinity Pool</div>
+          <div class="house-detail-list-item">Direct Beach Access</div>
+        </div>
+        <button class="btn house-detail-back" onclick="routeTo('home')">Back to Listings</button>
+      </div>
+    </section>
+
+    <!-- ABOUT US PAGE -->
+    <section id="page-about" style="display:none;">
+      <div class="about-section">
+        <h2 class="about-title">About EstatePro</h2>
+        <div class="about-content">
+          Established in 2012, EstatePro is a premium real estate agency dedicated to connecting discerning buyers with the finest properties across the United States. <br><br>
+          Our team of experienced professionals is passionate about delivering exceptional service, personalized guidance, and a seamless buying experience. Whether you're searching for a luxury villa, a city penthouse, or a tranquil retreat, we are committed to helping you find your dream home.<br><br>
+          At EstatePro, integrity, transparency, and client satisfaction are at the heart of everything we do.
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT US PAGE -->
+    <section id="page-contact" style="display:none;">
+      <div class="contact-section">
+        <form class="contact-form" autocomplete="off" onsubmit="event.preventDefault();alert('Thank you for contacting us! We will get back to you soon.');this.reset();">
+          <label for="name">Name</label>
+          <input id="name" name="name" type="text" required placeholder="Your Name">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" required placeholder="you@email.com">
+          <label for="message">Message</label>
+          <textarea id="message" name="message" rows="4" required placeholder="How can we help you?"></textarea>
+          <button class="btn" type="submit">Send Message</button>
+        </form>
+        <div class="contact-details">
+          <div class="contact-details-title">Contact Details</div>
+          <div class="contact-details-list">
+            123 Golden Avenue, Beverly Hills, CA 90210<br>
+            Phone: (310) 555-0199<br>
+            Email: muhammadtaha3626@gmail.com
+          </div>
+          <iframe class="contact-map" title="EstatePro Location" src="https://www.google.com/maps?q=123+Golden+Avenue,+Beverly+Hills,+CA+90210&output=embed"></iframe>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  
+<script>(function(){try{document.documentElement.classList.add("aiwp-routed")}catch(e){}function qs(s,r){return (r||document).querySelector(s)}function qsa(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}function norm(v){return String(v||"").replace(/^#/,"").replace(/^\/+/,"").toLowerCase()}function pageMatches(p,target){if(!p||!target)return false;var id=String(p.id||"").toLowerCase();var key=String(p.getAttribute("data-key")||p.getAttribute("data-page")||"").toLowerCase();var bare=id.replace(/^page-/,"");var t=String(target).toLowerCase();var tBare=t.replace(/^page-/,"");if(tBare.indexOf("property-")===0)tBare=tBare.slice(9);return id===t||id===("page-"+t)||id===("page-"+tBare)||id===("page-property-"+tBare)||bare===t||bare===tBare||key===t||key===tBare}function showPage(raw){var pages=qsa(".page,[data-page],[data-key]");var target=norm(raw)||"home";if(target.indexOf("property/")===0){target=target.slice(9)}else{target=target.split("/")[0]||"home"}if(!pages.length){var el=document.getElementById(target)||document.getElementById("page-"+target)||document.getElementById("page-property-"+target);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return}var found=false;pages.forEach(function(p){var on=pageMatches(p,target);if(on)found=true;p.classList.toggle("active",on);p.classList.toggle("is-active",on);p.style.setProperty("display",on?"block":"none","important")});if(!found){var home=qs("#page-home,#home,[data-key=\"home\"]")||pages[0];if(home){home.classList.add("active");home.classList.add("is-active");home.style.setProperty("display","block","important")}}try{window.scrollTo(0,0)}catch(e){}}function normalizeHref(href){href=String(href||"").trim();if(!href)return"home";if(/^https?:/i.test(href)||/^mailto:/i.test(href)||/^tel:/i.test(href))return null;if(href.charAt(0)==="#"){var h=norm(href);if(!h)return"home";if(h.indexOf("property/")===0)return h.slice(9);return h.split("/")[0]||"home"}return norm(href).split("/")[0]||"home"}function fromHash(){showPage(location.hash||"#home")}document.addEventListener("click",function(e){var t=e.target;var a=t&&t.closest?t.closest("a"):null;if(!a)return;var href=a.getAttribute("href");if(href==null)return;var id=normalizeHref(href);if(id==null)return;e.preventDefault();e.stopPropagation();a.setAttribute("target","_self");var next="#"+id;if(location.hash!==next)location.hash=next;else showPage(id)},true);window.addEventListener("hashchange",fromHash);var burger=qs("#burger,.burger");if(burger){burger.addEventListener("click",function(ev){ev.preventDefault();burger.classList.toggle("open");var nav=qs("#navlinks,.nav-links,nav .links,#mmenu,.mobile-menu");if(nav){nav.classList.toggle("open");nav.style.display=nav.classList.contains("open")?"flex":""}})}fromHash();})();</script></body>
+</html>

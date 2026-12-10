@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verdant & Gold Estates — Luxury Real Estate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--neon:#39FF14;--neon2:#2BFF88;--gold:#D4AF37;--gold2:#E6B422;--black:#0A0A0A;--char:#151515;--off:#F8F7F3;--text:#1b1b1b;--muted:#6b6b6b}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;color:var(--text);background:#fff;line-height:1.6;overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,h4{font-family:'Cormorant Garamond',serif;line-height:1.15;font-weight:700}
+.container{width:100%;max-width:1240px;margin:0 auto;padding:0 20px}
+.page{display:none;animation:fade .45s ease}
+.page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* NAV */
+header{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(10,10,10,.55);backdrop-filter:blur(8px);transition:background .3s;border-bottom:1px solid rgba(212,175,55,.2)}
+header.solid{background:var(--black)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:72px}
+.logo{display:flex;align-items:center;gap:10px;color:#fff;font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:700;letter-spacing:.5px;min-height:44px}
+.logo-mark{width:38px;height:38px;border-radius:9px;background:linear-gradient(135deg,var(--neon),var(--neon2));display:grid;place-items:center;color:var(--black);font-weight:700;font-size:1.3rem;box-shadow:0 0 18px rgba(57,255,20,.45)}
+.logo span.g{color:var(--gold)}
+.nav-links{display:none;gap:6px;list-style:none}
+.nav-links a{display:block;padding:10px 16px;color:#eee;font-weight:500;font-size:.95rem;border-bottom:2px solid transparent;transition:.25s}
+.nav-links a:hover,.nav-links a.active{color:var(--neon);border-bottom-color:var(--neon)}
+.burger{background:none;border:1px solid rgba(255,255,255,.3);border-radius:8px;width:46px;height:46px;cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px}
+.burger span{width:22px;height:2px;background:var(--neon);transition:.3s}
+.mobile-menu{display:none;background:var(--black);padding:10px 20px 20px;border-top:1px solid rgba(212,175,55,.25)}
+.mobile-menu.open{display:block}
+.mobile-menu a{display:flex;align-items:center;min-height:50px;color:#fff;font-weight:500;border-bottom:1px solid rgba(255,255,255,.08)}
+.mobile-menu a:hover,.mobile-menu a.active{color:var(--neon)}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 28px;border-radius:50px;border:none;cursor:pointer;font-family:'Inter',sans-serif;font-weight:700;font-size:.95rem;background:var(--neon);color:var(--black);transition:.3s;letter-spacing:.3px}
+.btn:hover{box-shadow:0 0 28px rgba(57,255,20,.7);transform:translateY(-2px)}
+.btn-outline{background:transparent;border:2px solid var(--gold);color:var(--gold)}
+.btn-outline:hover{background:var(--gold);color:var(--black);box-shadow:0 0 24px rgba(212,175,55,.5)}
+.btn-block{width:100%}
+
+/* HERO */
+.hero{position:relative;min-height:100vh;display:flex;align-items:center;background:url('https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;color:#fff}
+.hero::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.6)}
+.hero .container{position:relative;z-index:2;padding-top:90px;padding-bottom:60px}
+.eyebrow{display:inline-block;color:var(--gold);letter-spacing:3px;text-transform:uppercase;font-size:.78rem;font-weight:600;margin-bottom:14px}
+.hero h1{font-size:clamp(2.6rem,9vw,5.2rem);max-width:760px;margin-bottom:18px}
+.hero h1 em{color:var(--neon);font-style:normal}
+.hero p{font-size:clamp(1rem,2.5vw,1.25rem);max-width:540px;color:#ddd;margin-bottom:32px}
+.hero-stats{display:flex;gap:28px;flex-wrap:wrap;margin-top:44px}
+.hero-stats div strong{display:block;font-family:'Cormorant Garamond',serif;font-size:2rem;color:var(--gold)}
+.hero-stats div span{font-size:.8rem;color:#bbb;text-transform:uppercase;letter-spacing:1.5px}
+
+.banner{position:relative;padding:150px 0 80px;color:#fff;text-align:center;background-size:cover;background-position:center}
+.banner::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.68)}
+.banner .container{position:relative}
+.banner h1{font-size:clamp(2.2rem,7vw,3.8rem)}
+.banner h1 em{color:var(--neon);font-style:normal}
+.banner p{color:#ccc;margin-top:10px}
+
+/* SECTIONS */
+section.pad{padding:80px 0}
+.sec-head{text-align:center;margin-bottom:48px}
+.sec-head h2{font-size:clamp(2rem,6vw,3rem)}
+.sec-head .bar{width:70px;height:4px;background:linear-gradient(90deg,var(--neon),var(--gold));margin:16px auto;border-radius:4px}
+.sec-head p{color:var(--muted);max-width:560px;margin:0 auto}
+
+/* GRID */
+.grid{display:grid;grid-template-columns:1fr;gap:26px}
+.card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.08);transition:.35s;display:flex;flex-direction:column;border:1px solid #eee}
+.card:hover{transform:translateY(-8px);box-shadow:0 18px 40px rgba(0,0,0,.16)}
+.card .img{position:relative;aspect-ratio:4/3;overflow:hidden}
+.card .img img{width:100%;height:100%;object-fit:cover;transition:.6s}
+.card:hover .img img{transform:scale(1.07)}
+.tag{position:absolute;top:14px;left:14px;background:var(--black);color:var(--neon);font-size:.72rem;font-weight:700;padding:6px 12px;border-radius:30px;letter-spacing:1px;text-transform:uppercase}
+.tag.gold{color:var(--gold)}
+.card .body{padding:22px;display:flex;flex-direction:column;flex:1}
+.card h3{font-size:1.5rem;margin-bottom:4px}
+.loc{color:var(--muted);font-size:.88rem;margin-bottom:12px}
+.price{font-family:'Cormorant Garamond',serif;font-size:1.7rem;font-weight:700;color:var(--black);margin-bottom:12px}
+.price::after{content:"";display:block;width:40px;height:3px;background:var(--gold);margin-top:6px}
+.specs{display:flex;gap:16px;font-size:.85rem;color:#444;padding:12px 0;border-top:1px solid #eee;border-bottom:1px solid #eee;margin-bottom:18px;flex-wrap:wrap}
+.card .btn{margin-top:auto}
+
+/* FAQ */
+.faq{background:linear-gradient(135deg,var(--gold),var(--gold2))}
+.faq .sec-head h2{color:var(--black)}
+.faq .sec-head p{color:#2a2200}
+.faq .sec-head .bar{background:var(--black)}
+.acc{max-width:820px;margin:0 auto}
+.acc-item{background:rgba(255,255,255,.35);border-radius:12px;margin-bottom:12px;overflow:hidden;border:1px solid rgba(0,0,0,.12)}
+.acc-q{width:100%;min-height:56px;background:none;border:none;text-align:left;padding:14px 20px;font-family:'Inter',sans-serif;font-weight:600;font-size:1rem;color:var(--black);cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:14px}
+.acc-q .ic{flex:none;width:30px;height:30px;border-radius:50%;background:var(--black);color:var(--neon);display:grid;place-items:center;font-size:1.2rem;transition:.3s}
+.acc-item.open .ic{transform:rotate(45deg)}
+.acc-a{max-height:0;overflow:hidden;transition:max-height .4s ease;color:#1a1500}
+.acc-a p{padding:0 20px 20px}
+.acc-item.open .acc-a{max-height:300px}
+
+/* DETAIL */
+.detail{padding:110px 0 70px}
+.crumb{font-size:.88rem;color:var(--muted);margin-bottom:22px}
+.crumb a{color:var(--black);font-weight:600;border-bottom:2px solid var(--neon)}
+.d-layout{display:grid;grid-template-columns:1fr;gap:34px}
+.gallery .main{aspect-ratio:16/10;border-radius:16px;overflow:hidden;margin-bottom:12px}
+.gallery .main img{width:100%;height:100%;object-fit:cover}
+.thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.thumbs img{aspect-ratio:4/3;object-fit:cover;border-radius:10px;width:100%;border:2px solid transparent;cursor:pointer;transition:.25s}
+.thumbs img:hover{border-color:var(--neon)}
+.info h1{font-size:clamp(2rem,6vw,3rem);margin-bottom:6px}
+.info .addr{color:var(--muted);margin-bottom:16px}
+.info .big-price{font-family:'Cormorant Garamond',serif;font-size:2.4rem;font-weight:700;color:var(--black);margin-bottom:6px}
+.info .big-price span{color:var(--gold)}
+.badge-row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 20px}
+.badge{background:var(--black);color:var(--neon);font-size:.75rem;font-weight:700;padding:6px 14px;border-radius:30px;text-transform:uppercase;letter-spacing:1px}
+.badge.g{color:var(--gold)}
+.fact-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0}
+.fact{background:var(--off);padding:14px;border-radius:12px;border-left:4px solid var(--neon)}
+.fact small{display:block;color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:1px}
+.fact b{font-size:1.05rem}
+.info h3{font-size:1.6rem;margin:22px 0 10px}
+.feat{list-style:none;display:grid;grid-template-columns:1fr;gap:8px}
+.feat li{padding-left:28px;position:relative;font-size:.95rem}
+.feat li::before{content:"✓";position:absolute;left:0;top:0;width:20px;height:20px;border-radius:50%;background:var(--neon);color:var(--black);font-size:.75rem;font-weight:700;display:grid;place-items:center;margin-top:3px}
+.actions{display:flex;flex-direction:column;gap:12px;margin-top:28px}
+
+/* ABOUT */
+.split{display:grid;grid-template-columns:1fr;gap:34px;align-items:center}
+.split img{border-radius:16px;width:100%;aspect-ratio:4/3;object-fit:cover;box-shadow:12px 12px 0 var(--gold)}
+.split h2{font-size:clamp(2rem,5vw,2.8rem);margin-bottom:14px}
+.split p{margin-bottom:14px;color:#444}
+.dark{background:var(--char);color:#fff}
+.dark .sec-head p{color:#aaa}
+.vals{display:grid;grid-template-columns:1fr;gap:20px}
+.val{background:#1d1d1d;border:1px solid rgba(212,175,55,.25);border-radius:16px;padding:28px;transition:.3s}
+.val:hover{border-color:var(--neon);transform:translateY(-5px)}
+.val .n{width:52px;height:52px;border-radius:12px;background:var(--neon);color:var(--black);display:grid;place-items:center;font-weight:700;font-size:1.3rem;margin-bottom:14px}
+.val:nth-child(even) .n{background:var(--gold)}
+.val h3{color:var(--gold);font-size:1.5rem;margin-bottom:8px}
+.val p{color:#bbb;font-size:.95rem}
+
+/* CONTACT */
+.c-layout{display:grid;grid-template-columns:1fr;gap:34px}
+form{background:var(--off);padding:28px;border-radius:16px;border-top:5px solid var(--neon)}
+label{display:block;font-weight:600;font-size:.88rem;margin-bottom:6px}
+input,textarea{width:100%;min-height:48px;padding:12px 14px;border:1px solid #ccc;border-radius:10px;font-family:inherit;font-size:1rem;margin-bottom:16px;background:#fff}
+input:focus,textarea:focus{outline:none;border-color:var(--neon);box-shadow:0 0 0 3px rgba(57,255,20,.25)}
+textarea{min-height:130px;resize:vertical}
+.c-info .item{display:flex;gap:16px;margin-bottom:22px;align-items:flex-start}
+.c-info .ico{flex:none;width:50px;height:50px;border-radius:12px;background:var(--black);color:var(--neon);display:grid;place-items:center;font-size:1.3rem}
+.c-info h4{font-size:1.3rem;color:var(--black)}
+.c-info p{color:#555;font-size:.95rem}
+.map{margin-top:40px;border-radius:16px;overflow:hidden;border:3px solid var(--gold);height:320px}
+.map iframe{width:100%;height:100%;border:0}
+
+/* FOOTER */
+footer{background:var(--black);color:#bbb;padding:70px 0 0;border-top:4px solid var(--neon)}
+.f-grid{display:grid;grid-template-columns:1fr;gap:36px;padding-bottom:50px}
+footer h4{color:var(--gold);font-size:1.4rem;margin-bottom:16px}
+footer p{font-size:.92rem}
+footer ul{list-style:none}
+footer ul li a{display:inline-block;padding:7px 0;font-size:.93rem;transition:.25s}
+footer ul li a:hover{color:var(--neon);padding-left:6px}
+.f-contact p{margin-bottom:10px}
+.socials{display:flex;gap:12px;margin-top:18px}
+.socials a{width:46px;height:46px;border-radius:50%;border:1px solid var(--gold);display:grid;place-items:center;color:var(--gold);transition:.3s}
+.socials a:hover{background:var(--neon);color:var(--black);border-color:var(--neon);box-shadow:0 0 18px rgba(57,255,20,.6)}
+.socials svg{width:20px;height:20px;fill:currentColor}
+.copy{border-top:1px solid rgba(255,255,255,.1);padding:22px 0;text-align:center;font-size:.85rem;color:#888}
+
+/* TABLET */
+@media(min-width:640px){
+ .grid{grid-template-columns:repeat(2,1fr)}
+ .vals{grid-template-columns:repeat(2,1fr)}
+ .feat{grid-template-columns:1fr 1fr}
+ .fact-grid{grid-template-columns:repeat(3,1fr)}
+ .f-grid{grid-template-columns:1fr 1fr}
+ .actions{flex-direction:row}
+ .actions .btn{flex:1}
+}
+/* DESKTOP */
+@media(min-width:960px){
+ .container{padding:0 32px}
+ .nav-links{display:flex}
+ .burger,.mobile-menu{display:none!important}
+ .grid{grid-template-columns:repeat(3,1fr)}
+ .d-layout{grid-template-columns:1.1fr 1fr;gap:50px}
+ .split{grid-template-columns:1fr 1fr;gap:60px}
+ .vals{grid-template-columns:repeat(3,1fr)}
+ .c-layout{grid-template-columns:1.2fr 1fr}
+ .f-grid{grid-template-columns:1.5fr 1fr 1fr 1.3fr}
+ section.pad{padding:100px 0}
+}
+</style>
+<style id="aiwp-page-fallback">.page{display:none!important}.page.active,.page.is-active{display:block!important}html:not(.aiwp-routed) #home,html:not(.aiwp-routed) #page-home{display:block!important}</style></head>
+<body>
+
+<header id="hdr">
+ <div class="container nav">
+  <a href="#/" class="logo" aria-label="Verdant & Gold home"><div class="logo-mark">V</div><div>Verdant<span class="g">&amp;Gold</span></div></a>
+  <ul class="nav-links">
+   <li><a href="#/" data-nav="home">Home</a></li>
+   <li><a href="#/properties" data-nav="properties">Properties</a></li>
+   <li><a href="#/about" data-nav="about">About</a></li>
+   <li><a href="#/contact" data-nav="contact">Contact Us</a></li>
+  </ul>
+  <button class="burger" id="burger" aria-label="Open menu"><span></span><span></span><span></span></button>
+ </div>
+ <div class="mobile-menu" id="mmenu">
+  <a href="#/" data-nav="home">Home</a>
+  <a href="#/properties" data-nav="properties">Properties</a>
+  <a href="#/about" data-nav="about">About</a>
+  <a href="#/contact" data-nav="contact">Contact Us</a>
+ </div>
+</header>
+
+<!-- ================= HOME ================= -->
+<div class="page active is-active" id="page-home">
+ <section class="hero">
+  <div class="container">
+   <span class="eyebrow">Luxury Real Estate</span>
+   <h1>Find Your <em>Dream Home</em> Today</h1>
+   <p>Discover luxury properties curated for modern living — from coastal villas to skyline penthouses.</p>
+   <a href="#/properties" class="btn">Browse Properties →</a>
+   <div class="hero-stats">
+    <div><strong>250+</strong><span>Premium Listings</span></div>
+    <div><strong>98%</strong><span>Client Satisfaction</span></div>
+    <div><strong>24h</strong><span>Viewing Response</span></div>
+   </div>
+  </div>
+ </section>
+
+ <section class="pad" id="home-listings">
+  <div class="container">
+   <div class="sec-head"><h2>Featured Properties</h2><div class="bar"></div><p>Hand-picked residences with exceptional design, location and value.</p></div>
+   <div class="grid">
+    <article class="card"><div class="img"><img src="https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=900&q=80" alt="Modern hillside villa at dusk"><span class="tag">For Sale</span></div><div class="body"><h3>The Aurora Villa</h3><div class="loc">📍 Beverly Hills, California</div><div class="price">$4,850,000</div><div class="specs"><span>🛏 5 Beds</span><span>🛁 6 Baths</span><span>📐 5,800 sqft</span></div><a href="#/property/aurora-villa" class="btn btn-block">Add to Cart</a></div></article>
+    <article class="card"><div class="img"><img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=900&q=80" alt="Contemporary family home with pool"><span class="tag gold">Featured</span></div><div class="body"><h3>Emerald Residence</h3><div class="loc">📍 Austin, Texas</div><div class="price">$1,295,000</div><div class="specs"><span>🛏 4 Beds</span><span>🛁 3 Baths</span><span>📐 3,200 sqft</span></div><a href="#/property/emerald-residence" class="btn btn-block">Add to Cart</a></div></article>
+    <article class="card"><div class="img"><img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=900&q=80" alt="Luxury villa with infinity pool"><span class="tag">For Sale</span></div><div class="body"><h3>Sunset Bay Estate</h3><div class="loc">📍 Miami Beach, Florida</div><div class="price">$6,200,000</div><div class="specs"><span>🛏 6 Beds</span><span>🛁 7 Baths</span><span>📐 7,400 sqft</span></div><a href="#/property/sunset-bay-estate" class="btn btn-block">Add to Cart</a></div></article>
+    <article class="card"><div class="img"><img src="https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=900&q=80" alt="Classic suburban family house"><span class="tag gold">New</span></div><div class="body"><h3>Maple Grove Home</h3><div class="loc">📍 Seattle, Washington</div><div class="price">$875,000</div><div class="specs"><span>🛏 4 Beds</span><span>🛁 3 Baths</span><span>📐 2,650 sqft</span></div><a href="#/property/maple-grove-home" class="btn btn-block">Add to Cart</a></div></article>
+    <article class="card"><div class="img"><img src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=900&q=80" alt="Luxury high-rise penthouse"><span class="tag">For Sale</span></div><div class="body"><h3>Skyline Penthouse</h3><div class="loc">📍 Manhattan, New York</div><div class="price">$3,400,000</div><div class="specs"><span>🛏 3 Beds</span><span>🛁 3 Baths</span><span>📐 2,900 sqft</span></div><a href="#/property/skyline-penthouse" class="btn btn-block">Add to Cart</a></div></article>
+    <article class="card"><div class="img"><img src="https://images.unsplash.com/photo-1568605114967-8130f3a36994?auto=format&fit=crop&w=900&q=80" alt="Elegant brick townhouse"><span class="tag gold">For Rent</span></div><div class="body"><h3>Heritage Townhouse</h3><div class="loc">📍 Boston, Massachusetts</div><div class="price">$5,800 / mo</div><div class="specs"><span>🛏 3 Beds</span><span>🛁 2 Baths</span><span>📐 2,100 sqft</span></div><a href="#/property/heritage-townhouse" class="btn btn-block">Add to Cart</a></div></article>
+   </div>
+   <div style="text-align:center;margin-top:44px"><a href="#/properties" class="btn btn-outline" style="color:var(--black);border-color:var(--black)">View All Properties</a></div>
+  </div>
+ </section>
+
+ <section class="pad faq" id="faq">
+  <div class="container">
+   <div class="sec-head"><h2>Frequently Asked Questions</h2><div class="bar"></div><p>Everything you need to know before your next move.</p></div>
+   <div class="acc">
+    <div class="acc-item"><button class="acc-q">How do I schedule a property viewing?<span class="ic">+</span></button><div class="acc-a"><p>Open any property page and click “Inquire Now”, or call our team. We confirm in-person and virtual viewings within 24 hours.</p></div></div>
+    <div class="acc-item"><button class="acc-q">What financing options are available?<span class="ic">+</span></button><div class="acc-a"><p>We partner with leading lenders offering conventional, jumbo and investment loans. Our advisors will help you compare rates and get pre-approved.</p></div></div>
+    <div class="acc-item"><button class="acc-q">What documents do I need to buy a home?<span class="ic">+</span></button><div class="acc-a"><p>Typically valid ID, proof of income, recent bank statements, tax returns and a pre-approval letter. We provide a full checklist.</p></div></div>
+    <div class="acc-item"><button class="acc-q">Are there fees for using your service?<span class="ic">+</span></button><div class="acc-a"><p>Browsing and viewings are free for buyers. Agent commission and closing costs are fully disclosed upfront with no hidden charges.</p></div></div>
+    <div class="acc-item"><button class="acc-q">Can I rent before I decide to buy?<span class="ic">+</span></button><div class="acc-a"><p>Yes. Select properties offer rent-to-own and short-term lease options. Look for the “For Rent” tag on listings.</p></div></div>
+    <div class="acc-item"><button class="acc-q">How long does the buying process take?<span class="ic">+</span></button><div class="acc-a"><p>Most purchases close within 30–60 days from accepted offer, depending on financing, inspections and title review.</p></div></div>
+    <div class="acc-item"><button class="acc-q">Do you help international buyers?<span class="ic">+</span></button><div class="acc-a"><p>Absolutely. We guide overseas clients through legal, tax and remote-closing requirements with dedicated support.</p></div></div>
+   </div>
+  </div>
+ </section>
+</div>
+
+<!-- ================= PROPERTIES ================= -->
+<div class="page" id="page-properties">
+ <div class="banner" style="background-image:url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1920&q=80')">
+  <div class="container"><h1>Our <em>Properties</em></h1><p>Browse our complete catalog of luxury homes.</p></div>
+ </div>
+ <section class="pad">
+  <div class="container">
+   <div class="grid">
+    <article class="card"><div class="img"><img src="https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=900&q=80" alt="Aurora Villa exterior"><span class="tag">For Sale</span></div><div class="body"><h3>The Aurora Villa</h3><div class="loc">📍 Beverly Hills, California</div><div class="price">$4,850,000</div><div class="specs"><span>🛏 5 Beds</span><span>🛁 6 Baths</span><span>📐 5,800 sqft</span></div><a href="#/property/aurora-villa" class="btn btn-block">Add to Cart</a></div></article>
+    <article class="card"><div class="img"><img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=900&q=80" alt="Emerald Residence exterior"><span class="tag gold">Featured</span></div><div class="body"><h3>Emerald Residence</h3><div class="loc">📍 Austin, Texas</div><div class="price">$1,295,000</div><div class="specs"><span>🛏 4 Beds</span><span>🛁 3 Baths</span><span>📐 3,200 sqft</span></div><a href="#/property/emerald-residence" class="btn btn-block">Add to Cart</a></div></article>
+    <article class="card"><div class="img"><img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=900&q=80" alt="Sunset Bay Estate exterior"><span class="tag">For Sale</span></div><div class="body"><h3>Sunset Bay Estate</h3><div class="loc">📍 Miami Beach, Florida</div><div class="price">$6,200,000</div><div class="specs"><span>🛏 6 Beds</span><span>🛁 7 Baths</span><span>📐 7,400 sqft</span></div><a href="#/property/sunset-bay-estate" class="btn btn-block">Add to Cart</a></div></article>
+    <article class="card"><div class="img"><img src="https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=900&q=80" alt="Maple Grove Home exterior"><span class="tag gold">New</span></div><div class="body"><h3>Maple Grove Home</h3><div class="loc">📍 Seattle, Washington</div><div class="price">$875,000</div><div class="specs"><span>🛏 4 Beds</span><span>🛁 3 Baths</span><span>📐 2,650 sqft</span></div><a href="#/property/maple-grove-home" class="btn btn-block">Add to Cart</a></div></article>
+    <article class="card"><div class="img"><img src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=900&q=80" alt="Skyline Penthouse exterior"><span class="tag">For Sale</span></div><div class="body"><h3>Skyline Penthouse</h3><div class="loc">📍 Manhattan, New York</div><div class="price">$3,400,000</div><div class="specs"><span>🛏 3 Beds</span><span>🛁 3 Baths</span><span>📐 2,900 sqft</span></div><a href="#/property/skyline-penthouse" class="btn btn-block">Add to Cart</a></div></article>
+    <article class="card"><div class="img"><img src="https://images.unsplash.com/photo-1568605114967-8130f3a36994?auto=format&fit=crop&w=900&q=80" alt="Heritage Townhouse exterior"><span class="tag gold">For Rent</span></div><div class="body"><h3>Heritage Townhouse</h3><div class="loc">📍 Boston, Massachusetts</div><div class="price">$5,800 / mo</div><div class="specs"><span>🛏 3 Beds</span><span>🛁 2 Baths</span><span>📐 2,100 sqft</span></div><a href="#/property/heritage-townhouse" class="btn btn-block">Add to Cart</a></div></article>
+    <article class="card"><div class="img"><img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=900&q=80" alt="Lakeview Modern exterior"><span class="tag">For Sale</span></div><div class="body"><h3>Lakeview Modern</h3><div class="loc">📍 Lake Tahoe, Nevada</div><div class="price">$2,150,000</div><div class="specs"><span>🛏 4 Beds</span><span>🛁 4 Baths</span><span>📐 3,900 sqft</span></div><a href="#/property/lakeview-modern" class="btn btn-block">Add to Cart</a></div></article>
+    <article class="card"><div class="img"><img src="https://images.unsplash.com/photo-1605276374104-dee2a0ed3cd6?auto=format&fit=crop&w=900&q=80" alt="Golden Oak Manor exterior"><span class="tag gold">Featured</span></div><div class="body"><h3>Golden Oak Manor</h3><div class="loc">📍 Nashville, Tennessee</div><div class="price">$2,780,000</div><div class="specs"><span>🛏 5 Beds</span><span>🛁 5 Baths</span><span>📐 4,800 sqft</span></div><a href="#/property/golden-oak-manor" class="btn btn-block">Add to Cart</a></div></article>
+   </div>
+  </div>
+ </section>
+</div>
+
+<!-- ================= DETAIL: AURORA ================= -->
+<div class="page" id="page-aurora-villa"><div class="container detail">
+ <div class="crumb"><a href="#/properties">← Back to Properties</a> / The Aurora Villa</div>
+ <div class="d-layout">
+  <div class="gallery"><div class="main"><img src="https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1400&q=80" alt="Aurora Villa exterior at dusk"></div>
+   <div class="thumbs"><img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=400&q=80" alt="Living room"><img src="https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=400&q=80" alt="Kitchen"><img src="https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=400&q=80" alt="Bedroom"><img src="https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=400&q=80" alt="Bathroom"></div></div>
+  <div class="info"><div class="badge-row"><span class="badge">For Sale</span><span class="badge g">Villa</span></div>
+   <h1>The Aurora Villa</h1><p class="addr">📍 1280 Sunset Ridge Drive, Beverly Hills, CA 90210</p>
+   <div class="big-price">$4,850,000 <span>●</span></div>
+   <div class="fact-grid"><div class="fact"><small>Bedrooms</small><b>5</b></div><div class="fact"><small>Bathrooms</small><b>6</b></div><div class="fact"><small>Area</small><b>5,800 sqft</b></div><div class="fact"><small>Lot Size</small><b>0.62 acres</b></div><div class="fact"><small>Year Built</small><b>2021</b></div><div class="fact"><small>Status</small><b>Available</b></div></div>
+   <h3>Description</h3><p>A architectural masterpiece perched above the city lights. Floor-to-ceiling glass, an infinity pool and seamless indoor-outdoor living define this showpiece residence.</p>
+   <h3>Amenities</h3><ul class="feat"><li>Infinity pool &amp; spa</li><li>Home cinema</li><li>Chef's kitchen</li><li>Wine cellar</li><li>3-car garage</li><li>Smart-home system</li></ul>
+   <div class="actions"><a href="#/contact" class="btn">Inquire Now</a><a href="#/properties" class="btn btn-outline" style="color:var(--black);border-color:var(--black)">Back to Listings</a></div></div>
+ </div></div></div>
+
+<!-- ================= DETAIL: EMERALD ================= -->
+<div class="page" id="page-emerald-residence"><div class="container detail">
+ <div class="crumb"><a href="#/properties">← Back to Properties</a> / Emerald Residence</div>
+ <div class="d-layout">
+  <div class="gallery"><div class="main"><img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1400&q=80" alt="Emerald Residence exterior"></div>
+   <div class="thumbs"><img src="https://images.unsplash.com/photo-1600607687644-c7171b42498f?auto=format&fit=crop&w=400&q=80" alt="Living room"><img src="https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=400&q=80" alt="Kitchen"><img src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=400&q=80" alt="Bedroom"><img src="https://images.unsplash.com/photo-1552321554-5fefe8c9ef14?auto=format&fit=crop&w=400&q=80" alt="Bathroom"></div></div>
+  <div class="info"><div class="badge-row"><span class="badge">For Sale</span><span class="badge g">Featured</span></div>
+   <h1>Emerald Residence</h1><p class="addr">📍 482 Barton Creek Blvd, Austin, TX 78746</p>
+   <div class="big-price">$1,295,000 <span>●</span></div>
+   <div class="fact-grid"><div class="fact"><small>Bedrooms</small><b>4</b></div><div class="fact"><small>Bathrooms</small><b>3</b></div><div class="fact"><small>Area</small><b>3,200 sqft</b></div><div class="fact"><small>Lot Size</small><b>0.35 acres</b></div><div class="fact"><small>Year Built</small><b>2019</b></div><div class="fact"><small>Status</small><b>Available</b></div></div>
+   <h3>Description</h3><p>A bright, contemporary family home with an open plan, resort-style backyard pool and elegant finishes throughout, minutes from downtown Austin.</p>
+   <h3>Amenities</h3><ul class="feat"><li>Saltwater pool</li><li>Outdoor kitchen</li><li>Home office</li><li>Quartz countertops</li><li>EV charger</li><li>Solar panels</li></ul>
+   <div class="actions"><a href="#/contact" class="btn">Inquire Now</a><a href="#/properties" class="btn btn-outline" style="color:var(--black);border-color:var(--black)">Back to Listings</a></div></div>
+ </div></div></div>
+
+<!-- ================= DETAIL: SUNSET ================= -->
+<div class="page" id="page-sunset-bay-estate"><div class="container detail">
+ <div class="crumb"><a href="#/properties">← Back to Properties</a> / Sunset Bay Estate</div>
+ <div class="d-layout">
+  <div class="gallery"><div class="main"><img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1400&q=80" alt="Sunset Bay Estate exterior"></div>
+   <div class="thumbs"><img src="https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=400&q=80" alt="Living room"><img src="https://images.unsplash.com/photo-1600489000022-c2086d79f9d4?auto=format&fit=crop&w=400&q=80" alt="Kitchen"><img src="https://images.unsplash.com/photo-1540518614846-7eded433c457?auto=format&fit=crop&w=400&q=80" alt="Bedroom"><img src="https://images.unsplash.com/photo-1507652313519-d4e9174996dd?auto=format&fit=crop&w=400&q=80" alt="Bathroom"></div></div>
+  <div class="info"><div class="badge-row"><span class="badge">For Sale</span><span class="badge g">Waterfront</span></div>
+   <h1>Sunset Bay Estate</h1><p class="addr">📍 77 Palm Island Way, Miami Beach, FL 33139</p>
+   <div class="big-price">$6,200,000 <span>●</span></div>
+   <div class="fact-grid"><div class="fact"><small>Bedrooms</small><b>6</b></div><div class="fact"><small>Bathrooms</small><b>7</b></div><div class="fact"><small>Area</small><b>7,400 sqft</b></div><div class="fact"><small>Lot Size</small><b>0.9 acres</b></div><div class="fact"><small>Year Built</small><b>2022</b></div><div class="fact"><small>Status</small><b>Available</b></div></div>
+   <h3>Description</h3><p>An iconic waterfront estate with private dock, sprawling terraces and panoramic bay views — resort living every day of the year.</p>
+   <h3>Amenities</h3><ul class="feat"><li>Private boat dock</li><li>Infinity pool</li><li>Gym &amp; sauna</li><li>Guest house</li><li>Elevator</li><li>Gated entry</li></ul>
+   <div class="actions"><a href="#/contact" class="btn">Inquire Now</a><a href="#/properties" class="btn btn-outline" style="color:var(--black);border-color:var(--black)">Back to Listings</a></div></div>
+ </div></div></div>
+
+<!-- ================= DETAIL: MAPLE ================= -->
+<div class="page" id="page-maple-grove-home"><div class="container detail">
+ <div class="crumb"><a href="#/properties">← Back to Properties</a> / Maple Grove Home</div>
+ <div class="d-layout">
+  <div class="gallery"><div class="main"><img src="https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=1400&q=80" alt="Maple Grove Home exterior"></div>
+   <div class="thumbs"><img src="https://images.unsplash.com/photo-1600210491892-03d54c0aaf87?auto=format&fit=crop&w=400&q=80" alt="Living room"><img src="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?auto=format&fit=crop&w=400&q=80" alt="Kitchen"><img src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=400&q=80" alt="Bedroom"><img src="https://images.unsplash.com/photo-1620626011761-996317b8d101?auto=format&fit=crop&w=400&q=80" alt="Bathroom"></div></div>
+  <div class="info"><div class="badge-row"><span class="badge">For Sale</span><span class="badge g">New Listing</span></div>
+   <h1>Maple Grove Home</h1><p class="addr">📍 915 Maple Grove Lane, Seattle, WA 98103</p>
+   <div class="big-price">$875,000 <span>●</span></div>
+   <div class="fact-grid"><div class="fact"><small>Bedrooms</small><b>4</b></div><div class="fact"><small>Bathrooms</small><b>3</b></div><div class="fact"><small>Area</small><b>2,650 sqft</b></div><div class="fact"><small>Lot Size</small><b>0.25 acres</b></div><div class="fact"><small>Year Built</small><b>2015</b></div><div class="fact"><small>Status</small><b>Available</b></div></div>
+   <h3>Description</h3><p>A warm, welcoming family home on a quiet tree-lined street with a renovated kitchen, hardwood floors and a generous private garden.</p>
+   <h3>Amenities</h3><ul class="feat"><li>Landscaped garden</li><li>Fireplace</li><li>Hardwood floors</li><li>Finished basement</li><li>2-car garage</li><li>Near top schools</li></ul>
+   <div class="actions"><a href="#/contact" class="btn">Inquire Now</a><a href="#/properties" class="btn btn-outline" style="color:var(--black);border-color:var(--black)">Back to Listings</a></div></div>
+ </div></div></div><div class="page" id="page-about" data-page="about" data-key="about">
+  <div class="banner" style="background-image:url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1920&q=80')">
+    <div class="container"><h1>About <em>Us</em></h1><p>Our story, values, and the team behind Verdant & Gold Estates — Luxury Real Estate.</p></div>
+  </div>
+  <section class="pad"><div class="container">
+    <div class="sec-head"><h2>Who We Are</h2><div class="bar"></div>
+    <p>We help clients find exceptional homes with clear guidance, honest advice, and a premium end-to-end experience.</p></div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px">
+      <article class="card"><div class="body"><h3>Client-first service</h3><p>Every recommendation is tailored to your lifestyle, budget, and timeline.</p></div></article>
+      <article class="card"><div class="body"><h3>Local expertise</h3><p>Deep market knowledge across neighborhoods, pricing, and negotiation.</p></div></article>
+      <article class="card"><div class="body"><h3>Premium portfolio</h3><p>Curated listings chosen for design quality, location, and long-term value.</p></div></article>
+    </div>
+    <div style="text-align:center;margin-top:40px"><a href="#/contact" class="btn">Talk to our team</a></div>
+  </div></section>
+</div>
+<div class="page" id="page-contact" data-page="contact" data-key="contact">
+  <div class="banner" style="background-image:url('https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=1920&q=80')">
+    <div class="container"><h1>Contact <em>Us</em></h1><p>Tell us what you are looking for — we respond within 24 hours.</p></div>
+  </div>
+  <section class="pad"><div class="container" style="max-width:760px">
+    <div class="sec-head"><h2>Get in Touch</h2><div class="bar"></div><p>Call, email, or send a message and a specialist will follow up.</p></div>
+    <form onsubmit="event.preventDefault();alert('Thanks — we will contact you shortly.');return false;" style="display:grid;gap:14px">
+      <input required placeholder="Full name" style="padding:14px 16px;border:1px solid #ddd;border-radius:8px;font:inherit"/>
+      <input required type="email" placeholder="Email" style="padding:14px 16px;border:1px solid #ddd;border-radius:8px;font:inherit"/>
+      <input placeholder="Phone" style="padding:14px 16px;border:1px solid #ddd;border-radius:8px;font:inherit"/>
+      <textarea required rows="5" placeholder="How can we help?" style="padding:14px 16px;border:1px solid #ddd;border-radius:8px;font:inherit"></textarea>
+      <button class="btn" type="submit">Send Message</button>
+    </form>
+    <p style="margin-top:24px;opacity:.8">Email: hello@example.com · Phone: (555) 010-2000</p>
+  </div></section>
+</div>
+<div class="page" id="page-skyline-penthouse" data-page="skyline-penthouse" data-key="skyline-penthouse">
+  <div class="container detail" style="padding:40px 20px">
+    <div class="crumb"><a href="#/properties">← Back to Properties</a> / Skyline Penthouse</div>
+    <h1>Skyline Penthouse</h1>
+    <p>Full details for this listing are being finalized. Contact us to schedule a private viewing.</p>
+    <div class="actions" style="margin-top:24px"><a href="#/contact" class="btn">Inquire Now</a> <a href="#/properties" class="btn btn-outline">Back to Listings</a></div>
+  </div>
+</div>
+<div class="page" id="page-heritage-townhouse" data-page="heritage-townhouse" data-key="heritage-townhouse">
+  <div class="container detail" style="padding:40px 20px">
+    <div class="crumb"><a href="#/properties">← Back to Properties</a> / Heritage Townhouse</div>
+    <h1>Heritage Townhouse</h1>
+    <p>Full details for this listing are being finalized. Contact us to schedule a private viewing.</p>
+    <div class="actions" style="margin-top:24px"><a href="#/contact" class="btn">Inquire Now</a> <a href="#/properties" class="btn btn-outline">Back to Listings</a></div>
+  </div>
+</div>
+<div class="page" id="page-lakeview-modern" data-page="lakeview-modern" data-key="lakeview-modern">
+  <div class="container detail" style="padding:40px 20px">
+    <div class="crumb"><a href="#/properties">← Back to Properties</a> / Lakeview Modern</div>
+    <h1>Lakeview Modern</h1>
+    <p>Full details for this listing are being finalized. Contact us to schedule a private viewing.</p>
+    <div class="actions" style="margin-top:24px"><a href="#/contact" class="btn">Inquire Now</a> <a href="#/properties" class="btn btn-outline">Back to Listings</a></div>
+  </div>
+</div>
+<div class="page" id="page-golden-oak-manor" data-page="golden-oak-manor" data-key="golden-oak-manor">
+  <div class="container detail" style="padding:40px 20px">
+    <div class="crumb"><a href="#/properties">← Back to Properties</a> / Golden Oak Manor</div>
+    <h1>Golden Oak Manor</h1>
+    <p>Full details for this listing are being finalized. Contact us to schedule a private viewing.</p>
+    <div class="actions" style="margin-top:24px"><a href="#/contact" class="btn">Inquire Now</a> <a href="#/properties" class="btn btn-outline">Back to Listings</a></div>
+  </div>
+</div><script>(function(){
+try{document.documentElement.classList.add("aiwp-routed")}catch(e){}
+function qs(s,r){return (r||document).querySelector(s)}
+function qsa(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function norm(v){return String(v||"").replace(/^#/,"").replace(/^\/+/,"").toLowerCase()}
+function pageMatches(p,target){
+  if(!p||!target)return false;
+  var id=String(p.id||"").toLowerCase();
+  var key=String(p.getAttribute("data-key")||p.getAttribute("data-page")||"").toLowerCase();
+  var bare=id.replace(/^page-/,"");
+  var t=String(target).toLowerCase();
+  var tBare=t.replace(/^page-/,"");
+  if(tBare.indexOf("property-")===0)tBare=tBare.slice(9);
+  return id===t||id===("page-"+t)||id===("page-"+tBare)||id===("page-property-"+tBare)||bare===t||bare===tBare||key===t||key===tBare;
+}
+function showPage(raw){
+  var pages=qsa(".page,[data-page],[data-key]");
+  var target=norm(raw)||"home";
+  if(target.indexOf("property/")===0){target=target.slice(9)}
+  else{target=target.split("/")[0]||"home"}
+  if(!pages.length){
+    var el=document.getElementById(target)||document.getElementById("page-"+target)||document.getElementById("page-property-"+target);
+    if(el)el.scrollIntoView({behavior:"smooth",block:"start"});
+    return;
+  }
+  var found=false;
+  pages.forEach(function(p){
+    var on=pageMatches(p,target);
+    if(on)found=true;
+    p.classList.toggle("active",on);
+    p.classList.toggle("is-active",on);
+    p.style.setProperty("display",on?"block":"none","important");
+  });
+  if(!found){
+    var home=qs("#page-home,#home,[data-key=\"home\"]")||pages[0];
+    if(home){
+      home.classList.add("active");
+      home.classList.add("is-active");
+      home.style.setProperty("display","block","important");
+    }
+  }
+  try{window.scrollTo(0,0)}catch(e){}
+}
+function normalizeHref(href){
+  href=String(href||"").trim();
+  if(!href)return"home";
+  if(/^https?:/i.test(href)||/^mailto:/i.test(href)||/^tel:/i.test(href))return null;
+  if(href.charAt(0)==="#"){
+    var h=norm(href);
+    if(!h)return"home";
+    if(h.indexOf("property/")===0)return h.slice(9);
+    return h.split("/")[0]||"home";
+  }
+  return norm(href).split("/")[0]||"home";
+}
+function fromHash(){showPage(location.hash||"#home")}
+document.addEventListener("click",function(e){
+  var t=e.target;
+  var a=t&&t.closest?t.closest("a"):null;
+  if(!a)return;
+  var href=a.getAttribute("href");
+  if(href==null)return;
+  var id=normalizeHref(href);
+  if(id==null)return;
+  e.preventDefault();
+  e.stopPropagation();
+  a.setAttribute("target","_self");
+  var next="#"+id;
+  if(location.hash!==next)location.hash=next;
+  else showPage(id);
+},true);
+window.addEventListener("hashchange",fromHash);
+var burger=qs("#burger,.burger");
+if(burger){
+  burger.addEventListener("click",function(ev){
+    ev.preventDefault();
+    burger.classList.toggle("open");
+    var nav=qs("#navlinks,.nav-links,nav .links,#mmenu,.mobile-menu");
+    if(nav){
+      nav.classList.toggle("open");
+      nav.style.display=nav.classList.contains("open")?"flex":"";
+    }
+  });
+}
+fromHash();
+})();</script></body></html>

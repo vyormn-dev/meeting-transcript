@@ -1,0 +1,1285 @@
+{
+  "name": "AIWP 53 - Transcript to Website Design",
+  "meta": {
+    "description": "Phase 1: transcript → 3 AI designs → Figma (model titles) + dashboard downloadables. WordPress upload commented/disabled but preserved."
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "UTC"
+  },
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "aiwp/transcript-to-website-design",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "typeVersion": 2,
+      "position": [
+        320,
+        224
+      ],
+      "id": "af6fe320-7fd3-443f-a559-e9fbdf57cdd7",
+      "name": "Transcript Ready Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "webhookId": "aiwp53-transcript-to-website-design"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "supabaseUrl",
+              "value": "https://obvvfahvonletxqedlle.supabase.co",
+              "type": "string"
+            },
+            {
+              "id": "a2",
+              "name": "supabaseKey",
+              "value": "REDACTED_USE_ENV",
+              "type": "string"
+            },
+            {
+              "id": "a3",
+              "name": "appBaseUrl",
+              "value": "https://aiwebsite-jet.vercel.app",
+              "type": "string"
+            },
+            {
+              "id": "a4",
+              "name": "renderServiceUrl",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "a5",
+              "name": "renderServiceSecret",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "a6",
+              "name": "anthropicApiKey",
+              "value": "REDACTED_USE_ENV",
+              "type": "string"
+            },
+            {
+              "id": "a7",
+              "name": "anthropicModel",
+              "value": "claude-sonnet-5-5",
+              "type": "string"
+            },
+            {
+              "id": "a8",
+              "name": "n8nBaseUrl",
+              "value": "https://n8n.bestechvision.com",
+              "type": "string"
+            },
+            {
+              "id": "a9",
+              "name": "openaiApiKey",
+              "value": "REDACTED_USE_ENV",
+              "type": "string"
+            },
+            {
+              "id": "a10",
+              "name": "geminiApiKey",
+              "value": "REDACTED_USE_ENV",
+              "type": "string"
+            },
+            {
+              "id": "a11",
+              "name": "openaiModel",
+              "value": "gpt-4.1",
+              "type": "string"
+            },
+            {
+              "id": "a12",
+              "name": "geminiModel",
+              "value": "gemini-3.5-flash",
+              "type": "string"
+            },
+            {
+              "id": "a13",
+              "name": "wordpressBaseUrl",
+              "value": "https://saeedandsons.com/aiwebsite",
+              "type": "string"
+            },
+            {
+              "id": "a14",
+              "name": "wordpressUsername",
+              "value": "admin",
+              "type": "string"
+            },
+            {
+              "id": "a15",
+              "name": "wordpressAppPassword",
+              "value": "REDACTED_USE_ENV",
+              "type": "string"
+            },
+            {
+              "id": "a16",
+              "name": "wordpressPageStatus",
+              "value": "publish",
+              "type": "string"
+            },
+            {
+              "id": "a17",
+              "name": "wordpressPageTemplate",
+              "value": "no-title",
+              "type": "string"
+            },
+            {
+              "id": "a18",
+              "name": "figmaExportEnabled",
+              "value": "true",
+              "type": "string"
+            },
+            {
+              "id": "a19",
+              "name": "toDesignApiKey",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "a20",
+              "name": "figmaClipMode",
+              "value": "REDACTED_USE_ENV",
+              "type": "string"
+            },
+            {
+              "id": "a21",
+              "name": "figmaFileKey",
+              "value": "jtTvtQxLXhUGxuBSdnOiy6",
+              "type": "string"
+            },
+            {
+              "id": "a22",
+              "name": "figmaAccessToken",
+              "value": "REDACTED_USE_ENV",
+              "type": "string"
+            },
+            {
+              "id": "a23",
+              "name": "wordpressUploadEnabled",
+              "value": "false",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "typeVersion": 3.4,
+      "position": [
+        560,
+        224
+      ],
+      "id": "a461659a-04c0-417c-a225-a7fdf9c18ae8",
+      "name": "Load Runtime Config",
+      "type": "n8n-nodes-base.set"
+    },
+    {
+      "parameters": {
+        "jsCode": "const trigger = $('Transcript Ready Trigger').first().json;\nconst body = trigger.body || trigger;\nconst clientEmail = String(body.clientEmail || body.client_email || '').trim().toLowerCase();\nconst clientFolderId = String(body.clientFolderId || body.drive_client_folder_id || body.driveFolderId || '').trim();\nconst transcriptFileId = String(body.transcriptFileId || body.savedDriveFileId || body.drive_transcript_file_id || '').trim();\nconst transcriptFileName = String(body.transcriptFileName || body.savedFileName || 'Meeting transcript').trim();\nif (!clientEmail) throw new Error('clientEmail required');\nif (!clientFolderId) throw new Error('clientFolderId required');\nif (!transcriptFileId) throw new Error('transcriptFileId required');\nconst cfg = $('Load Runtime Config').first().json;\n\nfunction normalizeProvider(value) {\n  const raw = String(value || '').trim().toLowerCase();\n  if (!raw) return null;\n  if (raw === 'anthropic' || raw === 'claude') return 'anthropic';\n  if (raw === 'openai' || raw === 'gpt' || raw === 'chatgpt') return 'openai';\n  if (raw === 'gemini' || raw === 'google' || raw === 'google_gemini') return 'gemini';\n  return null;\n}\n\nconst designProvider = normalizeProvider(body.designProvider || body.design_provider || body.nextProvider || body.provider);\nconst skipParallelFanout = body.skipParallelFanout === true || body.skip_parallel_fanout === true;\nconst decision = String(body.decision || '').toLowerCase();\nconst forceApprovePackage = Boolean(body.forceApprovePackage);\nconst approveExisting = Boolean(body.approveExisting || (forceApprovePackage && decision === 'approved'));\nconst regenerate = approveExisting || forceApprovePackage ? false : Boolean(body.regenerate || body.forceRegenerate);\nconst providerLabels = { anthropic: 'Claude', openai: 'ChatGPT', gemini: 'Gemini' };\n\nreturn [{ json: {\n  clientEmail, clientFolderId, transcriptFileId, transcriptFileName,\n  meetingId: body.meetingId || body.meeting_id || null,\n  projectId: body.projectId || body.project_id || null,\n  clientId: body.clientId || body.client_id || null,\n  generationsFolderId: body.generationsFolderId || body.generations_folder_id || null,\n  brandFolderId: body.brandFolderId || body.brand_folder_id || null,\n  logosFolderId: body.logosFolderId || body.logos_folder_id || null,\n  imagesFolderId: body.imagesFolderId || body.images_folder_id || null,\n  contentFolderId: body.contentFolderId || body.content_folder_id || null,\n  testimonialsFolderId: body.testimonialsFolderId || body.testimonials_folder_id || null,\n  appBaseUrl: String(body.appBaseUrl || cfg.appBaseUrl || '').replace(/\\/$/, ''),\n  renderServiceUrl: String(cfg.renderServiceUrl || '').replace(/\\/$/, ''),\n  anthropicModel: cfg.anthropicModel || 'claude-sonnet-5-5',\n  openaiModel: cfg.openaiModel || 'gpt-4.1',\n  geminiModel: cfg.geminiModel || 'gemini-2.0-flash',\n  designProvider,\n  providerLabel: designProvider ? (providerLabels[designProvider] || designProvider) : null,\n  skipParallelFanout,\n  regenerate,\n  previousProvider: body.previousProvider || null,\n  previousConceptId: body.previousConceptId || body.parentConceptId || body.approvedConceptId || null,\n  rejectionFeedback: body.rejectionFeedback || body.feedback || null,\n  revisionMode: body.revisionMode || body.revision_mode || null,\n  revisionSource: body.revisionSource || body.revision_source || null,\n  versionNumber: Number(body.versionNumber || body.version_number || 1) || 1,\n  websiteId: body.websiteId || body.website_id || null,\n  wordpressBaseUrl: String(body.wordpressBaseUrl || body.wordpress_base_url || cfg.wordpressBaseUrl || '').replace(/\\/$/, '') || null,\n  wordpressUsername: String(body.wordpressUsername || body.wordpress_username || cfg.wordpressUsername || '').trim() || null,\n  wordpressAppPassword: String(body.wordpressAppPassword || body.wordpress_app_password || cfg.wordpressAppPassword || '').trim() || null,\n  wordpressPageStatus: String(body.wordpressPageStatus || body.wordpress_page_status || cfg.wordpressPageStatus || 'draft').trim() || 'draft',\n  decision: decision || null,\n  approveExisting,\n  forceApprovePackage,\n  approvedConceptId: body.approvedConceptId || body.previousConceptId || body.parentConceptId || null,\n  parentConceptId: body.parentConceptId || body.previousConceptId || body.approvedConceptId || null,\n  prototypeHtml: body.prototypeHtml || body.prototype_html || body.previousPrototypeHtml || body.previous_prototype_html || null,\n  previousPrototypeHtml: body.previousPrototypeHtml || body.previous_prototype_html || body.prototypeHtml || body.prototype_html || null,\n  designVersionLabel: body.designVersionLabel || body.design_version_label || null,\n  requirements: body.requirements || null,\n  contentHash: body.contentHash || body.content_hash || null,\n  design_concept_id: body.design_concept_id || body.designConceptId || null,\n  designConceptId: body.design_concept_id || body.designConceptId || null,\n  title: body.title || null,\n  rawTriggerBody: body,\n}}];"
+      },
+      "typeVersion": 2,
+      "position": [
+        800,
+        224
+      ],
+      "id": "4f364d06-7a93-446b-9ea1-bc9ab6264c0c",
+      "name": "Validate Transcript Payload",
+      "type": "n8n-nodes-base.code"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { accepted: true, transcriptFileId: $json.transcriptFileId, clientEmail: $json.clientEmail, designProvider: $json.designProvider || null, executionId: $execution.id } }}",
+        "options": {}
+      },
+      "typeVersion": 1.1,
+      "position": [
+        1040,
+        48
+      ],
+      "id": "98995246-42e7-4a68-8f66-63d0c37864d4",
+      "name": "Respond Accepted",
+      "type": "n8n-nodes-base.respondToWebhook"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Load Runtime Config').item.json.supabaseUrl.replace(/\\/$/, '') + '/rest/v1/clients' }}",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "email_normalized",
+              "value": "=eq.{{ $json.clientEmail }}"
+            },
+            {
+              "name": "select",
+              "value": "*"
+            },
+            {
+              "name": "limit",
+              "value": "1"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $('Load Runtime Config').item.json.supabaseKey }}"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Load Runtime Config').item.json.supabaseKey }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "typeVersion": 4.2,
+      "position": [
+        1040,
+        224
+      ],
+      "id": "8a57a224-5cee-4c87-82f1-553421e4cd08",
+      "name": "Identify Client",
+      "type": "n8n-nodes-base.httpRequest",
+      "alwaysOutputData": true,
+      "continueOnFail": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ctx = $('Validate Transcript Payload').first().json;\nlet lookup = {};\ntry { lookup = $input.first().json; } catch (e) { lookup = {}; }\nconst rows = Array.isArray(lookup) ? lookup : (lookup && lookup.id ? [lookup] : []);\nconst client = rows[0] || null;\nconst generationsFolderId = ctx.generationsFolderId || client?.generations_folder_id || null;\nconst brandFolderId = ctx.brandFolderId || client?.brand_folder_id || null;\nconst logosFolderId = ctx.logosFolderId || client?.logos_folder_id || null;\nconst imagesFolderId = ctx.imagesFolderId || client?.images_folder_id || null;\nconst contentFolderId = ctx.contentFolderId || client?.content_folder_id || null;\nconst testimonialsFolderId = ctx.testimonialsFolderId || client?.testimonials_folder_id || null;\nif (!generationsFolderId) {\n  throw new Error('generations_folder_id missing — cannot save to 08_Website_Generations without creating new client folders.');\n}\nreturn [{ json: {\n  ...ctx,\n  resolvedClientId: ctx.clientId || client?.id || null,\n  generationsFolderId,\n  brandFolderId,\n  logosFolderId,\n  imagesFolderId,\n  contentFolderId,\n  testimonialsFolderId,\n  displayName: client?.display_name || null,\n}}];"
+      },
+      "typeVersion": 2,
+      "position": [
+        1280,
+        224
+      ],
+      "id": "e00cb8b3-52fd-4359-8dad-8cc813dd4836",
+      "name": "Prepare Client Context",
+      "type": "n8n-nodes-base.code"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Load Runtime Config').item.json.supabaseUrl.replace(/\\/$/, '') + '/rest/v1/design_concepts' }}",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "drive_transcript_file_id",
+              "value": "=eq.{{ $json.transcriptFileId }}"
+            },
+            {
+              "name": "provider",
+              "value": "=eq.{{ $json.designProvider }}"
+            },
+            {
+              "name": "select",
+              "value": "id,status,provider"
+            },
+            {
+              "name": "limit",
+              "value": "5"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $('Load Runtime Config').item.json.supabaseKey }}"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Load Runtime Config').item.json.supabaseKey }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "typeVersion": 4.2,
+      "position": [
+        1520,
+        224
+      ],
+      "id": "a14cd8b3-d35c-496f-ab39-8587d8dd2edf",
+      "name": "Check Existing Design",
+      "type": "n8n-nodes-base.httpRequest",
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const ctx = $('Prepare Client Context').first().json;\nconst rows = Array.isArray($input.first().json) ? $input.first().json : [];\nconst provider = ctx.designProvider || 'anthropic';\nif (ctx.forceApprovePackage || ctx.approveExisting) {\n  return [{ json: { ...ctx, skip: false, approvePackageOnly: true, forceNewVersion: false, regenerate: false } }];\n}\nif (ctx.regenerate) return [{ json: { ...ctx, skip: false, forceNewVersion: true } }];\nconst active = rows.find((r) =>\n  ['generating','rendering','awaiting_approval','approved','ready'].includes(r.status) &&\n  (!r.provider || r.provider === provider)\n);\nif (active) {\n  return [{ json: {\n    ...ctx,\n    skip: true,\n    reason: 'Transcript already has ' + provider + ' design ' + (active.id),\n    existingDesignId: active.id,\n  }}];\n}\nreturn [{ json: { ...ctx, skip: false } }];"
+      },
+      "typeVersion": 2,
+      "position": [
+        1760,
+        224
+      ],
+      "id": "6f087bc7-aaa7-4f3a-8f58-2ebe18d78e79",
+      "name": "Merge Dedupe State",
+      "type": "n8n-nodes-base.code"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "not-skip",
+              "leftValue": "={{ $json.skip }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "typeVersion": 2.2,
+      "position": [
+        1904,
+        224
+      ],
+      "id": "999b8025-ab1b-4420-ab0c-03ab91fe325f",
+      "name": "Not Duplicate?",
+      "type": "n8n-nodes-base.if"
+    },
+    {
+      "parameters": {
+        "url": "=https://www.googleapis.com/drive/v3/files/{{ $('Not Duplicate?').item.json.transcriptFileId }}/export",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleDriveOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "mimeType",
+              "value": "text/plain"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "typeVersion": 4.2,
+      "position": [
+        2240,
+        144
+      ],
+      "id": "885d0a25-85c1-4038-ba0f-52ddee20400a",
+      "name": "Retrieve Google Drive Transcript",
+      "type": "n8n-nodes-base.httpRequest",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "eo6LLunBSAz0exP7",
+          "name": "Google Drive account"
+        }
+      },
+      "notes": "Google Doc export as text/plain via Drive OAuth HTTP node."
+    },
+    {
+      "parameters": {
+        "jsCode": "const ctx = $('Extract Transcript Content').first().json;\nreturn [{ json: {\n  ...ctx,\n  clientAssets: { brand: [], logos: [], testimonials: [], images: [], content: [] },\n}}];"
+      },
+      "typeVersion": 2,
+      "position": [
+        2480,
+        144
+      ],
+      "id": "8a1f70bc-9b88-4a50-be0f-290552601aa6",
+      "name": "Retrieve Relevant Client Assets",
+      "type": "n8n-nodes-base.code"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ctx = items[0].json;\nconst cfg = $('Load Runtime Config').first().json;\nconst provider = String(ctx.designProvider || 'anthropic').toLowerCase();\n\nasync function callAnthropic(apiKey, model, system, user, maxTokens) {\n  const resp = await this.helpers.httpRequest({\n    method: 'POST', url: 'https://api.anthropic.com/v1/messages',\n    headers: { 'content-type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2026-10-21' },\n    body: { model, max_tokens: maxTokens, thinking: { type: 'between_tools' }, output_config: { effort: 'medium' }, system, messages: [{ role: 'user', content: user }] },\n    json: true,\n  });\n  return (resp.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('\\n');\n}\nasync function callOpenAI(apiKey, model, system, user, temperature) {\n  const resp = await this.helpers.httpRequest({\n    method: 'POST', url: 'https://api.openai.com/v1/chat/completions',\n    headers: { 'content-type': 'application/json', authorization: 'Bearer ' + apiKey },\n    body: { model, temperature: temperature == null ? 0.2 : temperature, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] },\n    json: true,\n  });\n  return resp.choices?.[0]?.message?.content || '';\n}\nasync function callGemini(apiKey, model, system, user, temperature) {\n  const resp = await this.helpers.httpRequest({\n    method: 'POST',\n    url: 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(apiKey),\n    headers: { 'content-type': 'application/json' },\n    body: { contents: [{ role: 'user', parts: [{ text: system + '\\n\\n' + user }] }], generationConfig: { temperature: temperature == null ? 0.2 : temperature, maxOutputTokens: 16000 } },\n    json: true,\n  });\n  return (resp.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join('\\n');\n}\nasync function callProvider(cfg, provider, system, user, maxTokens, temperature) {\n  if (provider === 'openai') {\n    const apiKey = String(cfg.openaiApiKey || '').trim();\n    const model = String(cfg.openaiModel || 'gpt-4.1').trim();\n    if (!apiKey) return { text: '', model, liveAi: false, missing: 'OPENAI_API_KEY' };\n    return { text: await callOpenAI.call(this, apiKey, model, system, user, temperature), model, liveAi: true };\n  }\n  if (provider === 'gemini') {\n    const apiKey = String(cfg.geminiApiKey || '').trim();\n    const model = String(cfg.geminiModel || 'gemini-2.0-flash').trim();\n    if (!apiKey) return { text: '', model, liveAi: false, missing: 'GEMINI_API_KEY' };\n    return { text: await callGemini.call(this, apiKey, model, system, user, temperature), model, liveAi: true };\n  }\n  const apiKey = String(cfg.anthropicApiKey || '').trim();\n  const model = String(cfg.anthropicModel || 'claude-sonnet-5-5').trim();\n  if (!apiKey) return { text: '', model, liveAi: false, missing: 'ANTHROPIC_API_KEY' };\n  return { text: await callAnthropic.call(this, apiKey, model, system, user, maxTokens || 4096), model, liveAi: true };\n}\nfunction extractJson(text) {\n  const raw = String(text || '').trim();\n  if (!raw) return null;\n  const fence = raw.match(/```(?:json)?\\s*([\\s\\S]*?)```/i);\n  const candidate = fence ? fence[1].trim() : raw;\n  try { return JSON.parse(candidate); } catch {}\n  const start = candidate.indexOf('{');\n  const end = candidate.lastIndexOf('}');\n  if (start >= 0 && end > start) {\n    try { return JSON.parse(candidate.slice(start, end + 1)); } catch {}\n  }\n  const match = candidate.match(/\\{[\\s\\S]*\\}/);\n  if (!match) return null;\n  try { return JSON.parse(match[0]); } catch { return null; }\n}\n\nconst previousRequirements = ctx.requirements && typeof ctx.requirements === 'object' ? ctx.requirements : null;\nconst previousPrototypeHtml = String(ctx.previousPrototypeHtml || ctx.prototypeHtml || '').trim();\nconst rejectionFeedback = String(ctx.rejectionFeedback || '').trim();\nconst revisionSource = String(ctx.revisionSource || '').trim() || (previousPrototypeHtml ? 'revision' : 'new');\nconst transcriptText = String(ctx.transcriptText || '').trim();\nfunction classifyRevision(feedback, hasPreviousHtml) {\n  if (!hasPreviousHtml) return 'full';\n  const fb = String(feedback || '').trim();\n  if (!fb && revisionSource === 'followup_transcript' && transcriptText) return 'surgical';\n  if (!fb) return 'surgical';\n  const fullRedo = /\\b((re)?do\\s+(the\\s+)?(entire|whole|full)\\b|start\\s+over|from\\s+scratch|completely\\s+(re)?design|redesign\\s+(everything|the\\s+whole|the\\s+entire)|rebuild\\s+(the\\s+)?(entire|whole|site|website)|new\\s+(website|design)\\s+from\\s+scratch|change\\s+everything)\\b/i.test(fb);\n  return fullRedo ? 'full' : 'surgical';\n}\nconst revisionMode = String(ctx.revisionMode || classifyRevision(rejectionFeedback || transcriptText, Boolean(previousPrototypeHtml)));\n\nif (revisionMode === 'surgical' && previousRequirements && rejectionFeedback && revisionSource !== 'followup_transcript') {\n  return [{ json: {\n    ...ctx,\n    requirements: {\n      ...previousRequirements,\n      revisionMode: 'surgical',\n      revision_targets: [rejectionFeedback],\n      additional_instructions: [\n        ...(Array.isArray(previousRequirements.additional_instructions) ? previousRequirements.additional_instructions : []),\n        'SURGICAL REVISION ONLY: ' + rejectionFeedback,\n        'Do not redesign unrelated sections.',\n      ],\n      must_implement_directives: [\n        ...(Array.isArray(previousRequirements.must_implement_directives) ? previousRequirements.must_implement_directives : []),\n        'Apply rejection feedback only: ' + rejectionFeedback,\n      ],\n    },\n    revisionMode: 'surgical',\n    previousPrototypeHtml,\n    liveAi: true,\n    provider,\n    designProvider: provider,\n    model: ctx.model || provider,\n  } }];\n}\n\n// Follow-up meeting with approved design: extract ONLY the requested changes from this transcript.\nif (revisionMode === 'surgical' && previousPrototypeHtml && (revisionSource === 'followup_transcript' || previousRequirements)) {\n  const system = `You extract ONLY the website design changes requested in a follow-up client meeting.\n\nRULES\n- The client already has an approved website design. Do NOT invent a new site.\n- From the new transcript, list only concrete change requests (copy, sections, colors, pages, CTAs, images, footer, nav, etc.).\n- Ignore small talk, greetings, and unrelated discussion.\n- If the client asks to redesign everything / start over, set full_redo=true.\n- Return STRICT JSON only.`;\n\n  const user = JSON.stringify({\n    task: 'Extract surgical change directives from this follow-up meeting transcript.',\n    revisionMode: 'surgical',\n    revisionSource: revisionSource || 'followup_transcript',\n    previous_requirements: previousRequirements,\n    output_schema: {\n      full_redo: 'boolean',\n      change_directives: ['string'],\n      revision_summary: 'string',\n      untouched_note: 'string',\n    },\n    instructions: [\n      'change_directives must be specific and actionable.',\n      'Do not repeat the whole previous brief.',\n      'If no design changes were requested, return an empty change_directives array.',\n    ],\n    transcript: transcriptText.slice(0, 60000),\n  }, null, 2);\n\n  let extracted = null;\n  let liveAi = false;\n  let model = provider;\n  try {\n    const out = await callProvider.call(this, cfg, provider, system, user, 4000, 0.1);\n    model = out.model;\n    liveAi = out.liveAi;\n    extracted = extractJson(out.text);\n  } catch (e) {\n    extracted = null;\n  }\n\n  const directives = Array.isArray(extracted?.change_directives)\n    ? extracted.change_directives.map((d) => String(d || '').trim()).filter(Boolean)\n    : [];\n  const summary = String(extracted?.revision_summary || '').trim();\n  const fullRedo = Boolean(extracted?.full_redo) || classifyRevision(directives.join('\\n') + '\\n' + transcriptText, true) === 'full';\n  const changeText = directives.length\n    ? directives.map((d, i) => (i + 1) + '. ' + d).join('\\\\n')\n    : (summary || rejectionFeedback || 'Apply only the explicit website changes discussed in this follow-up meeting transcript.');\n\n  if (!fullRedo) {\n    const baseReq = previousRequirements && typeof previousRequirements === 'object' ? previousRequirements : {\n      business_name: null,\n      website_purpose: 'Premium multi-page website based on meeting discussion',\n      site_map: [],\n      pages_and_sections: [],\n      must_implement_directives: [],\n      visual_design_guidelines: ['Premium professional aesthetic', 'Photorealistic imagery only', 'Multi-page with working navigation', 'Mobile-perfect'],\n    };\n    return [{ json: {\n      ...ctx,\n      requirements: {\n        ...baseReq,\n        revisionMode: 'surgical',\n        revisionSource: 'followup_transcript',\n        revision_targets: directives.length ? directives : [changeText],\n        revision_summary: summary || null,\n        additional_instructions: [\n          ...(Array.isArray(baseReq.additional_instructions) ? baseReq.additional_instructions : []),\n          'SURGICAL FOLLOW-UP REVISION: change ONLY what this meeting requested.',\n          changeText,\n          'Do not redesign unrelated sections.',\n        ],\n        must_implement_directives: [\n          ...(Array.isArray(baseReq.must_implement_directives) ? baseReq.must_implement_directives : []),\n          ...directives.map((d) => 'Follow-up change: ' + d),\n        ],\n      },\n      revisionMode: 'surgical',\n      revisionSource: 'followup_transcript',\n      rejectionFeedback: changeText,\n      previousPrototypeHtml,\n      liveAi,\n      provider,\n      designProvider: provider,\n      model,\n    } }];\n  }\n  // else: client asked for a full redesign — continue with full brief generation below\n}\n\nconst system = `You are a Senior Website Strategist and Creative Director for a premium web design agency.\n\nTranslate the client meeting transcript into a precise website design brief for a PREMIUM, PROFESSIONAL MULTI-PAGE website concept.\n\nPRIMARY RULES\n- Meeting transcript is authoritative. Explicit requests are MUST-IMPLEMENT directives.\n- Capture site_map for every page discussed, including detail pages.\n- Photorealistic imagery only. Premium professional aesthetic. Mobile-perfect.\n- Return STRICT JSON only.`;\n\nconst user = JSON.stringify({\n  task: 'Prepare a premium MULTI-PAGE website design brief from the meeting transcript.',\n  clientEmail: ctx.clientEmail,\n  transcriptFileName: ctx.transcriptFileName,\n  clientAssets: ctx.clientAssets,\n  designProvider: provider,\n  rejectionFeedback: rejectionFeedback || null,\n  revisionMode: revisionMode === 'full' ? 'full' : revisionMode,\n  instructions: [\n    'Extract MUST-implement directives from the meeting.',\n    'Build a complete site_map for every page discussed.',\n    'Require photorealistic imagery and excellent mobile responsiveness.',\n    'Return valid JSON only.'\n  ],\n  transcript: transcriptText.slice(0, 60000),\n}, null, 2);\n\nlet requirementsOut;\nlet liveAi = false;\nlet model = provider;\ntry {\n  const out = await callProvider.call(this, cfg, provider, system, user, 6000, 0.15);\n  model = out.model;\n  liveAi = out.liveAi;\n  requirementsOut = extractJson(out.text) || {\n    business_name: null,\n    website_purpose: 'Premium multi-page website based on meeting discussion',\n    site_map: [],\n    pages_and_sections: [],\n    must_implement_directives: [],\n    visual_design_guidelines: ['Premium professional aesthetic', 'Photorealistic imagery only', 'Multi-page with working navigation', 'Mobile-perfect'],\n    assumptions: [out.missing ? ('Stub — ' + out.missing + ' missing') : 'No JSON from provider'],\n  };\n} catch (e) {\n  requirementsOut = {\n    business_name: null,\n    website_purpose: 'Premium multi-page website based on meeting discussion',\n    site_map: [],\n    pages_and_sections: [],\n    must_implement_directives: [],\n    assumptions: ['Provider failed: ' + (e.message || String(e))],\n  };\n}\nreturn [{ json: {\n  ...ctx,\n  requirements: requirementsOut,\n  revisionMode: 'full',\n  previousPrototypeHtml,\n  liveAi,\n  provider,\n  designProvider: provider,\n  model,\n}}];\n"
+      },
+      "typeVersion": 2,
+      "position": [
+        3200,
+        144
+      ],
+      "id": "75e4a133-9742-4b34-8bc9-a91bb2ea7cd7",
+      "name": "Claude Website Requirements Analysis",
+      "type": "n8n-nodes-base.code",
+      "notes": "Uses Anthropic Messages API via n8n. Stub when ANTHROPIC_API_KEY missing."
+    },
+    {
+      "parameters": {
+        "jsCode": "const ctx = items[0].json;\nconst cfg = $('Load Runtime Config').first().json;\nconst provider = String(ctx.designProvider || ctx.provider || 'anthropic').toLowerCase();\n\nasync function callAnthropic(apiKey, model, system, user, maxTokens) {\n  const resp = await this.helpers.httpRequest({\n    method: 'POST', url: 'https://api.anthropic.com/v1/messages',\n    headers: { 'content-type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2026-10-21' },\n    body: { model, max_tokens: maxTokens, thinking: { type: 'between_tools' }, output_config: { effort: 'medium' }, system, messages: [{ role: 'user', content: user }] },\n    json: true,\n  });\n  return (resp.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('\\n');\n}\nasync function callOpenAI(apiKey, model, system, user, temperature) {\n  const resp = await this.helpers.httpRequest({\n    method: 'POST', url: 'https://api.openai.com/v1/chat/completions',\n    headers: { 'content-type': 'application/json', authorization: 'Bearer ' + apiKey },\n    body: { model, temperature: temperature == null ? 0.2 : temperature, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] },\n    json: true,\n  });\n  return resp.choices?.[0]?.message?.content || '';\n}\nasync function callGemini(apiKey, model, system, user, temperature) {\n  const resp = await this.helpers.httpRequest({\n    method: 'POST',\n    url: 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(apiKey),\n    headers: { 'content-type': 'application/json' },\n    body: { contents: [{ role: 'user', parts: [{ text: system + '\\n\\n' + user }] }], generationConfig: { temperature: temperature == null ? 0.2 : temperature, maxOutputTokens: 16000 } },\n    json: true,\n  });\n  return (resp.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join('\\n');\n}\nasync function callProvider(cfg, provider, system, user, maxTokens, temperature) {\n  if (provider === 'openai') {\n    const apiKey = String(cfg.openaiApiKey || '').trim();\n    const model = String(cfg.openaiModel || 'gpt-4.1').trim();\n    if (!apiKey) return { text: '', model, liveAi: false, missing: 'OPENAI_API_KEY' };\n    return { text: await callOpenAI.call(this, apiKey, model, system, user, temperature), model, liveAi: true };\n  }\n  if (provider === 'gemini') {\n    const apiKey = String(cfg.geminiApiKey || '').trim();\n    const model = String(cfg.geminiModel || 'gemini-2.0-flash').trim();\n    if (!apiKey) return { text: '', model, liveAi: false, missing: 'GEMINI_API_KEY' };\n    return { text: await callGemini.call(this, apiKey, model, system, user, temperature), model, liveAi: true };\n  }\n  const apiKey = String(cfg.anthropicApiKey || '').trim();\n  const model = String(cfg.anthropicModel || 'claude-sonnet-5-5').trim();\n  if (!apiKey) return { text: '', model, liveAi: false, missing: 'ANTHROPIC_API_KEY' };\n  return { text: await callAnthropic.call(this, apiKey, model, system, user, maxTokens || 4096), model, liveAi: true };\n}\nfunction extractJson(text) {\n  const raw = String(text || '').trim();\n  if (!raw) return null;\n  const fence = raw.match(/```(?:json)?\\s*([\\s\\S]*?)```/i);\n  const candidate = fence ? fence[1].trim() : raw;\n  try { return JSON.parse(candidate); } catch {}\n  const start = candidate.indexOf('{');\n  const end = candidate.lastIndexOf('}');\n  if (start >= 0 && end > start) {\n    try { return JSON.parse(candidate.slice(start, end + 1)); } catch {}\n  }\n  const match = candidate.match(/\\{[\\s\\S]*\\}/);\n  if (!match) return null;\n  try { return JSON.parse(match[0]); } catch { return null; }\n}\n\nfunction classifyRevision(feedback, hasPreviousHtml) {\n  if (!hasPreviousHtml) return 'full';\n  const fb = String(feedback || '').trim();\n  if (!fb) return 'surgical';\n  const fullRedo = /\\b((re)?do\\s+(the\\s+)?(entire|whole|full)\\b|start\\s+over|from\\s+scratch|completely\\s+(re)?design|redesign\\s+(everything|the\\s+whole|the\\s+entire)|rebuild\\s+(the\\s+)?(entire|whole|site|website)|new\\s+(website|design)\\s+from\\s+scratch|change\\s+everything)\\b/i.test(fb);\n  return fullRedo ? 'full' : 'surgical';\n}\n\nconst previousPrototypeHtml = String(ctx.previousPrototypeHtml || ctx.prototypeHtml || '').trim();\nconst rejectionFeedback = String(ctx.rejectionFeedback || '').trim();\nconst revisionMode = String(ctx.revisionMode || classifyRevision(rejectionFeedback, Boolean(previousPrototypeHtml)));\nconst isSurgical = revisionMode === 'surgical' && Boolean(previousPrototypeHtml);\n\nconst systemFull = `You are a world-class product designer creating a PREMIUM professional MULTI-PAGE website prototype from a meeting-derived brief.\n\nThis instruction applies equally for every model/provider (Claude, GPT, Gemini, etc.). Provider=${provider} may only create subtle stylistic variation — never lower the quality bar.\n\nOUTPUT\n- Return ONLY one complete HTML document with embedded <style> and a small inline <script> for page routing.\n- Include <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">.\n- No markdown fences, no commentary.\n- No external JS libraries. Google Fonts <link> is allowed.\n- PHOTOGRAPHY IS REQUIRED via real HTTPS Unsplash/Pexels URLs.\n\nMULTI-PAGE NAVIGATION (NON-NEGOTIABLE WHEN THE BRIEF/TRANSCRIPT MENTIONS MULTIPLE PAGES)\n- Do NOT deliver a single long landing page with dead nav links.\n- Include ALL pages from site_map / pages_and_sections as separate full-page views inside this one HTML file.\n- CRITICAL: Write ALL listing cards and ALL property/detail pages as STATIC HTML in the document.\n- FORBIDDEN: empty JS-filled grids, truncated HTML, dead nav/detail links.\n- Keep inline JS tiny: page routing + mobile menu only.\n\nMOBILE RESPONSIVE (NON-NEGOTIABLE EVERY GENERATION)\n- Mobile-first CSS. Breakpoints around 640px and 960px. No horizontal scroll at 390px.\n- Working mobile nav. Touch targets >= 44px. Images max-width 100%.\n\nPREMIUM PROFESSIONAL QUALITY\n- High-end agency look. Photorealistic imagery only. Industry-correct CTAs.\n- Meeting fidelity for directives, hero, listings, site map.\n\nFORBIDDEN\n- Cartoon/clip-art photography substitutes\n- Dead links / single-page-only when multiple pages were requested\n- Broken mobile layouts`;\n\nconst systemSurgical = `You are a senior front-end designer performing a SURGICAL revision of an existing premium website prototype.\n\nThis instruction applies equally for every model/provider (Claude, GPT, Gemini, etc.). Provider=${provider}.\n\nREVISION MODE = SURGICAL (NON-NEGOTIABLE)\n- You are given the COMPLETE previous HTML prototype (the approved design).\n- Apply ONLY the requested changes from rejection feedback and/or the follow-up meeting change list.\n- If feedback/transcript says to change the footer (or hero/nav/about/contact/FAQ/a specific section), change ONLY that part.\n- Do NOT redesign unrelated pages, sections, colors, typography, imagery, copy, or layout.\n- Keep all working multi-page routes, listing cards, detail pages, scripts, and photorealistic images unless explicitly asked to change them.\n- Return the FULL HTML document (previous site with the requested edits applied), not a fragment.\n- Full redesign is forbidden in this mode.\n\nQUALITY FOR CHANGED PARTS ONLY\n- Any edited section must still look premium, professional, and realistic.\n- If feedback asks for social media logos in the footer, add proper SVG/font-awesome-free inline SVG social icons in a standard website footer structure.\n- Keep mobile responsiveness intact for edited parts.\n- Photorealistic Unsplash/Pexels images remain required wherever imagery is part of the requested change.\n\nOUTPUT\n- Return ONLY the complete HTML document.\n- No markdown fences, no commentary.`;\n\nconst system = isSurgical ? systemSurgical : systemFull;\nconst req = ctx.requirements || {};\n\nconst changeDirectives = String(\n  rejectionFeedback ||\n  (Array.isArray(req.revision_targets) ? req.revision_targets.join('\\n') : '') ||\n  ''\n).trim();\nconst user = JSON.stringify(isSurgical ? {\n  task: 'Surgically revise the approved website prototype using ONLY the follow-up / rejection change list.',\n  revisionMode: 'surgical',\n  revisionSource: ctx.revisionSource || null,\n  hard_rules: [\n    'Change ONLY what the follow-up meeting or rejection feedback requests.',\n    'Keep everything else identical in structure, content, imagery, and style.',\n    'Return the full HTML document, not a snippet.',\n    'Preserve multi-page navigation and mobile behavior.',\n    'Edited parts must stay premium/professional/photorealistic where relevant.',\n  ],\n  rejectionFeedback: changeDirectives,\n  change_scope_hint: changeDirectives,\n  followup_change_directives: req.revision_targets || null,\n  previous_prototype_html: previousPrototypeHtml.slice(0, 90000),\n  requirements: req,\n  designProvider: provider,\n  transcript_excerpt: String(ctx.transcriptText || '').slice(0, 20000),\n} : {\n  task: 'Create a premium professional MULTI-PAGE website prototype with working navigation, property detail pages, photorealistic imagery, and perfect mobile responsiveness.',\n  revisionMode: 'full',\n  hard_rules: [\n    'Multi-page prototype with working hash navigation for every nav item and View Details button.',\n    'STATIC HTML for every listing card and every detail page — no empty JS-filled grids.',\n    'Mobile-perfect responsive CSS every time (390px and desktop).',\n    'Photorealistic Unsplash/Pexels images only.',\n    'Premium professional design — never cartoonish.',\n    'Return HTML only.',\n  ],\n  requirements: req,\n  site_map: req.site_map || null,\n  must_implement_directives: req.must_implement_directives || req.additional_instructions || [],\n  hero_specification: req.hero_specification || null,\n  listing_or_catalog_sections: req.listing_or_catalog_sections || null,\n  detail_page_templates: req.detail_page_templates || null,\n  pages_and_sections: req.pages_and_sections || null,\n  navigation_structure: req.navigation_structure || null,\n  mobile_responsiveness: req.mobile_responsiveness || null,\n  visual_design_guidelines: req.visual_design_guidelines || ['Premium professional', 'Photorealistic imagery only', 'Multi-page', 'Mobile-perfect'],\n  industry: req.industry || null,\n  business_name: req.business_name || null,\n  clientEmail: ctx.clientEmail,\n  assets: ctx.clientAssets,\n  designProvider: provider,\n  rejectionFeedback: rejectionFeedback || null,\n  transcript_excerpt: String(ctx.transcriptText || '').slice(0, 25000),\n  image_guidance: {\n    preferred_hosts: ['images.unsplash.com', 'images.pexels.com'],\n    note: 'Use real photorealistic photo URLs. Do not draw houses with SVG.'\n  },\n}, null, 2);\n\nfunction stubHtml(title, name) {\n  return '<!doctype html><html><head><meta charset=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/><title>' + title + '</title></head><body style=\"font-family:Georgia,serif;background:#0f172a;color:#fff;padding:40px\"><h1>' + title + '</h1><p>Stub for ' + name + ' — configure AI provider key.</p></body></html>';\n}\nfunction isPrototypeComplete(html) {\n  const out = String(html || '');\n  if (!out) return false;\n  const ids = [...out.matchAll(/\\bid=[\"']([^\"']+)[\"']/gi)].map((m) => String(m[1] || '').toLowerCase());\n  const hasId = (...names) => names.some((n) => ids.includes(String(n).toLowerCase()));\n  const hasHome = hasId('home', 'page-home');\n  const hasBody = /<\\/body>/i.test(out) && /<\\/html>/i.test(out);\n  const hasPhotoreal = /(images\\.unsplash\\.com|images\\.pexels\\.com)/i.test(out);\n  // Only require About/Contact/Properties when the nav actually links to them.\n  const navWants = (token) => {\n    const t = String(token || '').toLowerCase();\n    return new RegExp(\"href=[\\\"']#\\\\/?\" + t + \"[\\\"']\", \"i\").test(out)\n      || out.toLowerCase().includes('data-nav=\"' + t + '\"')\n      || out.toLowerCase().includes(\"data-nav='\" + t + \"'\");\n  };\n  const needAbout = navWants('about');\n  const needContact = navWants('contact');\n  const needProps = navWants('properties') || navWants('listings');\n  const hasAbout = !needAbout || hasId('about', 'page-about', 'about-us');\n  const hasContact = !needContact || hasId('contact', 'page-contact', 'contact-us');\n  const hasProps = !needProps || hasId('properties', 'page-properties', 'listings', 'page-listings');\n  return Boolean(hasBody && hasHome && hasPhotoreal && hasAbout && hasContact && hasProps);\n}\n\nfunction routingScript() {\n  // Keep this string free of fragile escaped regexes. Prefer indexOf/split.\n  return [\n    '<script>(function(){',\n    'try{document.documentElement.classList.add(\"aiwp-routed\")}catch(e){}',\n    'function qs(s,r){return (r||document).querySelector(s)}',\n    'function qsa(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}',\n    'function norm(v){return String(v||\"\").replace(/^#/,\"\").replace(/^\\\\/+/,\"\").toLowerCase()}',\n    'function pageMatches(p,target){if(!p||!target)return false;var id=String(p.id||\"\").toLowerCase();var key=String(p.getAttribute(\"data-key\")||p.getAttribute(\"data-page\")||\"\").toLowerCase();var bare=id.replace(/^page-/,\"\");var t=String(target).toLowerCase();var tBare=t.replace(/^page-/,\"\");if(tBare.indexOf(\"property-\")===0)tBare=tBare.slice(9);return id===t||id===(\"page-\"+t)||id===(\"page-\"+tBare)||id===(\"page-property-\"+tBare)||bare===t||bare===tBare||key===t||key===tBare}',\n    'function showPage(raw){var pages=qsa(\".page,[data-page],[data-key]\");var target=norm(raw)||\"home\";if(target.indexOf(\"property/\")===0){target=target.slice(9)}else{target=target.split(\"/\")[0]||\"home\"}if(!pages.length){var el=document.getElementById(target)||document.getElementById(\"page-\"+target)||document.getElementById(\"page-property-\"+target);if(el)el.scrollIntoView({behavior:\"smooth\",block:\"start\"});return}var found=false;pages.forEach(function(p){var on=pageMatches(p,target);if(on)found=true;p.classList.toggle(\"active\",on);p.classList.toggle(\"is-active\",on);p.style.setProperty(\"display\",on?\"block\":\"none\",\"important\")});if(!found){var home=qs(\"#page-home,#home,[data-key=\\\\\"home\\\\\"]\")||pages[0];if(home){home.classList.add(\"active\");home.classList.add(\"is-active\");home.style.setProperty(\"display\",\"block\",\"important\")}}try{window.scrollTo(0,0)}catch(e){}}',\n    'function normalizeHref(href){href=String(href||\"\").trim();if(!href)return\"home\";if(/^https?:/i.test(href)||/^mailto:/i.test(href)||/^tel:/i.test(href))return null;if(href.charAt(0)===\"#\"){var h=norm(href);if(!h)return\"home\";if(h.indexOf(\"property/\")===0)return h.slice(9);return h.split(\"/\")[0]||\"home\"}return norm(href).split(\"/\")[0]||\"home\"}',\n    'function fromHash(){showPage(location.hash||\"#home\")}',\n    'document.addEventListener(\"click\",function(e){var t=e.target;var a=t&&t.closest?t.closest(\"a\"):null;if(!a)return;var href=a.getAttribute(\"href\");if(href==null)return;var id=normalizeHref(href);if(id==null)return;e.preventDefault();e.stopPropagation();a.setAttribute(\"target\",\"_self\");var next=\"#\"+id;if(location.hash!==next)location.hash=next;else showPage(id)},true);',\n    'window.addEventListener(\"hashchange\",fromHash);',\n    'var burger=qs(\"#burger,.burger\");if(burger){burger.addEventListener(\"click\",function(ev){ev.preventDefault();burger.classList.toggle(\"open\");var nav=qs(\"#navlinks,.nav-links,nav .links,#mmenu,.mobile-menu\");if(nav){nav.classList.toggle(\"open\");nav.style.display=nav.classList.contains(\"open\")?\"flex\":\"\"}})}',\n    'fromHash();',\n    '})();</script>'\n  ].join('');\n}\n\nfunction collectNavTargets(html) {\n  const out = new Set();\n  const re = /(?:href=[\"']#\\/?([^\"'#?]+)|data-nav=[\"']([^\"']+))[\"']/gi;\n  let m;\n  while ((m = re.exec(html))) {\n    const raw = String(m[1] || m[2] || '').trim().toLowerCase();\n    if (!raw) continue;\n    if (raw.indexOf('property/') === 0) out.add('property:' + raw.slice(9));\n    else out.add(raw.split('/')[0]);\n  }\n  return out;\n}\n\nfunction hasPageId(html, names) {\n  return names.some((n) => new RegExp(\"\\\\bid=[\\\"']\" + n + \"[\\\"']\", \"i\").test(html));\n}\n\nfunction buildMissingPages(html) {\n  const wants = collectNavTargets(html);\n  const chunks = [];\n  const brandMatch = html.match(/<title[^>]*>([^<]+)<\\/title>/i);\n  const brand = (brandMatch && brandMatch[1] ? brandMatch[1] : 'Our Company').replace(/Website design concept/i, '').trim() || 'Our Company';\n\n  if ((wants.has('about') || wants.has('about-us')) && !hasPageId(html, ['about', 'page-about', 'about-us'])) {\n    chunks.push(\n      '<div class=\"page\" id=\"page-about\" data-page=\"about\" data-key=\"about\">' +\n        '<div class=\"banner\" style=\"background-image:url(\\'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1920&q=80\\')\">' +\n          '<div class=\"container\"><h1>About <em>Us</em></h1><p>Our story, values, and the team behind ' + brand + '.</p></div>' +\n        '</div>' +\n        '<section class=\"pad\"><div class=\"container\">' +\n          '<div class=\"sec-head\"><h2>Who We Are</h2><div class=\"bar\"></div>' +\n          '<p>We help clients find exceptional homes with clear guidance, honest advice, and a premium end-to-end experience.</p></div>' +\n          '<div class=\"grid\" style=\"grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px\">' +\n            '<article class=\"card\"><div class=\"body\"><h3>Client-first service</h3><p>Every recommendation is tailored to your lifestyle, budget, and timeline.</p></div></article>' +\n            '<article class=\"card\"><div class=\"body\"><h3>Local expertise</h3><p>Deep market knowledge across neighborhoods, pricing, and negotiation.</p></div></article>' +\n            '<article class=\"card\"><div class=\"body\"><h3>Premium portfolio</h3><p>Curated listings chosen for design quality, location, and long-term value.</p></div></article>' +\n          '</div>' +\n          '<div style=\"text-align:center;margin-top:40px\"><a href=\"#/contact\" class=\"btn\">Talk to our team</a></div>' +\n        '</div></section>' +\n      '</div>'\n    );\n  }\n\n  if ((wants.has('contact') || wants.has('contact-us')) && !hasPageId(html, ['contact', 'page-contact', 'contact-us'])) {\n    chunks.push(\n      '<div class=\"page\" id=\"page-contact\" data-page=\"contact\" data-key=\"contact\">' +\n        '<div class=\"banner\" style=\"background-image:url(\\'https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=1920&q=80\\')\">' +\n          '<div class=\"container\"><h1>Contact <em>Us</em></h1><p>Tell us what you are looking for — we respond within 24 hours.</p></div>' +\n        '</div>' +\n        '<section class=\"pad\"><div class=\"container\" style=\"max-width:760px\">' +\n          '<div class=\"sec-head\"><h2>Get in Touch</h2><div class=\"bar\"></div><p>Call, email, or send a message and a specialist will follow up.</p></div>' +\n          '<form onsubmit=\"event.preventDefault();alert(\\'Thanks — we will contact you shortly.\\');return false;\" style=\"display:grid;gap:14px\">' +\n            '<input required placeholder=\"Full name\" style=\"padding:14px 16px;border:1px solid #ddd;border-radius:8px;font:inherit\"/>' +\n            '<input required type=\"email\" placeholder=\"Email\" style=\"padding:14px 16px;border:1px solid #ddd;border-radius:8px;font:inherit\"/>' +\n            '<input placeholder=\"Phone\" style=\"padding:14px 16px;border:1px solid #ddd;border-radius:8px;font:inherit\"/>' +\n            '<textarea required rows=\"5\" placeholder=\"How can we help?\" style=\"padding:14px 16px;border:1px solid #ddd;border-radius:8px;font:inherit\"></textarea>' +\n            '<button class=\"btn\" type=\"submit\">Send Message</button>' +\n          '</form>' +\n          '<p style=\"margin-top:24px;opacity:.8\">Email: hello@example.com · Phone: (555) 010-2000</p>' +\n        '</div></section>' +\n      '</div>'\n    );\n  }\n\n  // Soft stubs for property detail links that have no matching page.\n  for (const token of wants) {\n    if (!String(token).startsWith('property:')) continue;\n    const slug = String(token).slice('property:'.length);\n    if (!slug) continue;\n    if (hasPageId(html, ['page-' + slug, 'page-property-' + slug, slug])) continue;\n    const title = slug.replace(/-/g, ' ').replace(/\\b\\w/g, (c) => c.toUpperCase());\n    chunks.push(\n      '<div class=\"page\" id=\"page-' + slug + '\" data-page=\"' + slug + '\" data-key=\"' + slug + '\">' +\n        '<div class=\"container detail\" style=\"padding:40px 20px\">' +\n          '<div class=\"crumb\"><a href=\"#/properties\">← Back to Properties</a> / ' + title + '</div>' +\n          '<h1>' + title + '</h1>' +\n          '<p>Full details for this listing are being finalized. Contact us to schedule a private viewing.</p>' +\n          '<div class=\"actions\" style=\"margin-top:24px\"><a href=\"#/contact\" class=\"btn\">Inquire Now</a> <a href=\"#/properties\" class=\"btn btn-outline\">Back to Listings</a></div>' +\n        '</div>' +\n      '</div>'\n    );\n  }\n\n  return chunks.join('\\n');\n}\n\nfunction repairTruncatedHtml(html) {\n  let out = String(html || '');\n  // If a router/script was injected mid-tag during a prior truncation salvage, drop trailing junk after last healthy page close when possible.\n  if (!/<\\/html>/i.test(out) || /<img[^>]*src=[\"'][^\"']*<script/i.test(out) || /<[^>]*<script/i.test(out)) {\n    const cutMarkers = [\n      out.toLowerCase().lastIndexOf('</div></div></div>'),\n      out.toLowerCase().lastIndexOf('</section></div>'),\n      out.toLowerCase().lastIndexOf('</div>\\n</div>'),\n    ];\n    const cut = Math.max(...cutMarkers);\n    if (cut > 5000) {\n      out = out.slice(0, cut + (out.toLowerCase().slice(cut).startsWith('</div></div></div>') ? 18 : out.toLowerCase().slice(cut).startsWith('</section></div>') ? 16 : 6));\n    }\n    // Strip any dangling open tags / broken attributes at the end.\n    out = out.replace(/<[^>]*$/,'');\n  }\n  return out;\n}\n\nfunction finalizePrototypeHtml(html) {\n  let out = String(html || '').trim();\n  const fence = out.match(/```(?:html)?\\s*([\\s\\S]*?)```/i);\n  if (fence) out = fence[1].trim();\n  out = repairTruncatedHtml(out);\n  if (!out.toLowerCase().includes('<html')) {\n    out = '<!doctype html><html><head><meta charset=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/><title>Prototype</title></head><body>' + out + '</body></html>';\n  }\n  if (!/name=[\"']viewport[\"']/i.test(out)) {\n    out = out.replace(/<head([^>]*)>/i, '<head$1><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">');\n  }\n  out = out.replace(/\\s+target=[\"'](_parent|_top|_blank)[\"']/gi, ' target=\"_self\"');\n\n  // Ensure missing About/Contact/property pages exist for every nav link.\n  const missing = buildMissingPages(out);\n  if (missing) {\n    if (/<footer[\\s>]/i.test(out)) out = out.replace(/<footer[\\s>]/i, missing + '<footer');\n    else if (/<\\/body>/i.test(out)) out = out.replace(/<\\/body>/i, missing + '</body>');\n    else out += missing;\n  }\n\n  // CSS fallback: home only when router has not taken over / no active page.\n  out = out.replace(/<style id=[\"']aiwp-page-fallback[\"'][\\s\\S]*?<\\/style>/i, '');\n  const css = '<style id=\"aiwp-page-fallback\">.page{display:none!important}.page.active,.page.is-active{display:block!important}html:not(.aiwp-routed) #home,html:not(.aiwp-routed) #page-home{display:block!important}</style>';\n  if (/<\\/head>/i.test(out)) out = out.replace(/<\\/head>/i, css + '</head>');\n  else out = css + out;\n\n  // Mark home active in markup.\n  out = out.replace(\n    /(<[^>]*\\bid=[\"'](?:home|page-home)[\"'][^>]*class=[\"'])([^\"']*)([\"'])/i,\n    function(_, pre, cls, post) {\n      return pre + (/\\b(active|is-active)\\b/i.test(cls) ? cls : (cls + ' active is-active').trim()) + post;\n    }\n  );\n  out = out.replace(\n    /(<[^>]*class=[\"'])([^\"']*)([\"'][^>]*\\bid=[\"'](?:home|page-home)[\"'])/i,\n    function(_, pre, cls, post) {\n      return pre + (/\\b(active|is-active)\\b/i.test(cls) ? cls : (cls + ' active is-active').trim()) + post;\n    }\n  );\n\n  // Replace old routers, inject safe one.\n  out = out.replace(/<script\\b[\\s\\S]*?<\\/script>/gi, function(block) {\n    return /showPage\\(|location\\.hash|hashchange/i.test(block) ? '' : block;\n  });\n  if (/<\\/body>/i.test(out)) out = out.replace(/<\\/body>/i, routingScript() + '</body>');\n  else out += routingScript();\n  if (!/<\\/body>/i.test(out)) out += '</body>';\n  if (!/<\\/html>/i.test(out)) out += '</html>';\n  return out;\n}\nfunction normalizeHtml(html) {\n  return finalizePrototypeHtml(html);\n}\nconst title = (ctx.requirements && ctx.requirements.business_name) || 'Website design concept';\nlet html; let liveAi = false; let model = ctx.model || provider;\ntry {\n  const out = await callProvider.call(this, cfg, provider, system, user, isSurgical ? 16000 : 16000, isSurgical ? 0.15 : 0.2);\n  model = out.model; liveAi = out.liveAi;\n  html = out.liveAi ? normalizeHtml(out.text) : (previousPrototypeHtml || stubHtml(title, provider));\n  if (isSurgical && previousPrototypeHtml && html.length < Math.min(5000, previousPrototypeHtml.length * 0.35)) {\n    html = previousPrototypeHtml;\n  }\n  if (!isSurgical && liveAi && !isPrototypeComplete(html)) {\n    const rescueUser = user + '\\n\\nEMERGENCY FIX: Previous HTML was incomplete. Return COMPLETE multipage HTML including Home, Properties, About, Contact, footer, and every linked property detail page as real id=\"page-*\" sections. Do not truncate.';\n    try {\n      const rescue = await callProvider.call(this, cfg, provider, system, rescueUser, 16000, 0.15);\n      model = rescue.model || model;\n      liveAi = rescue.liveAi;\n      if (rescue.liveAi) {\n        const rescued = normalizeHtml(rescue.text);\n        if (isPrototypeComplete(rescued) || rescued.length > html.length) html = rescued;\n      }\n    } catch (rescueErr) {}\n    html = normalizeHtml(html);\n  }\n} catch (e) {\n  html = previousPrototypeHtml || stubHtml(title, provider); liveAi = false;\n}\nreturn [{ json: { ...ctx, prototypeHtml: html, previousPrototypeHtml, revisionMode, liveAi, provider, designProvider: provider, model } }];\n"
+      },
+      "typeVersion": 2,
+      "position": [
+        3440,
+        144
+      ],
+      "id": "2bd5668c-82b0-47b7-a85d-e278233628dd",
+      "name": "Claude Website Design Generation",
+      "type": "n8n-nodes-base.code"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ctx = items[0].json;\nconst renderUrl = String(ctx.renderServiceUrl || '').replace(/\\/$/, '');\nconst secret = String($('Load Runtime Config').first().json.renderServiceSecret || '');\nlet desktop = null;\nlet mobile = null;\nlet renderMode = 'stub';\n\nfunction svgDataUrl(label, w, h) {\n  const svg = '<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"'+w+'\" height=\"'+h+'\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop stop-color=\"#0ea5e9\"/><stop offset=\"1\" stop-color=\"#0369a1\"/></linearGradient></defs><rect width=\"100%\" height=\"100%\" fill=\"url(#g)\"/><rect x=\"40\" y=\"40\" width=\"'+(w-80)+'\" height=\"'+(h-80)+'\" rx=\"24\" fill=\"#0f172a\" opacity=\"0.35\"/><text x=\"50%\" y=\"46%\" text-anchor=\"middle\" fill=\"#f8fafc\" font-family=\"Georgia,serif\" font-size=\"36\">'+label+'</text><text x=\"50%\" y=\"54%\" text-anchor=\"middle\" fill=\"#e2e8f0\" font-family=\"sans-serif\" font-size=\"18\">Stub preview — configure RENDER_SERVICE_URL</text></svg>';\n  const bytes = [];\n  for (let i = 0; i < svg.length; i++) bytes.push(svg.charCodeAt(i) & 0xff);\n  let bin = '';\n  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);\n  return 'data:image/svg+xml;base64,' + btoa(bin);\n}\n\nif (renderUrl) {\n  try {\n    const headers = { 'content-type': 'application/json' };\n    if (secret) headers['x-aiwp-qa-secret'] = secret;\n    const resp = await this.helpers.httpRequest({\n      method: 'POST',\n      url: renderUrl + '/render-html',\n      headers,\n      body: { html: ctx.prototypeHtml },\n      json: true,\n    });\n    const previews = resp.previews || [];\n    desktop = (previews.find((p) => p.viewport === 'desktop') || {}).data_url || resp.desktop_preview_data_url || null;\n    mobile = (previews.find((p) => p.viewport === 'mobile') || {}).data_url || resp.mobile_preview_data_url || null;\n    renderMode = resp.render_mode || 'live';\n  } catch (e) {\n    renderMode = 'failed';\n  }\n}\nif (!desktop) { desktop = svgDataUrl('Desktop concept', 1440, 900); if (renderMode === 'live') renderMode = 'stub'; }\nif (!mobile) { mobile = svgDataUrl('Mobile concept', 390, 844); }\n\nreturn [{ json: { ...ctx, desktopPreviewDataUrl: desktop, mobilePreviewDataUrl: mobile, renderMode } }];"
+      },
+      "typeVersion": 2,
+      "position": [
+        3680,
+        144
+      ],
+      "id": "7b4134a7-35a6-43ac-b9f7-339034adc43c",
+      "name": "Render Website Design into PNG",
+      "type": "n8n-nodes-base.code",
+      "notes": "Calls qa-runner /render-html when RENDER_SERVICE_URL is set; otherwise stub SVG."
+    },
+    {
+      "parameters": {
+        "jsCode": "const ctx = items[0].json;\nconst versionNumber = Number(ctx.versionNumber || 1) || 1;\nconst provider = String(ctx.designProvider || ctx.provider || 'anthropic');\nconst label = ctx.designVersionLabel || ('Design_V' + String(versionNumber).padStart(2, '0') + '_' + String(Date.now()).slice(-4));\nconst spec = { source: 'client_drive_transcript', clientEmail: ctx.clientEmail, transcriptFileId: ctx.transcriptFileId, transcriptFileName: ctx.transcriptFileName, meetingId: ctx.meetingId, requirements: ctx.requirements, designVersionLabel: label, designProvider: provider, provider, model: ctx.model, parentConceptId: ctx.previousConceptId || ctx.parentConceptId || null, rejectionFeedback: ctx.rejectionFeedback || null, generatedAt: new Date().toISOString() };\nreturn [{ json: { ...ctx, designVersionLabel: label, versionNumber, designSpec: spec, provider, designProvider: provider, title: (ctx.requirements && ctx.requirements.business_name) || 'Website design concept', summary: (ctx.requirements && ctx.requirements.website_purpose) || ('Design concept via ' + provider), htmlContent: ctx.prototypeHtml || '', specContent: JSON.stringify(spec, null, 2), pngDataUrl: ctx.desktopPreviewDataUrl || '' } }];"
+      },
+      "typeVersion": 2,
+      "position": [
+        3920,
+        144
+      ],
+      "id": "5ec569b9-2093-4171-af44-75bd4a3276f1",
+      "name": "Save Design To Drive",
+      "type": "n8n-nodes-base.code",
+      "notes": "Prepares design version payload. Drive binary upload via Code OAuth is blocked by task runner; dashboard still receives previews."
+    },
+    {
+      "parameters": {
+        "jsCode": "const ctx = items[0].json;\nconst cfg = $('Load Runtime Config').first().json;\nconst provider = String(ctx.designProvider || ctx.provider || 'anthropic').toLowerCase();\nconst providerLabels = { anthropic: 'Claude', openai: 'ChatGPT', gemini: 'Gemini' };\nconst providerLabel = ctx.providerLabel || providerLabels[provider] || provider;\nconst model = String(ctx.model || cfg[provider + 'Model'] || providerLabel).trim();\nconst figmaTitle = String(providerLabel + ' · ' + model).slice(0, 120);\nconst html = String(ctx.prototypeHtml || ctx.htmlContent || '').trim();\nconst toDesignKey = String(cfg.toDesignApiKey || cfg.figmaToDesignApiKey || '').trim();\nconst figmaToken = String(cfg.figmaAccessToken || '').trim();\nconst figmaFileKey = String(cfg.figmaFileKey || '').trim();\nconst clipMode = String(cfg.figmaClipMode || 'true').toLowerCase() !== 'false';\nconst enabled = String(cfg.figmaExportEnabled || 'true').toLowerCase() !== 'false';\n\nconst baseFigma = {\n  ok: false,\n  status: 'skipped',\n  title: figmaTitle,\n  provider,\n  providerLabel,\n  model,\n  clipMode,\n  fileKey: figmaFileKey || null,\n  message: null,\n};\n\nif (!enabled) {\n  return [{ json: { ...ctx, providerLabel, figmaExport: { ...baseFigma, status: 'disabled', message: 'figmaExportEnabled=false' } } }];\n}\nif (!html) {\n  return [{ json: { ...ctx, providerLabel, figmaExport: { ...baseFigma, status: 'missing_html', message: 'No prototype HTML to send to Figma' } } }];\n}\n\nconst wrappedHtml =\n  '<!-- AIWP Figma title: ' + figmaTitle.replace(/-->/g, '') + ' -->\\n' +\n  '<div data-aiwp-figma-title=\"' + figmaTitle.replace(/\"/g, '&quot;') + '\" style=\"font-family:Inter,Arial,sans-serif\">' +\n  '<header style=\"padding:24px 32px;background:#111827;color:#f8fafc;border-bottom:4px solid #38bdf8\">' +\n  '<p style=\"margin:0;font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.75\">AIWP design concept</p>' +\n  '<h1 style=\"margin:8px 0 0;font-size:28px;line-height:1.2\">' + figmaTitle.replace(/</g, '') + '</h1>' +\n  '</header>' +\n  '<div class=\"aiwp-figma-prototype\">' + html + '</div>' +\n  '</div>';\n\nlet toDesignResult = null;\nif (toDesignKey) {\n  try {\n    const response = await this.helpers.httpRequest({\n      method: 'POST',\n      url: 'https://api.to.design/html',\n      headers: {\n        'content-type': 'application/json',\n        Authorization: 'Bearer ' + toDesignKey,\n        Accept: 'application/json, text/plain, */*',\n      },\n      body: {\n        html: wrappedHtml,\n        clip: clipMode,\n        topLayerName: figmaTitle,\n        width: 1440,\n        height: 900,\n        theme: 'light',\n      },\n      returnFullResponse: true,\n      ignoreHttpStatusErrors: true,\n    });\n    const statusCode = response.statusCode || response.status || 0;\n    let body = response.body;\n    if (typeof body === 'string') {\n      try { body = JSON.parse(body); } catch { body = { clipboard: body }; }\n    }\n    const ok = statusCode >= 200 && statusCode < 300;\n    toDesignResult = {\n      ok,\n      status: ok ? (clipMode ? 'clipboard_ready' : 'plugin_payload_ready') : 'export_failed',\n      statusCode,\n      clipboard: typeof body === 'string' ? body : (body && (body.clipboard || body.data || null)),\n      modelPayload: (!clipMode && body && typeof body === 'object') ? {\n        hasModel: Boolean(body.model),\n        hasImages: Boolean(body.images),\n        keys: Object.keys(body || {}).slice(0, 12),\n      } : null,\n      message: ok\n        ? ('code.to.design payload ready for \"' + figmaTitle + '\"')\n        : ('code.to.design HTTP ' + statusCode + ': ' + JSON.stringify(body).slice(0, 300)),\n    };\n  } catch (e) {\n    toDesignResult = {\n      ok: false,\n      status: 'request_failed',\n      message: e instanceof Error ? e.message : String(e),\n    };\n  }\n}\n\nlet figmaApiResult = null;\nif (figmaToken) {\n  try {\n    const me = await this.helpers.httpRequest({\n      method: 'GET',\n      url: 'https://api.figma.com/v1/me',\n      headers: { 'X-Figma-Token': figmaToken, Accept: 'application/json' },\n      json: true,\n      returnFullResponse: true,\n      ignoreHttpStatusErrors: true,\n    });\n    const meStatus = me.statusCode || me.status || 0;\n    const meBody = me.body || {};\n    if (meStatus < 200 || meStatus >= 300) {\n      figmaApiResult = {\n        ok: false,\n        status: 'token_invalid',\n        statusCode: meStatus,\n        message: 'Figma PAT rejected HTTP ' + meStatus + ': ' + JSON.stringify(meBody).slice(0, 300),\n      };\n    } else if (!figmaFileKey) {\n      figmaApiResult = {\n        ok: true,\n        status: 'token_ok_missing_file_key',\n        handle: meBody.handle || meBody.email || null,\n        message: 'Figma token valid for ' + (meBody.handle || meBody.email || 'user') + '. Set figmaFileKey (from figma.com/design/<FILE_KEY>/...) so each AI design can be annotated in that file.',\n      };\n    } else {\n      const commentMsg =\n        'AIWP design · ' + figmaTitle + '\\n' +\n        'Provider: ' + providerLabel + '\\n' +\n        'Model: ' + model + '\\n' +\n        'Version: ' + String(ctx.designVersionLabel || '') + '\\n' +\n        'Client: ' + String(ctx.clientEmail || '') + '\\n' +\n        'Preview length: ' + String((ctx.desktopPreviewDataUrl || '').length) + ' chars';\n      const commentResp = await this.helpers.httpRequest({\n        method: 'POST',\n        url: 'https://api.figma.com/v1/files/' + encodeURIComponent(figmaFileKey) + '/comments',\n        headers: {\n          'X-Figma-Token': figmaToken,\n          'content-type': 'application/json',\n          Accept: 'application/json',\n        },\n        body: {\n          message: commentMsg,\n          client_meta: { x: 0, y: 0 },\n        },\n        json: true,\n        returnFullResponse: true,\n        ignoreHttpStatusErrors: true,\n      });\n      const cStatus = commentResp.statusCode || commentResp.status || 0;\n      const cBody = commentResp.body || {};\n      const cok = cStatus >= 200 && cStatus < 300;\n      figmaApiResult = {\n        ok: cok,\n        status: cok ? 'comment_posted' : 'comment_failed',\n        statusCode: cStatus,\n        commentId: cBody.id || (cBody.comment && cBody.comment.id) || null,\n        fileUrl: 'https://www.figma.com/design/' + figmaFileKey,\n        message: cok\n          ? ('Posted Figma highlight for \"' + figmaTitle + '\" on file ' + figmaFileKey)\n          : ('Figma comment HTTP ' + cStatus + ': ' + JSON.stringify(cBody).slice(0, 300)),\n      };\n    }\n  } catch (e) {\n    figmaApiResult = {\n      ok: false,\n      status: 'figma_api_failed',\n      message: e instanceof Error ? e.message : String(e),\n    };\n  }\n}\n\nconst ok = Boolean((toDesignResult && toDesignResult.ok) || (figmaApiResult && figmaApiResult.ok && figmaApiResult.status === 'comment_posted'));\nlet status = 'not_configured';\nlet message = 'Set figmaAccessToken (+ figmaFileKey) and/or toDesignApiKey in Load Runtime Config.';\nif (toDesignResult && toDesignResult.ok) {\n  status = toDesignResult.status;\n  message = toDesignResult.message;\n} else if (figmaApiResult && figmaApiResult.status === 'comment_posted') {\n  status = 'figma_comment_posted';\n  message = figmaApiResult.message;\n} else if (figmaApiResult && figmaApiResult.status === 'token_ok_missing_file_key') {\n  status = 'token_ok_missing_file_key';\n  message = figmaApiResult.message;\n} else if (figmaApiResult && !figmaApiResult.ok) {\n  status = figmaApiResult.status;\n  message = figmaApiResult.message;\n} else if (toDesignResult && !toDesignResult.ok) {\n  status = toDesignResult.status;\n  message = toDesignResult.message;\n} else if (!figmaToken && !toDesignKey) {\n  status = 'not_configured';\n}\n\nreturn [{ json: {\n  ...ctx,\n  providerLabel,\n  figmaExport: {\n    ...baseFigma,\n    ok,\n    status,\n    message,\n    toDesign: toDesignResult,\n    figmaApi: figmaApiResult,\n  },\n}}];"
+      },
+      "id": "w53-send-figma",
+      "name": "Send Design to Figma",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4040,
+        144
+      ],
+      "notes": "Uses Figma PAT (figmaAccessToken) to validate/post titled comments when figmaFileKey is set. Optional toDesignApiKey (code.to.design) places editable layers. Titles = Claude/ChatGPT/Gemini · model."
+    },
+    {
+      "parameters": {
+        "jsCode": "const ctx = $('Save Design To Drive').first().json;\n// n8n Wait (webhook resume) exposes resume URL on the Wait node after it is reached.\n// We store a placeholder here; the Wait node below is configured for webhook resume.\n// Many n8n versions provide $execution.resumeUrl when Wait is webhook-based.\nlet resumeUrl = null;\ntry {\n  resumeUrl = $execution.resumeUrl || null;\n} catch (e) {\n  resumeUrl = null;\n}\nif (!resumeUrl) {\n  // Fallback pattern used by self-hosted n8n: webhook waiting URL for this execution\n  const base = String($('Load Runtime Config').first().json.n8nBaseUrl || '').replace(/\\/$/, '');\n  if (base) resumeUrl = base + '/webhook-waiting/' + $execution.id;\n}\nreturn [{ json: { ...ctx, resumeUrl, workflowStatus: 'Awaiting Approval' } }];"
+      },
+      "typeVersion": 2,
+      "position": [
+        4160,
+        144
+      ],
+      "id": "320fc61c-6749-4235-bbd4-781800d264ba",
+      "name": "Prepare Resume URL",
+      "type": "n8n-nodes-base.code"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ctx = items[0].json;\nconst resumeUrl = ctx.resumeUrl || null;\nfunction uuidv4() {\n  if (typeof crypto !== 'undefined' && crypto.randomUUID) return crypto.randomUUID();\n  const bytes = new Uint8Array(16);\n  for (let i = 0; i < 16; i++) bytes[i] = Math.floor(Math.random() * 256);\n  bytes[6] = (bytes[6] & 0x0f) | 0x40; bytes[8] = (bytes[8] & 0x3f) | 0x80;\n  const hex = [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');\n  return hex.slice(0, 8) + '-' + hex.slice(8, 12) + '-' + hex.slice(12, 16) + '-' + hex.slice(16, 20) + '-' + hex.slice(20);\n}\nconst eventId = uuidv4();\nconst timestamp = new Date().toISOString();\nconst provider = String(ctx.designProvider || ctx.provider || 'anthropic');\nconst providerLabels = { anthropic: 'Claude', openai: 'ChatGPT', gemini: 'Gemini' };\nconst providerLabel = ctx.providerLabel || providerLabels[provider] || provider;\nconst contentHash = [ctx.transcriptFileId, ctx.designVersionLabel, provider, String(ctx.versionNumber || 1), String((ctx.prototypeHtml || '').length)].join(':');\nreturn [{ json: {\n  event_id: eventId, event_type: 'design.concept.from_client_drive_transcript', schema_version: '1.0.0',\n  client_id: null, project_id: null, correlation_id: eventId,\n  idempotency_key: 'aiwp53:' + ctx.transcriptFileId + ':' + ctx.designVersionLabel + ':' + provider,\n  timestamp, status: 'succeeded', n8n_execution_id: String($execution.id || ''),\n  result: {\n    design_concept_id: ctx.design_concept_id || ctx.designConceptId || null,\n    create_if_missing: !(ctx.design_concept_id || ctx.designConceptId),\n    force_new_version: !(ctx.design_concept_id || ctx.designConceptId),\n    meeting_id: ctx.meetingId, project_id: ctx.projectId, client_email: ctx.clientEmail,\n    drive_client_folder_id: ctx.clientFolderId, drive_transcript_file_id: ctx.transcriptFileId,\n    drive_transcript_file_name: ctx.transcriptFileName, drive_generation_folder_id: ctx.generationsFolderId,\n    design_version_label: ctx.designVersionLabel, version_number: ctx.versionNumber || 1,\n    parent_concept_id: ctx.previousConceptId || ctx.parentConceptId || null,\n    provider, design_provider: provider, design_provider_label: providerLabel,\n    title: ctx.title || ('Website design concept · ' + providerLabel),\n    summary: ctx.summary || ('Design concept from ' + providerLabel),\n    prototype_html: ctx.prototypeHtml, desktop_preview_data_url: ctx.desktopPreviewDataUrl,\n    mobile_preview_data_url: ctx.mobilePreviewDataUrl, render_mode: ctx.renderMode,\n    live_ai: ctx.liveAi, model: ctx.model, content_hash: contentHash, design_spec: ctx.designSpec,\n    rejection_feedback: ctx.rejectionFeedback || null, n8n_resume_url: resumeUrl,\n    workflow_status: 'awaiting_approval', approval_status: 'pending',\n    figma_export: ctx.figmaExport || null,\n    figma_title: (ctx.figmaExport && ctx.figmaExport.title) || (ctx.providerLabel ? (ctx.providerLabel + ' · ' + String(ctx.model || '')) : null),\n  },\n}}];"
+      },
+      "typeVersion": 2,
+      "position": [
+        4400,
+        144
+      ],
+      "id": "7c6d2070-5a7d-47fb-9361-cf68c227a513",
+      "name": "Build Dashboard Callback",
+      "type": "n8n-nodes-base.code"
+    },
+    {
+      "parameters": {
+        "jsCode": "function utf8Bytes(str) {\n  const bytes = [];\n  for (let i = 0; i < str.length; i++) {\n    let c = str.charCodeAt(i);\n    if (c >= 0xd800 && c <= 0xdbff && i + 1 < str.length) {\n      const next = str.charCodeAt(++i);\n      c = 0x10000 + ((c & 0x3ff) << 10) + (next & 0x3ff);\n    }\n    if (c < 0x80) bytes.push(c);\n    else if (c < 0x800) bytes.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));\n    else if (c < 0x10000) bytes.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));\n    else bytes.push(0xf0 | (c >> 18), 0x80 | ((c >> 12) & 0x3f), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));\n  }\n  return Uint8Array.from(bytes);\n}\nfunction rotr(x, n) { return (x >>> n) | (x << (32 - n)); }\nfunction sha256(data) {\n  const K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];\n  const bitLen = data.length * 8;\n  const withPad = new Uint8Array(((data.length + 9 + 63) >> 6) << 6);\n  withPad.set(data); withPad[data.length] = 0x80;\n  const view = new DataView(withPad.buffer);\n  view.setUint32(withPad.length - 8, Math.floor(bitLen / 0x100000000));\n  view.setUint32(withPad.length - 4, bitLen >>> 0);\n  let h0=0x6a09e667,h1=0xbb67ae85,h2=0x3c6ef372,h3=0xa54ff53a,h4=0x510e527f,h5=0x9b05688c,h6=0x1f83d9ab,h7=0x5be0cd19;\n  const w = new Uint32Array(64);\n  for (let i = 0; i < withPad.length; i += 64) {\n    for (let t = 0; t < 16; t++) w[t] = view.getUint32(i + t * 4);\n    for (let t = 16; t < 64; t++) {\n      const s0 = rotr(w[t-15],7)^rotr(w[t-15],18)^(w[t-15]>>>3);\n      const s1 = rotr(w[t-2],17)^rotr(w[t-2],19)^(w[t-2]>>>10);\n      w[t] = (w[t-16] + s0 + w[t-7] + s1) >>> 0;\n    }\n    let a=h0,b=h1,c=h2,d=h3,e=h4,f=h5,g=h6,h=h7;\n    for (let t = 0; t < 64; t++) {\n      const s1 = rotr(e,6)^rotr(e,11)^rotr(e,25);\n      const ch = (e&f)^(~e&g);\n      const temp1 = (h + s1 + ch + K[t] + w[t]) >>> 0;\n      const s0 = rotr(a,2)^rotr(a,13)^rotr(a,22);\n      const maj = (a&b)^(a&c)^(b&c);\n      const temp2 = (s0 + maj) >>> 0;\n      h=g;g=f;f=e;e=(d+temp1)>>>0;d=c;c=b;b=a;a=(temp1+temp2)>>>0;\n    }\n    h0=(h0+a)>>>0;h1=(h1+b)>>>0;h2=(h2+c)>>>0;h3=(h3+d)>>>0;h4=(h4+e)>>>0;h5=(h5+f)>>>0;h6=(h6+g)>>>0;h7=(h7+h)>>>0;\n  }\n  const out = new Uint8Array(32); const ov = new DataView(out.buffer);\n  ov.setUint32(0,h0);ov.setUint32(4,h1);ov.setUint32(8,h2);ov.setUint32(12,h3);ov.setUint32(16,h4);ov.setUint32(20,h5);ov.setUint32(24,h6);ov.setUint32(28,h7);\n  return out;\n}\nfunction hmacSha256Hex(secret, message) {\n  let key = utf8Bytes(secret);\n  if (key.length > 64) key = sha256(key);\n  const block = new Uint8Array(64); block.set(key);\n  const oPad = new Uint8Array(64); const iPad = new Uint8Array(64);\n  for (let i = 0; i < 64; i++) { oPad[i] = block[i] ^ 0x5c; iPad[i] = block[i] ^ 0x36; }\n  const msg = utf8Bytes(message);\n  const inner = new Uint8Array(64 + msg.length); inner.set(iPad); inner.set(msg, 64);\n  const innerHash = sha256(inner);\n  const outer = new Uint8Array(96); outer.set(oPad); outer.set(innerHash, 64);\n  const mac = sha256(outer);\n  let hex = '';\n  for (let i = 0; i < mac.length; i++) hex += mac[i].toString(16).padStart(2, '0');\n  return hex;\n}\nconst input = $input.first().json;\nconst { rawBody: _a, signature: _b, ...payload } = input;\nif (!payload.timestamp) payload.timestamp = new Date().toISOString();\nconst secret = \"GnsIEnBye0jHchI4eW1MrNkCZu4seoo41i4FL9Legp0=\";\nif (!secret || secret.indexOf('PASTE_SAME_SECRET') === 0) {\n  throw new Error('HMAC secret missing. Paste N8N_WEBHOOK_HMAC_SECRET into this Code node.');\n}\nconst rawBody = JSON.stringify(payload);\nconst signature = hmacSha256Hex(secret, `${payload.timestamp}.${rawBody}`);\nreturn [{ json: { ...payload, rawBody, signature } }];"
+      },
+      "typeVersion": 2,
+      "position": [
+        4640,
+        144
+      ],
+      "id": "271b652b-1a70-4daa-a725-06661753a8de",
+      "name": "Sign Callback Next.js",
+      "type": "n8n-nodes-base.code",
+      "notes": "Paste N8N_WEBHOOK_HMAC_SECRET. Do not commit the real secret."
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\nconst rawBody = item.rawBody;\nif (!rawBody || !item.signature || !item.timestamp) throw new Error('Missing rawBody/signature/timestamp for callback');\nconst base = String($('Load Runtime Config').first().json.appBaseUrl || '').replace(/\\/$/, '');\nif (!base) throw new Error('APP_BASE_URL / NEXT_PUBLIC_APP_URL missing');\nconst url = base + '/api/webhooks/n8n/callback';\nconst response = await this.helpers.httpRequest({\n  method: 'POST', url,\n  headers: {\n    'content-type': 'application/json',\n    'x-aiwp-timestamp': item.timestamp,\n    'x-aiwp-correlation-id': item.correlation_id || '',\n    'x-aiwp-signature': item.signature,\n    'ngrok-skip-browser-warning': 'true',\n  },\n  body: rawBody, returnFullResponse: true, ignoreHttpStatusErrors: true,\n});\nconst statusCode = response.statusCode || response.status || 0;\nconst body = typeof response.body === 'string' ? response.body : JSON.stringify(response.body ?? {});\nif (statusCode < 200 || statusCode >= 300) throw new Error('Callback failed HTTP ' + statusCode + ': ' + body.slice(0, 500));\nreturn [{ json: { ...item, callbackStatusCode: statusCode, callbackOk: true } }];"
+      },
+      "typeVersion": 2,
+      "position": [
+        4880,
+        144
+      ],
+      "id": "bae4a3ba-9e3f-4bbe-90d6-cf9dd566ec72",
+      "name": "Send Design to Dashboard",
+      "type": "n8n-nodes-base.code",
+      "notes": "Posts signed raw JSON body to Next.js /api/webhooks/n8n/callback."
+    },
+    {
+      "parameters": {
+        "jsCode": "const prev = $('Prepare Resume URL').first().json;\nreturn [{ json: {\n  ok: true,\n  workflowStatus: 'Awaiting Approval',\n  clientEmail: prev.clientEmail,\n  designVersionLabel: prev.designVersionLabel,\n  transcriptFileId: prev.transcriptFileId,\n  driveDesignFolderId: prev.driveDesignFolderId,\n  resumeUrlStored: Boolean(prev.resumeUrl),\n  message: 'Design sent to dashboard. Entering Wait for approval (Phase 2 resumes this execution).',\n}}];"
+      },
+      "typeVersion": 2,
+      "position": [
+        5120,
+        144
+      ],
+      "id": "49896bd9-c692-4ae4-ac02-b42b8f02ae64",
+      "name": "Update Status to Awaiting Approval",
+      "type": "n8n-nodes-base.code"
+    },
+    {
+      "parameters": {
+        "resume": "webhook",
+        "options": {}
+      },
+      "typeVersion": 1.1,
+      "position": [
+        5360,
+        144
+      ],
+      "id": "dc23b733-3e53-48b6-86c8-76b45748ccce",
+      "name": "Wait for Approval",
+      "type": "n8n-nodes-base.wait",
+      "webhookId": "aiwp53-wait-approval",
+      "notes": "Phase 1 ends here. Phase 2 will POST to the resume URL after Yes/No."
+    },
+    {
+      "parameters": {
+        "content": "## AIWP 53 — Transcript → Website Design (parallel agents)\\n\\n1. First webhook (no designProvider) fans out Claude + ChatGPT + Gemini\\n2. If the same client already has an **approved** design, spawn one surgical revision of that design (only transcript-requested changes)\\n3. Design Review: expand / download PNG-PDF / approve the selected concept\\n4. Approving one supersedes siblings; rejecting one does NOT auto-create the next provider\\n5. Needs ANTHROPIC_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY, n8nBaseUrl\\n\\n6. Figma: each of the 3 designs is sent after Save Design To Drive with AI model title (Claude / ChatGPT / Gemini). WordPress upload is commented/disabled (node kept). Needs toDesignApiKey (code.to.design / html.to.design).",
+        "height": 420,
+        "width": 360
+      },
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "aff02643-2787-4cb0-966b-b85df602a52b",
+      "name": "Setup Note",
+      "type": "n8n-nodes-base.stickyNote"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ctx = $('Not Duplicate?').first().json;\nconst exportBody = $input.first().json;\nlet text = '';\nif (typeof exportBody === 'string') text = exportBody;\nelse if (exportBody?.data !== undefined) text = String(exportBody.data);\nelse if (exportBody?.body !== undefined) text = String(exportBody.body);\nelse text = JSON.stringify(exportBody);\ntext = String(text || '').trim();\nif (!text) throw new Error('Empty transcript content for file ' + ctx.transcriptFileId);\nreturn [{ json: {\n  ...ctx,\n  transcriptText: text.slice(0, 120000),\n  transcriptMimeType: 'application/vnd.google-apps.document',\n  transcriptCharCount: text.length,\n}}];"
+      },
+      "id": "w53-extract",
+      "name": "Extract Transcript Content",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2048,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const resume = $input.first().json || {};\nconst query = resume.query || {};\nconst body = (resume.body && typeof resume.body === 'object') ? resume.body : {};\nconst decision = String(\n  body.decision || body.approval || query.decision || query.approval || resume.decision || ''\n).toLowerCase();\nconst approved = decision === 'approved' || decision === 'yes' || decision === 'approve';\nconst rejected = decision === 'rejected' || decision === 'no' || decision === 'reject';\nif (!approved && !rejected) {\n  throw new Error('Wait resume missing decision (approved|rejected). Got keys: ' + Object.keys(resume).join(','));\n}\nconst prev = $('Save Design To Drive').first().json;\nconst previousPrototypeHtml = String(\n  body.previousPrototypeHtml ||\n  body.prototypeHtml ||\n  query.previousPrototypeHtml ||\n  prev.prototypeHtml ||\n  ''\n).trim() || null;\nreturn [{ json: {\n  ...prev,\n  decision: approved ? 'approved' : 'rejected',\n  rejectionFeedback: body.feedback || query.feedback || body.rejectionFeedback || prev.rejectionFeedback || null,\n  previousConceptId: body.conceptId || query.conceptId || body.parentConceptId || query.parentConceptId || prev.previousConceptId || null,\n  previousProvider: body.previousProvider || query.previousProvider || prev.designProvider || prev.provider || 'anthropic',\n  nextProvider: body.nextProvider || query.nextProvider || null,\n  versionNumber: Number(body.versionNumber || query.versionNumber || ((prev.versionNumber || 1) + 1)) || 2,\n  parentConceptId: body.conceptId || query.conceptId || body.parentConceptId || query.parentConceptId || prev.previousConceptId || null,\n  approvedConceptId: body.conceptId || query.conceptId || null,\n  previousPrototypeHtml,\n  prototypeHtml: previousPrototypeHtml || prev.prototypeHtml || null,\n}}];"
+      },
+      "id": "w53-parse-decision",
+      "name": "Parse Approval Decision",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5600,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "is-approved",
+              "leftValue": "={{ $json.decision }}",
+              "rightValue": "approved",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "w53-approved-if",
+      "name": "Approved?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        5840,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const ctx = items[0].json;\nconst order = ['anthropic', 'openai', 'gemini'];\nconst previous = String(ctx.previousProvider || ctx.designProvider || ctx.provider || 'anthropic').toLowerCase();\nlet next = String(ctx.nextProvider || '').toLowerCase();\nif (!order.includes(next)) {\n  const i = order.indexOf(previous);\n  next = order[(i >= 0 ? i + 1 : 1) % order.length];\n}\nconst versionNumber = Number(ctx.versionNumber || 2) || 2;\nconst designVersionLabel = 'Design_V' + String(versionNumber).padStart(2, '0') + '_' + next.slice(0, 3) + '_' + String(Date.now()).slice(-4);\nconst previousPrototypeHtml = String(\n  ctx.previousPrototypeHtml || ctx.prototypeHtml || ''\n).trim() || null;\nconst feedback = String(ctx.rejectionFeedback || '').trim();\nfunction classifyRevision(fb, hasPrev) {\n  if (!hasPrev) return 'full';\n  if (!fb) return 'surgical';\n  const fullRedo = /\\b((re)?do\\s+(the\\s+)?(entire|whole|full)\\b|start\\s+over|from\\s+scratch|completely\\s+(re)?design|redesign\\s+(everything|the\\s+whole|the\\s+entire)|rebuild\\s+(the\\s+)?(entire|whole|site|website)|new\\s+(website|design)\\s+from\\s+scratch|change\\s+everything)\\b/i.test(fb);\n  return fullRedo ? 'full' : 'surgical';\n}\nconst revisionMode = classifyRevision(feedback, Boolean(previousPrototypeHtml));\nreturn [{ json: {\n  ...ctx,\n  regenerate: true,\n  forceNewVersion: true,\n  designProvider: next,\n  provider: next,\n  previousProvider: previous,\n  versionNumber,\n  designVersionLabel,\n  previousConceptId: ctx.previousConceptId || ctx.parentConceptId || null,\n  parentConceptId: ctx.previousConceptId || ctx.parentConceptId || null,\n  previousPrototypeHtml,\n  prototypeHtml: previousPrototypeHtml,\n  revisionMode,\n  rejectionFeedback: feedback || null,\n}}];"
+      },
+      "id": "w53-rotate-agent",
+      "name": "Rotate Design Agent",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6080,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const ctx = items[0].json;\nconst title = String(\n  (ctx.requirements && ctx.requirements.business_name) ||\n  ctx.title ||\n  ctx.designVersionLabel ||\n  'Approved website'\n).trim() || 'Approved website';\n\nfunction ensureFullDocument(html, pageTitle) {\n  const raw = String(html || '').trim();\n  if (!raw) {\n    return '<!doctype html><html><head><meta charset=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/><title>' +\n      String(pageTitle).replace(/</g, '') +\n      '</title></head><body><main style=\"font-family:system-ui;padding:2rem\"><h1>' +\n      String(pageTitle).replace(/</g, '') +\n      '</h1><p>Approved design package was empty.</p></main></body></html>';\n  }\n  if (/<html[\\s>]/i.test(raw)) return raw;\n  return '<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/><title>' +\n    String(pageTitle).replace(/</g, '') +\n    '</title></head><body>' + raw + '</body></html>';\n}\n\nfunction extractCss(html) {\n  return [...String(html).matchAll(/<style[^>]*>([\\s\\S]*?)<\\/style>/gi)].map((m) => m[1].trim()).join('\\n\\n');\n}\nfunction extractJs(html) {\n  return [...String(html).matchAll(/<script(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)<\\/script>/gi)].map((m) => m[1].trim()).join('\\n\\n');\n}\n\nconst prototypeHtml = ensureFullDocument(ctx.prototypeHtml || ctx.approvedPrototypeHtml || '', title);\nconst css = extractCss(prototypeHtml) || '/* styles embedded in approved HTML */';\nconst javascript = extractJs(prototypeHtml) || '/* scripts embedded in approved HTML */';\n\nconst readme =\n  'WordPress upload package (faithful Elementor HTML)\\n' +\n  '================================================\\n' +\n  'Approved prototype HTML+CSS is embedded in an Elementor HTML widget\\n' +\n  'so the live page matches the design preview.\\n' +\n  'Version: ' + (ctx.designVersionLabel || '') + '\\n';\n\n\nconst downloadPackage = {\n  page_title: title,\n  html: prototypeHtml,\n  css,\n  javascript,\n  files: [\n    { name: 'prototype.html', mime: 'text/html', content: prototypeHtml },\n    { name: 'style.css', mime: 'text/css', content: css },\n    { name: 'script.js', mime: 'text/javascript', content: javascript },\n    { name: 'README.txt', mime: 'text/plain', content:\n      'AIWP downloadable design package (WordPress upload disabled)\\n' +\n      '===========================================================\\n' +\n      'AI model: ' + String(ctx.providerLabel || ctx.designProvider || ctx.provider || '') + '\\n' +\n      'Version: ' + String(ctx.designVersionLabel || '') + '\\n' +\n      'Figma: designs are sent via Send Design to Figma with AI model titles.\\n'\n    },\n  ],\n};\n// wordpressPackage kept for compatibility / future restore (upload node is commented/disabled).\n\nreturn [{ json: {\n  ...ctx,\n  provider: ctx.previousProvider || ctx.designProvider || ctx.provider || 'anthropic',\n  designProvider: ctx.previousProvider || ctx.designProvider || ctx.provider || 'anthropic',\n  model: ctx.model || null,\n  liveAi: false,\n  workflowStatus: 'ApprovedProductionReady',\n  downloadPackage,\n  // WORDPRESS PACKAGE KEPT (upload commented/disabled)\n  wordpressPackage: {\n    page_title: title,\n    html: prototypeHtml,\n    css,\n    javascript,\n    custom_html: '',\n    publishMode: 'elementor-faithful-html',\n    readme,\n    instructions: 'Upload path writes Elementor _elementor_data with faithful HTML+CSS (Edit with Elementor).',\n    files: [\n      { name: 'index.html', mime: 'text/html', content: prototypeHtml },\n      { name: 'style.css', mime: 'text/css', content: css },\n      { name: 'script.js', mime: 'text/javascript', content: javascript },\n      { name: 'README.txt', mime: 'text/plain', content: readme },\n    ],\n  },\n}}];"
+      },
+      "id": "w53-wp-package",
+      "name": "Generate WordPress Package",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6080,
+        48
+      ],
+      "notes": "Builds downloadable HTML/CSS/JS package. WordPress upload is commented/disabled; wordpressPackage object kept for restore. Figma export happens earlier per design."
+    },
+    {
+      "parameters": {
+        "jsCode": "const ctx = items[0].json;\nconst pack = ctx.wordpressPackage || {};\nconst upload = ctx.wordpressUpload || null;\nfunction uuidv4() {\n  if (typeof crypto !== 'undefined' && crypto.randomUUID) return crypto.randomUUID();\n  const bytes = new Uint8Array(16);\n  for (let i = 0; i < 16; i++) bytes[i] = Math.floor(Math.random() * 256);\n  bytes[6] = (bytes[6] & 0x0f) | 0x40; bytes[8] = (bytes[8] & 0x3f) | 0x80;\n  const hex = [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');\n  return hex.slice(0, 8) + '-' + hex.slice(8, 12) + '-' + hex.slice(12, 16) + '-' + hex.slice(16, 20) + '-' + hex.slice(20);\n}\nconst eventId = uuidv4();\nconst timestamp = new Date().toISOString();\nconst provider = String(ctx.designProvider || ctx.provider || 'anthropic');\nconst uploaded = Boolean(upload && upload.ok);\nreturn [{ json: {\n  event_id: eventId,\n  event_type: 'design.concept.from_client_drive_transcript',\n  schema_version: '1.0.0',\n  client_id: null, project_id: null, correlation_id: eventId,\n  idempotency_key: 'aiwp53:wp:' + (ctx.approvedConceptId || ctx.previousConceptId || ctx.designVersionLabel || eventId),\n  timestamp, status: 'succeeded', n8n_execution_id: String($execution.id || ''),\n  result: {\n    design_concept_id: ctx.approvedConceptId || ctx.previousConceptId || null,\n    create_if_missing: false,\n    client_email: ctx.clientEmail,\n    drive_transcript_file_id: ctx.transcriptFileId,\n    design_version_label: ctx.designVersionLabel,\n    provider, design_provider: provider, model: ctx.model, live_ai: ctx.liveAi,\n    workflow_status: uploaded ? 'approved_uploaded_to_wordpress' : 'approved_production_ready',\n    approval_status: 'approved',\n    download_package: ctx.downloadPackage || {\n      page_title: pack.page_title,\n      html: pack.html,\n      css: pack.css,\n      javascript: pack.javascript,\n      files: pack.files || [],\n    },\n    // wordpress_package kept for restore — upload path is commented/disabled\n    wordpress_package: pack,\n    production_html: pack.html || null,\n    production_css: pack.css || null,\n    production_javascript: pack.javascript || null,\n    wordpress_custom_html: pack.custom_html || null,\n    wordpress_readme: pack.readme || null,\n    wordpress_upload: upload,\n    wordpress_page_id: upload && upload.pageId ? upload.pageId : null,\n    wordpress_page_url: upload && upload.link ? upload.link : null,\n    wordpress_edit_url: upload && upload.editLink ? upload.editLink : null,\n    title: pack.page_title || ctx.title,\n    summary: uploaded\n      ? ('Approved design uploaded to WordPress' + (upload.link ? (': ' + upload.link) : ''))\n      : 'Approved design packaged as WordPress-ready HTML/CSS/JS',\n  },\n}}];"
+      },
+      "id": "w53-wp-callback",
+      "name": "Build WP Package Callback",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6440,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "function utf8Bytes(str) {\n  const bytes = [];\n  for (let i = 0; i < str.length; i++) {\n    let c = str.charCodeAt(i);\n    if (c >= 0xd800 && c <= 0xdbff && i + 1 < str.length) {\n      const next = str.charCodeAt(++i);\n      c = 0x10000 + ((c & 0x3ff) << 10) + (next & 0x3ff);\n    }\n    if (c < 0x80) bytes.push(c);\n    else if (c < 0x800) bytes.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));\n    else if (c < 0x10000) bytes.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));\n    else bytes.push(0xf0 | (c >> 18), 0x80 | ((c >> 12) & 0x3f), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));\n  }\n  return Uint8Array.from(bytes);\n}\nfunction rotr(x, n) { return (x >>> n) | (x << (32 - n)); }\nfunction sha256(data) {\n  const K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];\n  const bitLen = data.length * 8;\n  const withPad = new Uint8Array(((data.length + 9 + 63) >> 6) << 6);\n  withPad.set(data); withPad[data.length] = 0x80;\n  const view = new DataView(withPad.buffer);\n  view.setUint32(withPad.length - 8, Math.floor(bitLen / 0x100000000));\n  view.setUint32(withPad.length - 4, bitLen >>> 0);\n  let h0=0x6a09e667,h1=0xbb67ae85,h2=0x3c6ef372,h3=0xa54ff53a,h4=0x510e527f,h5=0x9b05688c,h6=0x1f83d9ab,h7=0x5be0cd19;\n  const w = new Uint32Array(64);\n  for (let i = 0; i < withPad.length; i += 64) {\n    for (let t = 0; t < 16; t++) w[t] = view.getUint32(i + t * 4);\n    for (let t = 16; t < 64; t++) {\n      const s0 = rotr(w[t-15],7)^rotr(w[t-15],18)^(w[t-15]>>>3);\n      const s1 = rotr(w[t-2],17)^rotr(w[t-2],19)^(w[t-2]>>>10);\n      w[t] = (w[t-16] + s0 + w[t-7] + s1) >>> 0;\n    }\n    let a=h0,b=h1,c=h2,d=h3,e=h4,f=h5,g=h6,h=h7;\n    for (let t = 0; t < 64; t++) {\n      const s1 = rotr(e,6)^rotr(e,11)^rotr(e,25);\n      const ch = (e&f)^(~e&g);\n      const temp1 = (h + s1 + ch + K[t] + w[t]) >>> 0;\n      const s0 = rotr(a,2)^rotr(a,13)^rotr(a,22);\n      const maj = (a&b)^(a&c)^(b&c);\n      const temp2 = (s0 + maj) >>> 0;\n      h=g;g=f;f=e;e=(d+temp1)>>>0;d=c;c=b;b=a;a=(temp1+temp2)>>>0;\n    }\n    h0=(h0+a)>>>0;h1=(h1+b)>>>0;h2=(h2+c)>>>0;h3=(h3+d)>>>0;h4=(h4+e)>>>0;h5=(h5+f)>>>0;h6=(h6+g)>>>0;h7=(h7+h)>>>0;\n  }\n  const out = new Uint8Array(32); const ov = new DataView(out.buffer);\n  ov.setUint32(0,h0);ov.setUint32(4,h1);ov.setUint32(8,h2);ov.setUint32(12,h3);ov.setUint32(16,h4);ov.setUint32(20,h5);ov.setUint32(24,h6);ov.setUint32(28,h7);\n  return out;\n}\nfunction hmacSha256Hex(secret, message) {\n  let key = utf8Bytes(secret);\n  if (key.length > 64) key = sha256(key);\n  const block = new Uint8Array(64); block.set(key);\n  const oPad = new Uint8Array(64); const iPad = new Uint8Array(64);\n  for (let i = 0; i < 64; i++) { oPad[i] = block[i] ^ 0x5c; iPad[i] = block[i] ^ 0x36; }\n  const msg = utf8Bytes(message);\n  const inner = new Uint8Array(64 + msg.length); inner.set(iPad); inner.set(msg, 64);\n  const innerHash = sha256(inner);\n  const outer = new Uint8Array(96); outer.set(oPad); outer.set(innerHash, 64);\n  const mac = sha256(outer);\n  let hex = '';\n  for (let i = 0; i < mac.length; i++) hex += mac[i].toString(16).padStart(2, '0');\n  return hex;\n}\nconst input = $input.first().json;\nconst { rawBody: _a, signature: _b, ...payload } = input;\nif (!payload.timestamp) payload.timestamp = new Date().toISOString();\nconst secret = \"GnsIEnBye0jHchI4eW1MrNkCZu4seoo41i4FL9Legp0=\";\nif (!secret || secret.indexOf('PASTE_SAME_SECRET') === 0) {\n  throw new Error('HMAC secret missing. Paste N8N_WEBHOOK_HMAC_SECRET into this Code node.');\n}\nconst rawBody = JSON.stringify(payload);\nconst signature = hmacSha256Hex(secret, `${payload.timestamp}.${rawBody}`);\nreturn [{ json: { ...payload, rawBody, signature } }];"
+      },
+      "id": "w53-wp-sign",
+      "name": "Sign WP Package Callback",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6680,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\nconst rawBody = item.rawBody;\nif (!rawBody || !item.signature || !item.timestamp) throw new Error('Missing rawBody/signature/timestamp for callback');\nconst base = String($('Load Runtime Config').first().json.appBaseUrl || '').replace(/\\/$/, '');\nif (!base) throw new Error('APP_BASE_URL / NEXT_PUBLIC_APP_URL missing');\nconst url = base + '/api/webhooks/n8n/callback';\nconst response = await this.helpers.httpRequest({\n  method: 'POST', url,\n  headers: {\n    'content-type': 'application/json',\n    'x-aiwp-timestamp': item.timestamp,\n    'x-aiwp-correlation-id': item.correlation_id || '',\n    'x-aiwp-signature': item.signature,\n    'ngrok-skip-browser-warning': 'true',\n  },\n  body: rawBody, returnFullResponse: true, ignoreHttpStatusErrors: true,\n});\nconst statusCode = response.statusCode || response.status || 0;\nconst body = typeof response.body === 'string' ? response.body : JSON.stringify(response.body ?? {});\nif (statusCode < 200 || statusCode >= 300) throw new Error('Callback failed HTTP ' + statusCode + ': ' + body.slice(0, 500));\nreturn [{ json: { ...item, callbackStatusCode: statusCode, callbackOk: true } }];"
+      },
+      "id": "w53-wp-send",
+      "name": "Send WP Package to Dashboard",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6920,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d1",
+              "name": "workflowStatus",
+              "value": "={{ $json.callbackOk ? 'ApprovedDownloadablesReady' : 'CallbackFailed' }}",
+              "type": "string"
+            },
+            {
+              "id": "d2",
+              "name": "ok",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "d3",
+              "name": "wordpressUploadOk",
+              "value": "={{ false }}",
+              "type": "boolean"
+            },
+            {
+              "id": "d4",
+              "name": "wordpressPageUrl",
+              "value": "={{ '' }}",
+              "type": "string"
+            },
+            {
+              "id": "auto-figmaNote",
+              "name": "figmaNote",
+              "value": "={{ 'WordPress upload commented out. Per-design Figma export runs after Save Design To Drive.' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "w53-approved-done",
+      "name": "Design Approved Done",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        7160,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "/* =============================================================================\n * WORDPRESS UPLOAD DISABLED (kept for restore — do not delete this node/code)\n * ---------------------------------------------------------------------------\n * Active destination is Figma (see \"Send Design to Figma\").\n * To re-enable WordPress later: set wordpressUploadEnabled=true in\n * Load Runtime Config and reconnect Generate WordPress Package → this node.\n * ========================================================================== */\nconst __AIWP_WORDPRESS_UPLOAD_ENABLED = false; // COMMENTED OUT / DISABLED\nif (!__AIWP_WORDPRESS_UPLOAD_ENABLED) {\n  const ctx = items[0].json;\n  return [{ json: {\n    ...ctx,\n    wordpressUpload: {\n      ok: false,\n      status: 'disabled_commented',\n      message: 'WordPress upload commented out — designs are sent to Figma instead. Node code preserved.',\n    },\n    workflowStatus: ctx.workflowStatus || 'ApprovedProductionReady',\n  }}];\n}\n/* --- original WordPress upload implementation below (inactive while disabled) --- */\n\nconst ctx = items[0].json;\nconst cfg = $('Load Runtime Config').first().json;\nconst pack = ctx.wordpressPackage || {};\nconst titleRaw = pack.page_title || ctx.title || 'AIWP Design';\nconst title = String(\n  typeof titleRaw === 'object' && titleRaw\n    ? (titleRaw.rendered || titleRaw.raw || titleRaw.text || 'AIWP Design')\n    : titleRaw\n).trim() || 'AIWP Design';\n\nfunction eid(seed) {\n  let h = 0;\n  const s = `aiwp|${seed}`;\n  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;\n  return (h.toString(16) + \"0000000\").slice(0, 7);\n}\n\nfunction extractStyles(html) {\n  const parts = [];\n  const re = /<style\\b[^>]*>([\\s\\S]*?)<\\/style>/gi;\n  let m;\n  while ((m = re.exec(html))) {\n    const css = String(m[1] || \"\").trim();\n    if (css) parts.push(css);\n  }\n  return parts.join(\"\\n\\n\");\n}\n\nfunction extractBodyInner(html) {\n  const m = html.match(/<body\\b[^>]*>([\\s\\S]*)<\\/body>/i);\n  if (m) return String(m[1] || \"\").trim();\n  return String(html || \"\")\n    .replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi, \"\")\n    .replace(/<style\\b[^>]*>[\\s\\S]*?<\\/style>/gi, \"\")\n    .replace(/<\\/?(?:html|head|meta|link|title)[^>]*>/gi, \"\")\n    .trim();\n}\n\nfunction sectionIdFromHtml(html, fallback) {\n  const id = html.match(/\\bid=[\"']([^\"']+)[\"']/i)?.[1];\n  if (id) return slugify(id) || fallback;\n  const page = html.match(/\\bdata-page=[\"']([^\"']+)[\"']/i)?.[1];\n  if (page) return slugify(page) || fallback;\n  return slugify(fallback);\n}\n\nfunction sectionLabel(html, tag, n) {\n  const hm = html.match(/<h[1-3][^>]*>([\\s\\S]*?)<\\/h[1-3]>/i);\n  if (hm) {\n    const text = String(hm[1] || \"\")\n      .replace(/<[^>]+>/g, \"\")\n      .replace(/\\s+/g, \" \")\n      .trim();\n    if (text) return text.slice(0, 48);\n  }\n  return `${tag.charAt(0).toUpperCase()}${tag.slice(1)} ${n}`;\n}\n\nfunction slugify(s) {\n  return String(s || \"\")\n    .toLowerCase()\n    .replace(/[^a-z0-9]+/g, \"-\")\n    .replace(/^-+|-+$/g, \"\")\n    .slice(0, 80);\n}\n\nfunction matchTopLevelBlocks(body, tagList) {\n  const tags = tagList.join(\"|\");\n  const re = new RegExp(`<(${tags})\\\\b[^>]*>[\\\\s\\\\S]*?<\\\\/\\\\1>`, \"gi\");\n  const out = [];\n  let m;\n  while ((m = re.exec(body))) out.push({ tag: m[1].toLowerCase(), html: m[0] });\n  return out;\n}\n\nfunction matchClassDivs(body, className) {\n  const re = new RegExp(\n    `<div\\\\b[^>]*class=[\"'][^\"']*\\\\b${className}\\\\b[^\"']*[\"'][^>]*>[\\\\s\\\\S]*?<\\\\/div>`,\n    \"gi\",\n  );\n  const out = [];\n  let m;\n  while ((m = re.exec(body))) out.push(m[0]);\n  return out;\n}\n\nfunction splitSections(html) {\n  const body = extractBodyInner(html);\n  if (!body) return [];\n\n  const landmarks = matchTopLevelBlocks(body, [\n    \"section\",\n    \"header\",\n    \"footer\",\n    \"nav\",\n    \"main\",\n  ]);\n  if (landmarks.length) {\n    return landmarks.map((b, i) => ({\n      id: sectionIdFromHtml(b.html, `${b.tag}_${i + 1}`),\n      label: sectionLabel(b.html, b.tag, i + 1),\n      html: b.html,\n    }));\n  }\n\n  const pages = matchClassDivs(body, \"page\");\n  if (pages.length) {\n    return pages.map((block, i) => ({\n      id: sectionIdFromHtml(block, `page_${i + 1}`),\n      label: sectionLabel(block, \"page\", i + 1),\n      html: block,\n    }));\n  }\n\n  const sections = matchClassDivs(body, \"section\");\n  if (sections.length) {\n    return sections.map((block, i) => ({\n      id: sectionIdFromHtml(block, `section_${i + 1}`),\n      label: sectionLabel(block, \"section\", i + 1),\n      html: block,\n    }));\n  }\n\n  return [];\n}\n\nfunction htmlWidget(id, platformId, html) {\n  return {\n    id,\n    elType: \"widget\",\n    widgetType: \"html\",\n    settings: {\n      html,\n      aiwp_platform_id: platformId,\n    },\n    elements: [],\n  };\n}\n\n/** Classic Elementor structure — works even when Container experiment is off. */\nfunction sectionColumnHtml(sectionSeed, platformId, html, label) {\n  const sectionId = eid(`sec_${sectionSeed}`);\n  const columnId = eid(`col_${sectionSeed}`);\n  const widgetId = eid(`w_${sectionSeed}`);\n  return {\n    id: sectionId,\n    elType: \"section\",\n    isInner: false,\n    settings: {\n      layout: \"full_width\",\n      gap: \"no\",\n      aiwp_platform_id: platformId,\n      _title: label || platformId,\n    },\n    elements: [\n      {\n        id: columnId,\n        elType: \"column\",\n        isInner: false,\n        settings: {\n          _column_size: 100,\n          _inline_size: null,\n        },\n        elements: [htmlWidget(widgetId, `${platformId}_html`, html)],\n      },\n    ],\n  };\n}\n\nfunction containerHtml(sectionSeed, platformId, html, label) {\n  return {\n    id: eid(`c_${sectionSeed}`),\n    elType: \"container\",\n    isInner: false,\n    settings: {\n      flex_direction: \"column\",\n      content_width: \"full\",\n      aiwp_platform_id: platformId,\n      _title: label || platformId,\n    },\n    elements: [htmlWidget(eid(`cw_${sectionSeed}`), `${platformId}_html`, html)],\n  };\n}\n\nconst COMPAT_CSS = `\n.aiwp-faithful-root,.aiwp-faithful-root *{box-sizing:border-box}\n.elementor-widget-html{margin:0!important;padding:0!important}\n.elementor-section.aiwp-faithful-section>.elementor-container{max-width:none!important}\n.elementor-element.aiwp-faithful-section{margin:0!important}\n/* WordPress body.page collides with prototype .page{display:none} and blanks the site */\nbody.page,body.page-template,html body.elementor-page{display:block!important;opacity:1!important;visibility:visible!important}\n.aiwp-faithful-root .page{display:none!important}\n.aiwp-faithful-root .page.active,.aiwp-faithful-root .page.is-active{display:block!important;opacity:1!important;visibility:visible!important;animation:none!important}\n.hostinger-elementor-aos.aos-animate,.hostinger-elementor-aos{opacity:1!important}\n`.trim();\n\n/** Inject/refresh WordPress+Elementor compatibility CSS into faithful HTML widgets. */\nfunction ensureElementorCompatCss(html) {\n  const raw = String(html || \"\");\n  const block = `<style id=\"aiwp-elementor-compat\">\\n${COMPAT_CSS}\\n</style>`;\n  if (/<style\\b[^>]*id=[\"']aiwp-elementor-compat[\"'][^>]*>[\\s\\S]*?<\\/style>/i.test(raw)) {\n    return raw.replace(\n      /<style\\b[^>]*id=[\"']aiwp-elementor-compat[\"'][^>]*>[\\s\\S]*?<\\/style>/i,\n      block,\n    );\n  }\n  if (/<\\/style>/i.test(raw)) {\n    return raw.replace(/<\\/style>/i, `</style>\\n${block}`);\n  }\n  return `${block}\\n${raw}`;\n}\n\n/** Ensure SPA-style .page prototypes still show when page JS is stripped by Elementor. */\nfunction ensureVisiblePrototypePages(bodyHtml) {\n  let body = String(bodyHtml || \"\");\n  if (!/\\bclass=[\"'][^\"']*\\bpage\\b/i.test(body)) return body;\n  if (/\\bclass=[\"'][^\"']*\\bactive\\b/i.test(body)) return body;\n  return body.replace(\n    /(class=[\"'][^\"']*\\bpage\\b[^\"']*)([\"'])/i,\n    \"$1 active$2\",\n  );\n}\n\nfunction stripScripts(html) {\n  return String(html || \"\").replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi, \"\");\n}\n\n/**\n * @param {string} html\n * @param {string} title\n * @param {{ layout?: 'section'|'container', faithful?: boolean }} [opts]\n * faithful (default true): one HTML widget with CSS + full body — matches design view.\n * faithful false: split into landmark sections (more editable, less pixel-faithful).\n */\nfunction htmlToElementor(html, title = \"Website Design\", opts = {}) {\n  const layout = opts.layout === \"container\" ? \"container\" : \"section\";\n  const faithful = opts.faithful !== false;\n  const css = extractStyles(html);\n  const elements = [];\n  const meta = [];\n\n  const pushChunk = (seed, platformId, label, inner, kind) => {\n    elements.push(\n      layout === \"container\"\n        ? containerHtml(seed, platformId, inner, label)\n        : sectionColumnHtml(seed, platformId, inner, label),\n    );\n    meta.push({\n      id: platformId,\n      label,\n      kind,\n      bytes: String(inner || \"\").length,\n    });\n  };\n\n  let body = stripScripts(extractBodyInner(html));\n  if (!body.trim()) {\n    body = `<main><h1>${String(title).replace(/</g, \"\")}</h1><p>Approved design package was empty.</p></main>`;\n  }\n  body = ensureVisiblePrototypePages(body);\n\n  if (faithful) {\n    const styleBlock =\n      (css.trim()\n        ? `<style id=\"aiwp-prototype-css\">\\n${css}\\n</style>\\n`\n        : \"\") + `<style id=\"aiwp-elementor-compat\">\\n${COMPAT_CSS}\\n</style>\\n`;\n    const inner = `${styleBlock}<div class=\"aiwp-faithful-root\">${body}</div>`;\n    pushChunk(\"faithful\", \"aiwp_faithful\", \"Approved design\", inner, \"faithful\");\n    return {\n      elements,\n      sections: meta,\n      mode: \"elementor-faithful-html\",\n      layout,\n      htmlFallbacks: 1,\n      nativeWidgets: 0,\n    };\n  }\n\n  let chunks = splitSections(html);\n  if (css.trim()) {\n    const styleHtml =\n      `<style id=\"aiwp-prototype-css\">\\n${css}\\n</style>\\n` +\n      `<style id=\"aiwp-elementor-compat\">\\n${COMPAT_CSS}\\n</style>`;\n    pushChunk(\"style\", \"aiwp_style\", \"Prototype CSS\", styleHtml, \"style\");\n  }\n\n  if (!chunks.length) {\n    chunks = [{ id: \"section_1\", label: \"Full page\", html: body }];\n  }\n\n  for (let i = 0; i < chunks.length; i++) {\n    const chunk = chunks[i];\n    const sid = chunk.id || `section_${i + 1}`;\n    const label = chunk.label || `Section ${i + 1}`;\n    pushChunk(sid, sid, label, stripScripts(chunk.html), \"section\");\n  }\n\n  return {\n    elements,\n    sections: meta,\n    mode: \"elementor-section-html-widgets\",\n    layout,\n    htmlFallbacks: meta.length,\n    nativeWidgets: 0,\n  };\n}\n\n/**\n * Rebuild Elementor elements from an existing _elementor_data tree's HTML widgets.\n * Useful when original prototype HTML is no longer in post_content.\n */\nfunction rebuildFromExistingElementorData(rawElements, opts = {}) {\n  const layout = opts.layout === \"container\" ? \"container\" : \"section\";\n  const elements = [];\n  const sections = [];\n  const list = Array.isArray(rawElements) ? rawElements : [];\n\n  const visit = (node) => {\n    if (!node || typeof node !== \"object\") return;\n    if (node.widgetType === \"html\" && node.settings?.html) {\n      const platformId =\n        node.settings.aiwp_platform_id || `html_${elements.length + 1}`;\n      const label =\n        String(platformId).replace(/_html$/, \"\") || `Section ${elements.length + 1}`;\n      const seed = `${platformId}_${elements.length}`;\n      const inner = ensureElementorCompatCss(String(node.settings.html));\n      elements.push(\n        layout === \"container\"\n          ? containerHtml(seed, platformId, inner, label)\n          : sectionColumnHtml(seed, platformId, inner, label),\n      );\n      sections.push({\n        id: platformId,\n        label,\n        kind: \"section\",\n        bytes: inner.length,\n      });\n      return;\n    }\n    if (Array.isArray(node.elements)) {\n      for (const child of node.elements) visit(child);\n    }\n  };\n\n  for (const root of list) visit(root);\n  return {\n    elements,\n    sections,\n    mode: \"elementor-section-html-widgets\",\n    layout,\n  };\n}\n\nfunction buildElementorPagePayload({\n  title,\n  html,\n  status = \"publish\",\n  slug,\n  template,\n  layout = \"section\",\n  faithful = true,\n  elementorVersion,\n}) {\n  // Faithful HTML widget(s) — preserves approved CSS/layout (n8n Code node, no jsdom).\n  const converted = htmlToElementor(html, title, { layout, faithful });\n  const payload = {\n    title,\n    status,\n    content: \"\",\n    excerpt: \"\",\n    meta: {\n      _elementor_edit_mode: \"builder\",\n      _elementor_template_type: \"wp-page\",\n      _elementor_data: JSON.stringify(converted.elements),\n      _elementor_page_settings: { hide_title: \"yes\" },\n    },\n  };\n  if (elementorVersion) {\n    payload.meta._elementor_version = elementorVersion;\n  }\n  if (slug) payload.slug = slug;\n  if (template) payload.template = template;\n  return { payload, converted };\n}\n\n/**\n * Probe whether Elementor meta is exposed on wp/v2/pages (context=edit).\n * Pass n8n `this.helpers.httpRequest.bind(this.helpers)` as httpRequest — Code nodes have no global fetch.\n */\nasync function probeElementorRest(baseUrl, authHeader, httpRequest) {\n  const base = String(baseUrl || \"\").replace(/\\/$/, \"\");\n  const url = `${base}/wp-json/wp/v2/pages?per_page=1&context=edit`;\n  const headers = { Authorization: authHeader, Accept: \"application/json\" };\n  try {\n    let pages;\n    if (typeof httpRequest === \"function\") {\n      const response = await httpRequest({\n        method: \"GET\",\n        url,\n        headers,\n        json: true,\n        returnFullResponse: true,\n        ignoreHttpStatusErrors: true,\n      });\n      const status = response.statusCode || response.status || 0;\n      if (status < 200 || status >= 300) {\n        return { ok: false, reason: `pages HTTP ${status}` };\n      }\n      pages = response.body;\n    } else {\n      const res = await fetch(url, { headers });\n      if (!res.ok) return { ok: false, reason: `pages HTTP ${res.status}` };\n      pages = await res.json();\n    }\n    const sample = Array.isArray(pages) ? pages[0] : null;\n    const meta = sample?.meta || {};\n    const ready =\n      \"_elementor_edit_mode\" in meta && \"_elementor_data\" in meta;\n    return { ok: ready, reason: ready ? \"elementor_meta_ready\" : \"elementor_meta_missing\" };\n  } catch (e) {\n    return { ok: false, reason: String(e?.message || e) };\n  }\n}\n\nfunction ensureFullDocument(html, pageTitle) {\n  const raw = String(html || '').trim();\n  if (!raw) return '';\n  if (/<html[\\s>]/i.test(raw)) return raw;\n  return '<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/><title>' +\n    String(pageTitle).replace(/</g, '') +\n    '</title></head><body>' + raw + '</body></html>';\n}\n\nfunction unwrapPrototype(html) {\n  const raw = String(html || '').trim();\n  if (!raw) return '';\n  if (!raw.includes('aiwp-design-frame') && !/srcdoc\\s*=|data:text\\/html/i.test(raw)) {\n    return ensureFullDocument(raw, title);\n  }\n  const dataUri = raw.match(/src=[\"']data:text\\/html;charset=utf-8;base64,([^\"']+)[\"']/i);\n  if (dataUri) {\n    try {\n      const decoded = (typeof Buffer !== 'undefined')\n        ? Buffer.from(dataUri[1], 'base64').toString('utf8')\n        : decodeURIComponent(escape(atob(dataUri[1])));\n      return ensureFullDocument(decoded, title);\n    } catch (e) { /* fall through */ }\n  }\n  const srcdoc = raw.match(/srcdoc=[\"']([\\s\\S]*?)[\"']/i);\n  if (srcdoc) {\n    try {\n      const decoded = String(srcdoc[1] || '')\n        .replace(/&quot;/g, '\"')\n        .replace(/&amp;/g, '&')\n        .replace(/&lt;/g, '<')\n        .replace(/&gt;/g, '>');\n      return ensureFullDocument(decoded, title);\n    } catch (e) { /* fall through */ }\n  }\n  return '';\n}\n\nfunction basicAuthHeader(user, pass) {\n  const raw = String(user) + ':' + String(pass);\n  if (typeof Buffer !== 'undefined') return 'Basic ' + Buffer.from(raw, 'utf8').toString('base64');\n  if (typeof btoa === 'function') return 'Basic ' + btoa(unescape(encodeURIComponent(raw)));\n  throw new Error('No base64 encoder available');\n}\n\nconst prototypeHtml = unwrapPrototype(\n  ctx.prototypeHtml ||\n  ctx.approvedPrototypeHtml ||\n  pack.html ||\n  pack.custom_html ||\n  ''\n);\n\nlet baseUrl = String(cfg.wordpressBaseUrl || ctx.wordpressBaseUrl || '').trim().replace(/\\/$/, '');\nlet username = String(cfg.wordpressUsername || ctx.wordpressUsername || '').trim();\nlet appPassword = String(cfg.wordpressAppPassword || ctx.wordpressAppPassword || '').replace(/\\s+/g, '');\nconst pageStatus = String(cfg.wordpressPageStatus || ctx.wordpressPageStatus || 'publish').trim() || 'publish';\nconst pageTemplate = String(cfg.wordpressPageTemplate || ctx.wordpressPageTemplate || 'elementor_canvas').trim() || 'elementor_canvas';\n\nif (!prototypeHtml) {\n  return [{ json: { ...ctx, wordpressUpload: { ok: false, status: 'missing_package', message: 'No approved prototype HTML to convert to Elementor' } } }];\n}\nif (!baseUrl || !username || !appPassword) {\n  return [{ json: {\n    ...ctx,\n    wordpressUpload: {\n      ok: false,\n      status: 'not_configured',\n      message: 'WordPress auto-upload needs wordpressBaseUrl, wordpressUsername, and wordpressAppPassword in Load Runtime Config.',\n      baseUrl: baseUrl || null,\n    },\n  }}];\n}\n\nconst slugBase = String(ctx.designVersionLabel || title)\n  .toLowerCase()\n  .replace(/[^a-z0-9]+/g, '-')\n  .replace(/^-+|-+$/g, '')\n  .slice(0, 80) || 'aiwp-design';\nconst slug = slugBase + '-' + String(Date.now()).slice(-6);\nconst desiredStatus = ['publish', 'draft', 'private', 'pending'].includes(pageStatus) ? pageStatus : 'publish';\nconst authHeader = basicAuthHeader(username, appPassword);\n\nlet response;\nlet mode = 'elementor-faithful-html';\nlet sections = null;\n\ntry {\n  const probe = await probeElementorRest(\n    baseUrl,\n    authHeader,\n    this.helpers.httpRequest.bind(this.helpers),\n  );\n  if (!probe.ok) {\n    return [{ json: {\n      ...ctx,\n      workflowStatus: 'ApprovedUploadFailed',\n      wordpressUpload: {\n        ok: false,\n        status: 'elementor_unavailable',\n        message: 'Elementor meta is not writable on this WordPress site (' + probe.reason + '). Install/activate Elementor Free and expose _elementor_* REST meta.',\n        baseUrl,\n        mode: 'elementor-required',\n      },\n    }}];\n  }\n\n  // Resolve Elementor version so editor does not open a blank Atomic/V4 canvas.\n  let elementorVersion = '';\n  try {\n    const plugs = await this.helpers.httpRequest({\n      method: 'GET',\n      url: baseUrl + '/wp-json/wp/v2/plugins',\n      headers: { Authorization: authHeader, Accept: 'application/json' },\n      json: true,\n      ignoreHttpStatusErrors: true,\n    });\n    const list = Array.isArray(plugs) ? plugs : (plugs && plugs.body) || [];\n    const el = (Array.isArray(list) ? list : []).find((p) =>\n      String(p.plugin || '').toLowerCase().startsWith('elementor/')\n    );\n    elementorVersion = String(el && el.version || '').trim();\n  } catch (e) { /* optional */ }\n\n  // Keep classic Elementor editor (not Atomic/V4 blank canvas).\n  for (const key of ['e_opt_in_v4', 'e_atomic_elements', 'editor_v4']) {\n    try {\n      await this.helpers.httpRequest({\n        method: 'POST',\n        url: baseUrl + '/wp-json/elementor/v1/settings/elementor_experiment-' + key,\n        headers: {\n          Authorization: authHeader,\n          'content-type': 'application/json',\n          Accept: 'application/json',\n        },\n        body: { value: 'inactive' },\n        json: true,\n        ignoreHttpStatusErrors: true,\n      });\n    } catch (e) { /* optional */ }\n  }\n\n  const built = buildElementorPagePayload({\n    title,\n    html: prototypeHtml,\n    status: desiredStatus,\n    slug,\n    template: pageTemplate,\n    layout: 'section',\n    faithful: true,\n    elementorVersion: elementorVersion || undefined,\n  });\n  mode = built.converted.mode;\n  sections = built.converted.sections;\n\n  response = await this.helpers.httpRequest({\n    method: 'POST',\n    url: baseUrl + '/wp-json/wp/v2/pages',\n    headers: {\n      Authorization: authHeader,\n      'content-type': 'application/json',\n      Accept: 'application/json',\n    },\n    body: built.payload,\n    json: true,\n    returnFullResponse: true,\n    ignoreHttpStatusErrors: true,\n  });\n} catch (e) {\n  return [{ json: {\n    ...ctx,\n    wordpressUpload: {\n      ok: false,\n      status: 'request_failed',\n      message: e.message || String(e),\n      baseUrl,\n      mode,\n    },\n  }}];\n}\n\nconst statusCode = response.statusCode || response.status || 0;\nconst body = response.body;\nconst page = typeof body === 'string' ? (() => { try { return JSON.parse(body); } catch { return { raw: String(body).slice(0, 500) }; } })() : (body || {});\nconst ok = statusCode >= 200 && statusCode < 300 && page && page.id;\nconst pageId = page.id || null;\nconst link = page.link || (ok && pageId ? (baseUrl + '/?page_id=' + pageId) : null);\nconst editLink = pageId ? (baseUrl + '/wp-admin/post.php?post=' + pageId + '&action=edit') : null;\nconst elementorEdit = pageId\n  ? (baseUrl + '/wp-admin/post.php?post=' + pageId + '&action=elementor')\n  : null;\n\nif (ok && pageId) {\n  // Ensure version + edit mode stick (prevents blank Elementor editor).\n  try {\n    const plugs = await this.helpers.httpRequest({\n      method: 'GET',\n      url: baseUrl + '/wp-json/wp/v2/plugins',\n      headers: { Authorization: authHeader, Accept: 'application/json' },\n      json: true,\n      ignoreHttpStatusErrors: true,\n    });\n    const list = Array.isArray(plugs) ? plugs : (plugs && plugs.body) || [];\n    const el = (Array.isArray(list) ? list : []).find((p) =>\n      String(p.plugin || '').toLowerCase().startsWith('elementor/')\n    );\n    const ver = String(el && el.version || '').trim();\n    if (ver) {\n      await this.helpers.httpRequest({\n        method: 'POST',\n        url: baseUrl + '/wp-json/wp/v2/pages/' + pageId,\n        headers: {\n          Authorization: authHeader,\n          'content-type': 'application/json',\n          Accept: 'application/json',\n        },\n        body: {\n          meta: {\n            _elementor_edit_mode: 'builder',\n            _elementor_template_type: 'wp-page',\n            _elementor_version: ver,\n            _elementor_page_settings: { hide_title: 'yes' },\n          },\n        },\n        json: true,\n        ignoreHttpStatusErrors: true,\n      });\n    }\n  } catch (e) { /* optional */ }\n\n  try {\n    await this.helpers.httpRequest({\n      method: 'DELETE',\n      url: baseUrl + '/wp-json/elementor/v1/cache',\n      headers: { Authorization: authHeader, Accept: 'application/json' },\n      returnFullResponse: true,\n      ignoreHttpStatusErrors: true,\n    });\n  } catch (e) { /* optional */ }\n}\n\nreturn [{ json: {\n  ...ctx,\n  workflowStatus: ok ? 'ApprovedUploadedToWordPress' : 'ApprovedUploadFailed',\n  wordpressUpload: {\n    ok: Boolean(ok),\n    status: ok ? 'uploaded' : 'upload_failed',\n    statusCode,\n    pageId,\n    slug: page.slug || slug,\n    link,\n    editLink,\n    elementorEdit,\n    baseUrl,\n    viaProxy: false,\n    mode,\n    sections,\n    message: ok\n      ? ('Uploaded faithful Elementor HTML page #' + pageId + ' (matches design CSS/markup)')\n      : ('WordPress upload HTTP ' + statusCode + ': ' + JSON.stringify(page).slice(0, 400)),\n  },\n}}];"
+      },
+      "id": "w53-wp-upload",
+      "name": "Upload Package to WordPress",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6200,
+        40
+      ],
+      "disabled": true,
+      "notes": "COMMENTED/DISABLED — WordPress upload preserved but inactive. Designs go to Figma instead. Re-enable by clearing disabled + setting __AIWP_WORDPRESS_UPLOAD_ENABLED=true and reconnecting the edge."
+    },
+    {
+      "id": "w53-approve-package-only-if",
+      "name": "Approve Package Only?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1904,
+        48
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "approve-package-only",
+              "leftValue": "={{ Boolean($json.approvePackageOnly || $json.forceApprovePackage) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "w53-prepare-approve-existing",
+      "name": "Prepare Approve Existing Context",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2064,
+        48
+      ],
+      "parameters": {
+        "jsCode": "const validated = $('Validate Transcript Payload').first().json;\nconst prep = $('Prepare Client Context').first().json;\nconst merged = items[0].json;\nconst conceptId =\n  validated.approvedConceptId ||\n  validated.previousConceptId ||\n  validated.parentConceptId ||\n  merged.approvedConceptId ||\n  null;\nconst proto = String(validated.prototypeHtml || validated.prototype_html || '').trim();\nlet requirements = validated.requirements || merged.requirements || null;\nif (typeof requirements === 'string') {\n  try { requirements = JSON.parse(requirements); } catch { requirements = null; }\n}\nconst label =\n  validated.designVersionLabel ||\n  validated.design_version_label ||\n  merged.designVersionLabel ||\n  'Design_approved';\nconst provider = String(validated.designProvider || 'anthropic').toLowerCase();\nconst title = validated.title || (requirements && requirements.business_name) || label;\nreturn [{ json: {\n  ...prep,\n  ...merged,\n  decision: 'approved',\n  approveExisting: true,\n  forceApprovePackage: true,\n  approvePackageOnly: true,\n  prototypeHtml: proto,\n  approvedPrototypeHtml: proto,\n  approvedConceptId: conceptId,\n  previousConceptId: conceptId || validated.previousConceptId,\n  parentConceptId: conceptId || validated.parentConceptId,\n  designVersionLabel: label,\n  title,\n  requirements: requirements || { business_name: title, website_purpose: 'Approved design repackage (Wait fallback)' },\n  provider,\n  designProvider: provider,\n  regenerate: false,\n  forceNewVersion: false,\n  skip: false,\n  contentHash: validated.contentHash || null,\n  workflowPath: 'approve_existing_webhook_fallback',\n}}];"
+      }
+    },
+    {
+      "typeVersion": 2,
+      "position": [
+        920,
+        224
+      ],
+      "id": "w53-fanout-providers",
+      "name": "Fan Out Three Providers",
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "jsCode": "const ctx = items[0].json;\nconst cfg = $('Load Runtime Config').first().json;\nconst providers = ['anthropic', 'openai', 'gemini'];\nconst providerLabels = { anthropic: 'Claude', openai: 'ChatGPT', gemini: 'Gemini' };\n\nasync function loadApprovedDesign(clientEmail) {\n  const email = String(clientEmail || '').trim().toLowerCase();\n  const base = String(cfg.supabaseUrl || '').replace(/\\/$/, '');\n  const key = String(cfg.supabaseKey || '').trim();\n  if (!email || !base || !key) return null;\n  try {\n    const qs =\n      'client_email=eq.' + encodeURIComponent(email) +\n      '&select=' + encodeURIComponent('id,status,approval_status,provider,prototype_html,design_spec,version_number,design_version_label,updated_at,created_at') +\n      '&order=updated_at.desc&limit=10';\n    const rows = await this.helpers.httpRequest({\n      method: 'GET',\n      url: base + '/rest/v1/design_concepts?' + qs,\n      headers: {\n        apikey: key,\n        Authorization: 'Bearer ' + key,\n        Accept: 'application/json',\n      },\n      json: true,\n    });\n    const list = Array.isArray(rows) ? rows : [];\n    return list.find((r) => {\n      const st = String(r.status || '').toLowerCase();\n      const ap = String(r.approval_status || '').toLowerCase();\n      const html = String(r.prototype_html || '').trim();\n      return html && (st === 'approved' || st === 'ready' || ap === 'approved');\n    }) || null;\n  } catch (e) {\n    return null;\n  }\n}\n\nfunction requirementsFromApproved(approved) {\n  const spec = approved && approved.design_spec && typeof approved.design_spec === 'object'\n    ? approved.design_spec\n    : {};\n  if (spec.requirements && typeof spec.requirements === 'object') return spec.requirements;\n  if (approved && approved.requirements && typeof approved.requirements === 'object') return approved.requirements;\n  return spec && Object.keys(spec).length ? spec : null;\n}\n\nasync function spawnChild(sharedBody) {\n  const base = String(cfg.n8nBaseUrl || '').replace(/\\/$/, '');\n  if (!base) throw new Error('n8nBaseUrl missing — cannot start design run');\n  return this.helpers.httpRequest({\n    method: 'POST',\n    url: base + '/webhook/aiwp/transcript-to-website-design',\n    headers: {\n      'content-type': 'application/json',\n      'ngrok-skip-browser-warning': 'true',\n    },\n    body: sharedBody,\n    json: true,\n  });\n}\n\n// Single-provider child runs, explicit regenerate, or approve/package.\nif (ctx.designProvider || ctx.skipParallelFanout || ctx.approveExisting || ctx.forceApprovePackage || ctx.regenerate) {\n  const designProvider = ctx.designProvider || 'anthropic';\n  return [{ json: {\n    ...ctx,\n    designProvider,\n    provider: designProvider,\n    providerLabel: providerLabels[designProvider] || designProvider,\n    skip: false,\n    parallelFanoutParent: false,\n  }}];\n}\n\nconst body = ctx.rawTriggerBody && typeof ctx.rawTriggerBody === 'object' ? ctx.rawTriggerBody : {};\nconst shared = {\n  ...body,\n  clientEmail: ctx.clientEmail,\n  clientFolderId: ctx.clientFolderId,\n  transcriptFileId: ctx.transcriptFileId,\n  transcriptFileName: ctx.transcriptFileName,\n  meetingId: ctx.meetingId,\n  projectId: ctx.projectId,\n  clientId: ctx.clientId,\n  generationsFolderId: ctx.generationsFolderId,\n  brandFolderId: ctx.brandFolderId,\n  logosFolderId: ctx.logosFolderId,\n  imagesFolderId: ctx.imagesFolderId,\n  contentFolderId: ctx.contentFolderId,\n  testimonialsFolderId: ctx.testimonialsFolderId,\n  skipParallelFanout: true,\n};\n\n// Same client already has an approved design → surgically revise that one only.\nconst approved = await loadApprovedDesign.call(this, ctx.clientEmail);\nconst approvedHtml = approved ? String(approved.prototype_html || '').trim() : '';\nif (approved && approvedHtml) {\n  const designProvider = String(approved.provider || 'anthropic').toLowerCase();\n  const prevVersion = Number(approved.version_number || 1) || 1;\n  const versionNumber = prevVersion + 1;\n  const designVersionLabel = 'Design_V' + String(versionNumber).padStart(2, '0') + '_rev_' + String(Date.now()).slice(-4);\n  const previousRequirements = requirementsFromApproved(approved);\n  try {\n    const res = await spawnChild.call(this, {\n      ...shared,\n      designProvider,\n      previousPrototypeHtml: approvedHtml,\n      prototypeHtml: approvedHtml,\n      previousConceptId: approved.id,\n      parentConceptId: approved.id,\n      approvedConceptId: approved.id,\n      requirements: previousRequirements,\n      versionNumber,\n      designVersionLabel,\n      revisionMode: 'surgical',\n      revisionSource: 'followup_transcript',\n      rejectionFeedback: null,\n    });\n    return [{ json: {\n      ...ctx,\n      skip: true,\n      parallelFanoutParent: true,\n      followupSurgical: true,\n      approvedConceptId: approved.id,\n      fanoutResults: [{ designProvider, providerLabel: providerLabels[designProvider] || designProvider, ok: true, response: res }],\n      reason: 'Follow-up meeting — surgical revision of approved design ' + approved.id,\n    }}];\n  } catch (error) {\n    return [{ json: {\n      ...ctx,\n      skip: true,\n      parallelFanoutParent: true,\n      followupSurgical: true,\n      fanoutResults: [{\n        designProvider,\n        providerLabel: providerLabels[designProvider] || designProvider,\n        ok: false,\n        error: error instanceof Error ? error.message : String(error),\n      }],\n      reason: 'Follow-up surgical spawn failed',\n    }}];\n  }\n}\n\nconst base = String(cfg.n8nBaseUrl || '').replace(/\\/$/, '');\nif (!base) {\n  throw new Error('n8nBaseUrl missing — cannot fan out Claude/ChatGPT/Gemini design runs');\n}\n\nconst results = [];\nfor (const designProvider of providers) {\n  try {\n    const res = await spawnChild.call(this, { ...shared, designProvider });\n    results.push({ designProvider, providerLabel: providerLabels[designProvider], ok: true, response: res });\n  } catch (error) {\n    results.push({\n      designProvider,\n      providerLabel: providerLabels[designProvider],\n      ok: false,\n      error: error instanceof Error ? error.message : String(error),\n    });\n  }\n}\n\nreturn [{ json: {\n  ...ctx,\n  skip: true,\n  parallelFanoutParent: true,\n  fanoutResults: results,\n  reason: 'Fanned out to Claude, ChatGPT, and Gemini',\n}}];\n"
+      }
+    },
+    {
+      "typeVersion": 2,
+      "position": [
+        1140,
+        224
+      ],
+      "id": "w53-fanout-if",
+      "name": "Should Continue After Fanout?",
+      "type": "n8n-nodes-base.if",
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "continue-child",
+              "leftValue": "={{ $json.skip }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "typeVersion": 2,
+      "position": [
+        3200,
+        420
+      ],
+      "id": "w53-reject-done",
+      "name": "Rejection Recorded Done",
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "jsCode": "const ctx = items[0].json;\nreturn [{ json: {\n  ...ctx,\n  rejectionRecorded: true,\n  regenerate: false,\n  reason: 'Rejection recorded — other Claude/ChatGPT/Gemini concepts remain available. No auto-rotate.',\n}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Transcript Ready Trigger": {
+      "main": [
+        [
+          {
+            "node": "Load Runtime Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Runtime Config": {
+      "main": [
+        [
+          {
+            "node": "Validate Transcript Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Transcript Payload": {
+      "main": [
+        [
+          {
+            "node": "Respond Accepted",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fan Out Three Providers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Identify Client": {
+      "main": [
+        [
+          {
+            "node": "Prepare Client Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Client Context": {
+      "main": [
+        [
+          {
+            "node": "Check Existing Design",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Existing Design": {
+      "main": [
+        [
+          {
+            "node": "Merge Dedupe State",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Dedupe State": {
+      "main": [
+        [
+          {
+            "node": "Approve Package Only?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Not Duplicate?": {
+      "main": [
+        [
+          {
+            "node": "Retrieve Google Drive Transcript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retrieve Google Drive Transcript": {
+      "main": [
+        [
+          {
+            "node": "Extract Transcript Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retrieve Relevant Client Assets": {
+      "main": [
+        [
+          {
+            "node": "Claude Website Requirements Analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude Website Requirements Analysis": {
+      "main": [
+        [
+          {
+            "node": "Claude Website Design Generation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude Website Design Generation": {
+      "main": [
+        [
+          {
+            "node": "Render Website Design into PNG",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Render Website Design into PNG": {
+      "main": [
+        [
+          {
+            "node": "Save Design To Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Design To Drive": {
+      "main": [
+        [
+          {
+            "node": "Send Design to Figma",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Resume URL": {
+      "main": [
+        [
+          {
+            "node": "Build Dashboard Callback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Dashboard Callback": {
+      "main": [
+        [
+          {
+            "node": "Sign Callback Next.js",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sign Callback Next.js": {
+      "main": [
+        [
+          {
+            "node": "Send Design to Dashboard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Design to Dashboard": {
+      "main": [
+        [
+          {
+            "node": "Update Status to Awaiting Approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Status to Awaiting Approval": {
+      "main": [
+        [
+          {
+            "node": "Wait for Approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Transcript Content": {
+      "main": [
+        [
+          {
+            "node": "Retrieve Relevant Client Assets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for Approval": {
+      "main": [
+        [
+          {
+            "node": "Parse Approval Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Approval Decision": {
+      "main": [
+        [
+          {
+            "node": "Approved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approved?": {
+      "main": [
+        [
+          {
+            "node": "Generate WordPress Package",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rejection Recorded Done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rotate Design Agent": {
+      "main": [
+        [
+          {
+            "node": "Claude Website Requirements Analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate WordPress Package": {
+      "main": [
+        [
+          {
+            "node": "Build WP Package Callback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build WP Package Callback": {
+      "main": [
+        [
+          {
+            "node": "Sign WP Package Callback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sign WP Package Callback": {
+      "main": [
+        [
+          {
+            "node": "Send WP Package to Dashboard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send WP Package to Dashboard": {
+      "main": [
+        [
+          {
+            "node": "Design Approved Done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Package to WordPress": {
+      "main": [
+        [
+          {
+            "node": "Build WP Package Callback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approve Package Only?": {
+      "main": [
+        [
+          {
+            "node": "Prepare Approve Existing Context",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Not Duplicate?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Approve Existing Context": {
+      "main": [
+        [
+          {
+            "node": "Generate WordPress Package",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fan Out Three Providers": {
+      "main": [
+        [
+          {
+            "node": "Should Continue After Fanout?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Should Continue After Fanout?": {
+      "main": [
+        [
+          {
+            "node": "Identify Client",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Send Design to Figma": {
+      "main": [
+        [
+          {
+            "node": "Prepare Resume URL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

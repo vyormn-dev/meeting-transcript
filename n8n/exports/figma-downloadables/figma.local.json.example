@@ -1,0 +1,8 @@
+{
+  "figmaExportEnabled": "true",
+  "toDesignApiKey": "YOUR_CODE_TO_DESIGN_API_KEY",
+  "figmaClipMode": "true",
+  "figmaFileKey": "optional-figma-file-key",
+  "figmaAccessToken": "optional-figma-pat",
+  "note": "Paste toDesignApiKey into AIWP-53 Load Runtime Config. WordPress secrets are intentionally omitted from this export."
+}

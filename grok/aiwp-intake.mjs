@@ -1,0 +1,506 @@
+#!/usr/bin/env node
+/**
+ * AIWP 52 replacement — Meet transcript intake (no n8n).
+ *
+ * Polls Calendar for ended Meets → Meet transcripts → Drive client tree →
+ * Supabase upserts → POST design webhook.
+ *
+ * Usage:
+ *   node grok/aiwp-intake.mjs
+ *   node grok/aiwp-intake.mjs --dry-run
+ *   node grok/aiwp-intake.mjs --skip-design-trigger
+ */
+import {
+  loadRuntimeConfig,
+  resolveDesignWebhookUrl,
+  useInlineDesign,
+  useCursorAgentDesign,
+} from "./lib/config.mjs";
+import { parseArgs } from "./lib/env.mjs";
+import {
+  CLIENT_SUBFOLDERS,
+  extractMeetCode,
+  meetingFileName,
+  resolveClientEmail,
+} from "./lib/client-helpers.mjs";
+import { getGoogleAuth, googleClients } from "./lib/google-auth.mjs";
+import {
+  driveCopy,
+  driveCreateFolder,
+  driveGet,
+  driveListChildren,
+  driveSearch,
+  listConferenceRecords,
+  listRecentCalendarEvents,
+  listTranscripts,
+} from "./lib/google-apis.mjs";
+import { createSupabase } from "./lib/supabase.mjs";
+import { runDesign } from "./aiwp-design.mjs";
+
+function sleep(ms) {
+  return new Promise((r) => setTimeout(r, ms));
+}
+
+function filterEndedMeetEvents(events, { lookbackMinutes, agencyDomains, cfg }) {
+  const lookbackMs = lookbackMinutes * 60_000;
+  const now = Date.now();
+  const out = [];
+  for (const event of events) {
+    const meetCode = extractMeetCode(event);
+    const endRaw = event.end?.dateTime || event.end?.date;
+    const endedAt = endRaw ? new Date(endRaw).getTime() : NaN;
+    if (!meetCode || !Number.isFinite(endedAt)) continue;
+    if (endedAt > now) continue;
+    if (now - endedAt > lookbackMs) continue;
+    out.push({
+      calendarEventId: event.id,
+      title: event.summary || "Meeting",
+      startedAt: event.start?.dateTime || event.start?.date || null,
+      endedAt: endRaw,
+      meetCode,
+      hangoutLink: event.hangoutLink || null,
+      attendees: event.attendees || [],
+      agencyDomains,
+      supabaseUrl: cfg.supabaseUrl,
+      supabaseKey: cfg.supabaseKey,
+      driveRootFolderId: cfg.driveRootFolderId,
+    });
+  }
+  return out;
+}
+
+async function ensureDriveTree(drive, { existingClient, clientEmail, rootFolderId }) {
+  const hasReuse =
+    existingClient?.drive_folder_id && existingClient?.transcripts_folder_id;
+
+  if (hasReuse) {
+    const check = await driveGet(drive, existingClient.drive_folder_id);
+    if (check.ok && check.file && !check.file.trashed) {
+      return {
+        driveFolderId: existingClient.drive_folder_id,
+        folderIds: {
+          transcripts_folder_id: existingClient.transcripts_folder_id,
+          brand_folder_id: existingClient.brand_folder_id,
+          logos_folder_id: existingClient.logos_folder_id,
+          testimonials_folder_id: existingClient.testimonials_folder_id,
+          images_folder_id: existingClient.images_folder_id,
+          content_folder_id: existingClient.content_folder_id,
+          requirements_folder_id: existingClient.requirements_folder_id,
+          generations_folder_id: existingClient.generations_folder_id,
+          revisions_folder_id: existingClient.revisions_folder_id,
+        },
+        reused: true,
+      };
+    }
+  }
+
+  let driveFolderId = existingClient?.drive_folder_id || null;
+  if (driveFolderId) {
+    const check = await driveGet(drive, driveFolderId);
+    if (!check.ok || !check.file || check.file.trashed) driveFolderId = null;
+  }
+
+  if (!driveFolderId) {
+    const escaped = clientEmail.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    let q = `mimeType='application/vnd.google-apps.folder' and name='${escaped}' and trashed=false`;
+    if (rootFolderId) q += ` and '${rootFolderId}' in parents`;
+    const found = await driveSearch(drive, q, { pageSize: 1, fields: "files(id,name)" });
+    driveFolderId = found[0]?.id || null;
+  }
+
+  if (!driveFolderId) {
+    const created = await driveCreateFolder(drive, clientEmail, rootFolderId || undefined);
+    driveFolderId = created.id;
+  }
+
+  const children = await driveListChildren(drive, driveFolderId);
+  const byName = Object.fromEntries(children.map((f) => [f.name, f.id]));
+  const folderIds = {};
+  for (const sub of CLIENT_SUBFOLDERS) {
+    if (byName[sub.name]) {
+      folderIds[sub.key] = byName[sub.name];
+    } else {
+      const created = await driveCreateFolder(drive, sub.name, driveFolderId);
+      folderIds[sub.key] = created.id;
+    }
+  }
+
+  if (!folderIds.transcripts_folder_id) {
+    throw new Error("Failed to ensure 01_Meeting_Transcripts folder");
+  }
+
+  return { driveFolderId, folderIds, reused: false };
+}
+
+async function pollTranscript(auth, conferenceRecordName, { waitMs, maxAttempts }) {
+  let retryCount = 0;
+  while (retryCount < maxAttempts) {
+    await sleep(waitMs);
+    const transcripts = await listTranscripts(auth, conferenceRecordName);
+    const ready = transcripts.find(
+      (t) => t.state === "FILE_GENERATED" && t.docsDestination?.document,
+    );
+    if (ready) {
+      return {
+        transcriptReady: true,
+        transcriptResourceName: ready.name,
+        sourceDocumentId: ready.docsDestination.document,
+        exportUri: ready.docsDestination?.exportUri || null,
+      };
+    }
+    retryCount += 1;
+  }
+  return { transcriptReady: false, retryCount };
+}
+
+async function processCandidate({
+  candidate,
+  cfg,
+  drive,
+  auth,
+  sb,
+  dryRun,
+  skipDesignTrigger,
+}) {
+  const existing = await sb.get(
+    "meetings",
+    `calendar_event_id=eq.${encodeURIComponent(candidate.calendarEventId)}&select=id,status&limit=1`,
+  );
+  const row = Array.isArray(existing) ? existing[0] : null;
+  if (row && ["transcript_saved", "ready_for_brief"].includes(row.status)) {
+    return { skipped: true, reason: "already_processed", calendarEventId: candidate.calendarEventId };
+  }
+
+  const conferences = await listConferenceRecords(auth, candidate.meetCode);
+  if (!conferences.length) {
+    if (!dryRun) {
+      await sb.upsert(
+        "meetings",
+        {
+          calendar_event_id: candidate.calendarEventId,
+          meet_code: candidate.meetCode,
+          title: candidate.title,
+          started_at: candidate.startedAt,
+          ended_at: candidate.endedAt,
+          source: "google_meet",
+          status: "failed",
+          error_message: "No conference record found",
+        },
+        "calendar_event_id",
+      );
+    }
+    return { skipped: false, failed: true, reason: "no_conference" };
+  }
+
+  conferences.sort((a, b) => {
+    const ta = new Date(a.endTime || a.startTime || 0).getTime();
+    const tb = new Date(b.endTime || b.startTime || 0).getTime();
+    return tb - ta;
+  });
+  const conference = conferences[0];
+
+  const transcript = dryRun
+    ? { transcriptReady: false, dryRun: true }
+    : await pollTranscript(auth, conference.name, {
+        waitMs: cfg.transcriptWaitMs,
+        maxAttempts: cfg.transcriptMaxAttempts,
+      });
+
+  if (!transcript.transcriptReady) {
+    if (!dryRun) {
+      await sb.upsert(
+        "meetings",
+        {
+          calendar_event_id: candidate.calendarEventId,
+          meet_code: candidate.meetCode,
+          conference_record_name: conference.name,
+          title: candidate.title,
+          started_at: candidate.startedAt,
+          ended_at: candidate.endedAt,
+          source: "google_meet",
+          status: "failed",
+          error_message: "Transcript not ready after retries",
+        },
+        "calendar_event_id",
+      );
+    }
+    return { skipped: false, failed: true, reason: "transcript_not_ready", dryRun };
+  }
+
+  const resolved = resolveClientEmail(candidate.attendees, candidate.agencyDomains);
+  if (!resolved.clientEmail) {
+    if (!dryRun) {
+      await sb.upsert(
+        "meetings",
+        {
+          calendar_event_id: candidate.calendarEventId,
+          meet_code: candidate.meetCode,
+          conference_record_name: conference.name,
+          title: candidate.title,
+          started_at: candidate.startedAt,
+          ended_at: candidate.endedAt,
+          source: "google_meet",
+          status: "failed",
+          error_message: resolved.ambiguityNote || "No client email",
+          ambiguity_note: resolved.ambiguityNote,
+        },
+        "calendar_event_id",
+      );
+    }
+    return { skipped: false, failed: true, reason: "no_client_email" };
+  }
+
+  const clients = await sb.get(
+    "clients",
+    `email_normalized=eq.${encodeURIComponent(resolved.clientEmail)}&select=*&limit=1`,
+  );
+  const existingClient = Array.isArray(clients) ? clients[0] : null;
+
+  const tree = await ensureDriveTree(drive, {
+    existingClient,
+    clientEmail: resolved.clientEmail,
+    rootFolderId: cfg.driveRootFolderId,
+  });
+
+  const fileName = meetingFileName(conference.endTime || candidate.endedAt);
+  let copied;
+  if (dryRun) {
+    copied = { id: "dry-run", name: fileName, mimeType: "application/vnd.google-apps.document" };
+  } else {
+    copied = await driveCopy(
+      drive,
+      transcript.sourceDocumentId,
+      fileName,
+      tree.folderIds.transcripts_folder_id,
+    );
+  }
+
+  let clientId = existingClient?.id || null;
+  if (!dryRun) {
+    const upserted = await sb.upsert(
+      "clients",
+      {
+        email: resolved.clientEmail,
+        display_name: resolved.displayName || null,
+        drive_folder_id: tree.driveFolderId,
+        drive_folder_name: resolved.clientEmail,
+        transcripts_folder_id: tree.folderIds.transcripts_folder_id,
+        brand_folder_id: tree.folderIds.brand_folder_id,
+        logos_folder_id: tree.folderIds.logos_folder_id,
+        testimonials_folder_id: tree.folderIds.testimonials_folder_id,
+        images_folder_id: tree.folderIds.images_folder_id,
+        content_folder_id: tree.folderIds.content_folder_id,
+        requirements_folder_id: tree.folderIds.requirements_folder_id,
+        generations_folder_id: tree.folderIds.generations_folder_id,
+        revisions_folder_id: tree.folderIds.revisions_folder_id,
+      },
+      "email_normalized",
+    );
+    clientId = Array.isArray(upserted) ? upserted[0]?.id : upserted?.id;
+  }
+
+  const meetingStatus = resolved.ambiguity ? "needs_review" : "ready_for_brief";
+  let meetingId = null;
+  if (!dryRun) {
+    const meetingRows = await sb.upsert(
+      "meetings",
+      {
+        client_id: clientId,
+        calendar_event_id: candidate.calendarEventId,
+        meet_code: candidate.meetCode,
+        conference_record_name: conference.name,
+        transcript_resource_name: transcript.transcriptResourceName,
+        title: candidate.title,
+        started_at: candidate.startedAt,
+        ended_at: candidate.endedAt,
+        source: "google_meet",
+        status: meetingStatus,
+        ambiguity_note: resolved.ambiguityNote,
+      },
+      "calendar_event_id",
+    );
+    meetingId = Array.isArray(meetingRows) ? meetingRows[0]?.id : meetingRows?.id;
+
+    await sb.upsert(
+      "files",
+      {
+        client_id: clientId,
+        meeting_id: meetingId,
+        drive_file_id: copied.id,
+        drive_folder_id: tree.folderIds.transcripts_folder_id,
+        file_name: copied.name || fileName,
+        mime_type: copied.mimeType || "application/vnd.google-apps.document",
+        category: "meeting_transcript",
+        source_document_id: transcript.sourceDocumentId,
+        web_view_link: copied.webViewLink || null,
+      },
+      "drive_file_id",
+    );
+  }
+
+  const payload = {
+    clientEmail: resolved.clientEmail,
+    clientFolderId: tree.driveFolderId,
+    transcriptFileId: copied.id,
+    transcriptFileName: copied.name || fileName,
+    meetingId,
+    projectId: null,
+    clientId,
+    generationsFolderId: tree.folderIds.generations_folder_id,
+    brandFolderId: tree.folderIds.brand_folder_id,
+    logosFolderId: tree.folderIds.logos_folder_id,
+    testimonialsFolderId: tree.folderIds.testimonials_folder_id,
+    imagesFolderId: tree.folderIds.images_folder_id,
+    contentFolderId: tree.folderIds.content_folder_id,
+    appBaseUrl: cfg.appBaseUrl || "",
+  };
+
+  const webhookUrl = resolveDesignWebhookUrl(cfg);
+  const inline = useInlineDesign(cfg);
+  const cursorAgent = useCursorAgentDesign(cfg);
+  let designTrigger = { skipped: true, reason: "no_webhook_url" };
+  if (skipDesignTrigger) {
+    designTrigger = { skipped: true, reason: "skip-design-trigger", payload };
+  } else if (dryRun) {
+    designTrigger = {
+      skipped: true,
+      reason: "dry-run",
+      mode: cursorAgent ? "cursor-agent" : inline ? "inline" : "webhook",
+      wouldPostTo: webhookUrl || null,
+      payload,
+    };
+  } else if (cursorAgent) {
+    try {
+      const designResult = await runDesign(payload, { queueOnly: true });
+      designTrigger = {
+        skipped: false,
+        mode: "cursor-agent",
+        ok: true,
+        designResult,
+        message: "Queued for Cursor/Grok models — no personal AI API keys",
+      };
+    } catch (e) {
+      designTrigger = {
+        skipped: false,
+        mode: "cursor-agent",
+        ok: false,
+        error: String(e?.message || e),
+      };
+    }
+  } else if (inline) {
+    try {
+      const designResult = await runDesign(payload);
+      designTrigger = { skipped: false, mode: "inline", ok: true, designResult };
+    } catch (e) {
+      designTrigger = {
+        skipped: false,
+        mode: "inline",
+        ok: false,
+        error: String(e?.message || e),
+      };
+    }
+  } else if (webhookUrl) {
+    const res = await fetch(webhookUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(15000),
+    }).catch((e) => ({ ok: false, status: 0, error: String(e) }));
+    designTrigger = {
+      skipped: false,
+      mode: "webhook",
+      status: res.status || 0,
+      ok: Boolean(res.ok),
+      url: webhookUrl,
+      error: res.error || null,
+    };
+  }
+
+  return {
+    ok: true,
+    clientEmail: resolved.clientEmail,
+    meetingId,
+    clientId,
+    driveFolderId: tree.driveFolderId,
+    transcriptFileId: copied.id,
+    status: meetingStatus,
+    ambiguity: resolved.ambiguity,
+    designTrigger,
+  };
+}
+
+export async function runIntake(options = {}) {
+  const cfg = loadRuntimeConfig();
+  const dryRun = Boolean(options.dryRun);
+  const skipDesignTrigger = Boolean(options.skipDesignTrigger);
+
+  if (!cfg.supabaseUrl || !cfg.supabaseKey) {
+    throw new Error("SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required");
+  }
+
+  const auth = await getGoogleAuth();
+  const { calendar, drive } = googleClients(auth);
+  const sb = createSupabase(cfg.supabaseUrl, cfg.supabaseKey);
+
+  const events = await listRecentCalendarEvents(calendar, { hours: cfg.calendarHours });
+  const candidates = filterEndedMeetEvents(events, {
+    lookbackMinutes: cfg.lookbackMinutes,
+    agencyDomains: cfg.agencyEmailDomains,
+    cfg,
+  });
+
+  if (!candidates.length) {
+    return { ok: true, processed: 0, message: "No ended Meet candidates in lookback window" };
+  }
+
+  const results = [];
+  for (const candidate of candidates) {
+    try {
+      const result = await processCandidate({
+        candidate,
+        cfg,
+        drive,
+        auth,
+        sb,
+        dryRun,
+        skipDesignTrigger,
+      });
+      results.push({ calendarEventId: candidate.calendarEventId, ...result });
+    } catch (e) {
+      results.push({
+        calendarEventId: candidate.calendarEventId,
+        failed: true,
+        error: String(e?.message || e),
+      });
+    }
+  }
+
+  return {
+    ok: true,
+    processed: results.filter((r) => r.ok).length,
+    candidates: candidates.length,
+    dryRun,
+    results,
+  };
+}
+
+const isMain = process.argv[1] && process.argv[1].replace(/\\/g, "/").endsWith("aiwp-intake.mjs");
+if (isMain) {
+  const { flags, dryRun } = parseArgs();
+  if (flags.has("help")) {
+    console.log(`Usage: node grok/aiwp-intake.mjs [--dry-run] [--skip-design-trigger]`);
+    process.exit(0);
+  }
+  runIntake({
+    dryRun,
+    skipDesignTrigger: flags.has("skip-design-trigger"),
+  })
+    .then((out) => {
+      console.log(JSON.stringify(out, null, 2));
+      process.exit(out.ok ? 0 : 1);
+    })
+    .catch((err) => {
+      console.error(err);
+      process.exit(1);
+    });
+}

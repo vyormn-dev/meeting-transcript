@@ -1,0 +1,10 @@
+.env
+.env.local
+*.pem
+*.key
+.DS_Store
+node_modules/
+n8n_data/
+.supabase/
+.idea/
+.vscode/

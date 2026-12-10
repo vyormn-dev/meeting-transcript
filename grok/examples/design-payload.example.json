@@ -1,0 +1,16 @@
+{
+  "clientEmail": "client@example.com",
+  "clientFolderId": "DRIVE_CLIENT_FOLDER_ID",
+  "transcriptFileId": "DRIVE_TRANSCRIPT_FILE_ID",
+  "transcriptFileName": "Meeting_2026-01-01_1200",
+  "meetingId": null,
+  "projectId": null,
+  "clientId": null,
+  "generationsFolderId": "DRIVE_08_WEBSITE_GENERATIONS_ID",
+  "brandFolderId": null,
+  "logosFolderId": null,
+  "testimonialsFolderId": null,
+  "imagesFolderId": null,
+  "contentFolderId": null,
+  "appBaseUrl": "https://aiwebsite-jet.vercel.app"
+}

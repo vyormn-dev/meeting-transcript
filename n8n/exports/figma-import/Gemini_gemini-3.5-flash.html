@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apex Modern Real Estate & Property Marketplace</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    /* CSS RESET & VARIABLES */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-dark: #121214;
+      --bg-card: #1A1A1E;
+      --bg-card-hover: #222228;
+      --neon-green: #39FF14;
+      --neon-glow: rgba(57, 255, 20, 0.35);
+      --opulent-gold: #D4AF37;
+      --gold-dark: #A8861D;
+      --gold-glow: rgba(212, 175, 55, 0.3);
+      --text-white: #FFFFFF;
+      --text-muted: #9CA3AF;
+      --text-dark: #0A0A0C;
+      --border-color: rgba(255, 255, 255, 0.08);
+      --border-gold: rgba(212, 175, 55, 0.4);
+      --font-heading: 'Plus Jakarta Sans', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --container-max: 1280px;
+      --nav-height: 80px;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-dark);
+      color: var(--text-white);
+      font-family: var(--font-body);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      overflow-x: hidden;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      font-family: inherit;
+    }
+
+    img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* TYPOGRAPHY UTILITIES */
+    h1, h2, h3, h4, h5, h6 {
+      font-family: var(--font-heading);
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--text-white);
+    }
+
+    .text-neon { color: var(--neon-green); }
+    .text-gold { color: var(--opulent-gold); }
+
+    /* LAYOUT CONTAINERS */
+    .container {
+      width: 100%;
+      max-width: var(--container-max);
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    /* GLOBAL NAVBAR */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: var(--nav-height);
+      background: rgba(10, 10, 12, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-color);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      transition: all 0.3s ease;
+    }
+
+    .nav-container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-family: var(--font-heading);
+      font-weight: 800;
+      font-size: 1.4rem;
+      letter-spacing: 0.5px;
+      color: var(--text-white);
+    }
+
+    .brand-logo-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--neon-green), #20aa0b);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #000;
+      font-weight: 900;
+      font-size: 1.2rem;
+      box-shadow: 0 0 15px var(--neon-glow);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 2.5rem;
+      list-style: none;
+    }
+
+    .nav-link {
+      font-weight: 500;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      transition: color 0.2s ease;
+      position: relative;
+    }
+
+    .nav-link:hover, .nav-link.active {
+      color: var(--text-white);
+    }
+
+    .nav-link.active::after {
+      content: '';
+      position: absolute;
+      bottom: -6px;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: var(--neon-green);
+      box-shadow: 0 0 8px var(--neon-green);
+      border-radius: 2px;
+    }
+
+    .btn-neon {
+      background: var(--neon-green);
+      color: #050505;
+      font-family: var(--font-heading);
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 0.75rem 1.6rem;
+      border-radius: 6px;
+      transition: all 0.25s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      box-shadow: 0 0 15px rgba(57, 255, 20, 0.2);
+    }
+
+    .btn-neon:hover {
+      background: #42ff1e;
+      box-shadow: 0 0 25px var(--neon-glow), 0 0 5px var(--neon-green);
+      transform: translateY(-2px);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--opulent-gold), #b38f24);
+      color: #0a0a0c;
+      font-family: var(--font-heading);
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 0.75rem 1.6rem;
+      border-radius: 6px;
+      transition: all 0.25s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      box-shadow: 0 0 15px var(--gold-glow);
+    }
+
+    .btn-gold:hover {
+      background: linear-gradient(135deg, #e5c048, var(--opulent-gold));
+      box-shadow: 0 0 25px var(--gold-glow);
+      transform: translateY(-2px);
+    }
+
+    .mobile-toggle {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px;
+      z-index: 1001;
+    }
+
+    .mobile-toggle span {
+      width: 26px;
+      height: 2px;
+      background-color: var(--text-white);
+      transition: all 0.3s ease;
+    }
+
+    /* ROUTING PAGE VIEWS */
+    .page-view {
+      display: none;
+      padding-top: var(--nav-height);
+      min-height: calc(100vh - 300px);
+      animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .page-view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* HOME PAGE: HERO SECTION */
+    .hero {
+      position: relative;
+      min-height: calc(100vh - var(--nav-height));
+      display: flex;
+      align-items: center;
+      background-image: url('https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=2000&q=80');
+      background-size: cover;
+      background-position: center;
+      padding: 4rem 0;
+    }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(10, 10, 12, 0.75) 0%, rgba(18, 18, 20, 0.92) 100%);
+      backdrop-filter: blur(2px);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 820px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(57, 255, 20, 0.1);
+      border: 1px solid rgba(57, 255, 20, 0.3);
+      color: var(--neon-green);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 0.4rem 1rem;
+      border-radius: 50px;
+      margin-bottom: 1.5rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .hero-badge-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--neon-green);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--neon-green);
+    }
+
+    .hero-title {
+      font-size: clamp(2.5rem, 5.5vw, 4.5rem);
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin-bottom: 1.5rem;
+      text-shadow: 0 4px 20px rgba(0,0,0,0.8);
+    }
+
+    .hero-subtext {
+      font-size: clamp(1.05rem, 1.8vw, 1.25rem);
+      color: var(--text-muted);
+      margin-bottom: 2.5rem;
+      max-width: 680px;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.9);
+    }
+
+    .hero-cta-group {
+      display: flex;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    /* SECTION HEADERS */
+    .section-header {
+      text-align: center;
+      max-width: 700px;
+      margin: 0 auto 3.5rem auto;
+    }
+
+    .section-subtitle {
+      color: var(--neon-green);
+      font-weight: 700;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+
+    .section-title {
+      font-size: clamp(2rem, 3.5vw, 2.75rem);
+      letter-spacing: -0.5px;
+    }
+
+    /* FEATURED LISTINGS GRID */
+    .listings-section {
+      padding: 6rem 0;
+      background: var(--bg-dark);
+    }
+
+    .listings-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+    }
+
+    .property-card {
+      background: var(--bg-card);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .property-card:hover {
+      transform: translateY(-8px);
+      border-color: rgba(57, 255, 20, 0.4);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5), 0 0 15px rgba(57, 255, 20, 0.15);
+    }
+
+    .card-img-wrapper {
+      position: relative;
+      height: 240px;
+      overflow: hidden;
+    }
+
+    .card-img-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+
+    .property-card:hover .card-img-wrapper img {
+      transform: scale(1.06);
+    }
+
+    .card-tag {
+      position: absolute;
+      top: 1rem;
+      left: 1rem;
+      background: rgba(10, 10, 12, 0.8);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--neon-green);
+      color: var(--neon-green);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.3rem 0.75rem;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    .card-price-tag {
+      position: absolute;
+      bottom: 1rem;
+      right: 1rem;
+      background: rgba(10, 10, 12, 0.9);
+      backdrop-filter: blur(8px);
+      color: var(--text-white);
+      font-family: var(--font-heading);
+      font-weight: 800;
+      font-size: 1.15rem;
+      padding: 0.4rem 0.85rem;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+    }
+
+    .card-body {
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+    }
+
+    .card-title {
+      font-size: 1.25rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .card-location {
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .card-specs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      padding: 1rem 0;
+      border-top: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 1.5rem;
+    }
+
+    .spec-item {
+      text-align: center;
+    }
+
+    .spec-val {
+      font-family: var(--font-heading);
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text-white);
+      display: block;
+    }
+
+    .spec-lbl {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .card-footer-action {
+      margin-top: auto;
+    }
+
+    .btn-card-select {
+      width: 100%;
+      background: rgba(57, 255, 20, 0.08);
+      border: 1px solid var(--neon-green);
+      color: var(--neon-green);
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 0.85rem;
+      border-radius: 6px;
+      transition: all 0.25s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .btn-card-select:hover {
+      background: var(--neon-green);
+      color: #050505;
+      box-shadow: 0 0 15px var(--neon-glow);
+    }
+
+    /* GOLDEN FAQ SECTION */
+    .faq-section {
+      background: var(--opulent-gold);
+      color: var(--text-dark);
+      padding: 6rem 0;
+      position: relative;
+    }
+
+    .faq-section .section-subtitle {
+      color: #3d3000;
+    }
+
+    .faq-section .section-title {
+      color: var(--text-dark);
+    }
+
+    .faq-container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .faq-item {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(10px);
+      border-radius: 10px;
+      margin-bottom: 1rem;
+      overflow: hidden;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+      transition: all 0.2s ease;
+    }
+
+    .faq-item.active {
+      background: #FFFFFF;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+    }
+
+    .faq-question {
+      width: 100%;
+      padding: 1.4rem 1.75rem;
+      text-align: left;
+      font-family: var(--font-heading);
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--text-dark);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .faq-icon {
+      font-size: 1.3rem;
+      font-weight: 400;
+      transition: transform 0.3s ease;
+    }
+
+    .faq-item.active .faq-icon {
+      transform: rotate(45deg);
+    }
+
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease, padding 0.35s ease;
+      padding: 0 1.75rem;
+      color: #2a2a2e;
+      font-size: 0.975rem;
+      line-height: 1.6;
+    }
+
+    .faq-item.active .faq-answer {
+      max-height: 220px;
+      padding: 0 1.75rem 1.4rem 1.75rem;
+    }
+
+    /* ABOUT US PAGE */
+    .about-hero {
+      padding: 5rem 0 3rem 0;
+      text-align: center;
+      background: radial-gradient(circle at top, rgba(57, 255, 20, 0.05) 0%, transparent 60%);
+    }
+
+    .story-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+      padding: 4rem 0;
+    }
+
+    .story-img-frame {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border-gold);
+      box-shadow: 0 0 30px var(--gold-glow);
+    }
+
+    .story-img-frame img {
+      width: 100%;
+      height: 480px;
+      object-fit: cover;
+    }
+
+    .story-content h2 {
+      font-size: 2.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .story-content p {
+      color: var(--text-muted);
+      margin-bottom: 1.25rem;
+      font-size: 1.05rem;
+    }
+
+    .values-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+      margin-top: 4rem;
+      padding-bottom: 6rem;
+    }
+
+    .value-card {
+      background: var(--bg-card);
+      padding: 2.5rem 2rem;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .value-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(90deg, var(--neon-green), var(--opulent-gold));
+    }
+
+    .value-card h3 {
+      font-size: 1.35rem;
+      margin-bottom: 1rem;
+    }
+
+    .value-card p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* CONTACT US PAGE */
+    .contact-wrapper {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 3.5rem;
+      padding: 4rem 0 6rem 0;
+    }
+
+    .contact-info-card {
+      background: var(--bg-card);
+      border-radius: 16px;
+      padding: 3rem 2.5rem;
+      border: 1px solid var(--border-color);
+    }
+
+    .contact-item {
+      display: flex;
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+      align-items: flex-start;
+    }
+
+    .contact-icon {
+      width: 48px;
+      height: 48px;
+      background: rgba(57, 255, 20, 0.1);
+      border: 1px solid rgba(57, 255, 20, 0.3);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--neon-green);
+      font-size: 1.25rem;
+      flex-shrink: 0;
+    }
+
+    .contact-item-text h4 {
+      font-size: 1.1rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .contact-item-text p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* INTERACTIVE MAP MOCK UI */
+    .map-container {
+      margin-top: 2rem;
+      height: 220px;
+      background: #18191e;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-image: radial-gradient(#2d3038 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+
+    .map-pin {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: pulsePin 2s infinite;
+    }
+
+    @keyframes pulsePin {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .map-pin-badge {
+      background: var(--neon-green);
+      color: #000;
+      font-weight: 800;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 4px;
+      box-shadow: 0 0 10px var(--neon-glow);
+      white-space: nowrap;
+    }
+
+    .map-pin-point {
+      width: 12px;
+      height: 12px;
+      background: var(--neon-green);
+      border-radius: 50%;
+      margin-top: 4px;
+      box-shadow: 0 0 12px var(--neon-green);
+    }
+
+    .contact-form-card {
+      background: var(--bg-card);
+      border-radius: 16px;
+      padding: 3rem 2.5rem;
+      border: 1px solid var(--border-color);
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: var(--text-white);
+    }
+
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      background: #121215;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      color: var(--text-white);
+      font-family: inherit;
+      font-size: 0.95rem;
+      transition: border-color 0.2s ease;
+    }
+
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      outline: none;
+      border-color: var(--neon-green);
+      box-shadow: 0 0 8px rgba(57, 255, 20, 0.2);
+    }
+
+    /* HOUSE DETAIL PAGE */
+    .detail-container {
+      padding: 3rem 0 6rem 0;
+    }
+
+    .detail-header {
+      margin-bottom: 2rem;
+    }
+
+    .detail-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .detail-title {
+      font-size: clamp(2rem, 3vw, 2.75rem);
+    }
+
+    .detail-address {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      margin-top: 0.5rem;
+    }
+
+    .detail-price-box {
+      text-align: right;
+    }
+
+    .detail-price {
+      font-family: var(--font-heading);
+      font-size: 2.25rem;
+      font-weight: 800;
+      color: var(--neon-green);
+    }
+
+    .detail-deposit {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 1rem;
+      height: 480px;
+      margin-bottom: 3rem;
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .gallery-main {
+      height: 100%;
+      position: relative;
+    }
+
+    .gallery-main img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .gallery-thumbs {
+      display: grid;
+      grid-template-rows: 1fr 1fr;
+      gap: 1rem;
+      height: 100%;
+    }
+
+    .gallery-thumb-item {
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .gallery-thumb-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .detail-content-layout {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 3rem;
+    }
+
+    .detail-specs-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 1.5rem;
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+      text-align: center;
+    }
+
+    .detail-spec-val {
+      font-family: var(--font-heading);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text-white);
+    }
+
+    .detail-spec-lbl {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .detail-section-title {
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 0.5rem;
+    }
+
+    .detail-description {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      line-height: 1.7;
+      margin-bottom: 2.5rem;
+    }
+
+    .sticky-acquire-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      box-shadow: 0 0 20px rgba(212, 175, 55, 0.15);
+      border-radius: 16px;
+      padding: 2rem;
+      position: sticky;
+      top: 100px;
+    }
+
+    .acquire-card-title {
+      font-size: 1.25rem;
+      margin-bottom: 1.25rem;
+      color: var(--opulent-gold);
+    }
+
+    .acquire-metric-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 0.95rem;
+    }
+
+    .acquire-metric-label {
+      color: var(--text-muted);
+    }
+
+    .acquire-metric-value {
+      font-weight: 700;
+    }
+
+    .acquire-btn-container {
+      margin-top: 1.75rem;
+    }
+
+    /* GLOBAL MEGA FOOTER */
+    .mega-footer {
+      background: #0A0A0C;
+      border-top: 1px solid var(--border-color);
+      padding: 4.5rem 0 2.5rem 0;
+      margin-top: auto;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1.2fr 1.5fr;
+      gap: 3rem;
+      margin-bottom: 3.5rem;
+    }
+
+    .footer-brand p {
+      color: var(--text-muted);
+      margin-top: 1rem;
+      font-size: 0.95rem;
+      max-width: 320px;
+    }
+
+    .footer-heading {
+      font-size: 1.1rem;
+      margin-bottom: 1.25rem;
+      color: var(--text-white);
+    }
+
+    .footer-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .footer-links a {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      transition: color 0.2s ease;
+    }
+
+    .footer-links a:hover {
+      color: var(--neon-green);
+    }
+
+    .social-icons {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1.25rem;
+    }
+
+    .social-icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      transition: all 0.25s ease;
+    }
+
+    .social-icon-btn:hover {
+      background: var(--neon-green);
+      color: #000;
+      box-shadow: 0 0 10px var(--neon-glow);
+    }
+
+    .footer-bottom {
+      border-top: 1px solid var(--border-color);
+      padding-top: 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    /* RESPONSIVE BREAKPOINTS */
+    @media (max-width: 960px) {
+      .listings-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .values-grid {
+        grid-template-columns: 1fr;
+      }
+      .story-grid {
+        grid-template-columns: 1fr;
+      }
+      .contact-wrapper {
+        grid-template-columns: 1fr;
+      }
+      .detail-content-layout {
+        grid-template-columns: 1fr;
+      }
+      .gallery-grid {
+        grid-template-columns: 1fr;
+        height: 350px;
+      }
+      .gallery-thumbs {
+        display: none;
+      }
+      .footer-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .mobile-toggle {
+        display: flex;
+      }
+      .nav-links {
+        position: absolute;
+        top: var(--nav-height);
+        left: 0;
+        width: 100%;
+        background: rgba(10, 10, 12, 0.98);
+        border-bottom: 1px solid var(--border-color);
+        flex-direction: column;
+        padding: 2rem;
+        gap: 1.5rem;
+        transform: translateY(-150%);
+        transition: transform 0.3s ease;
+      }
+      .nav-links.open {
+        transform: translateY(0);
+      }
+      .listings-grid {
+        grid-template-columns: 1fr;
+      }
+      .detail-specs-bar {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .footer-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero-cta-group {
+        flex-direction: column;
+        width: 100%;
+      }
+      .hero-cta-group .btn-neon,
+      .hero-cta-group .btn-gold {
+        width: 100%;
+      }
+    }
+  </style>
+<style id="aiwp-page-fallback">.page{display:none!important}.page.active,.page.is-active{display:block!important}html:not(.aiwp-routed) #home,html:not(.aiwp-routed) #page-home{display:block!important}</style></head>
+<body>
+<style id="aiwp-figma-banner">
+  .aiwp-figma-banner{position:sticky;top:0;z-index:99999;padding:18px 24px;background:#111827;color:#f8fafc;font-family:Inter,Arial,sans-serif;border-bottom:4px solid #38bdf8}
+  .aiwp-figma-banner small{display:block;opacity:.7;letter-spacing:.12em;text-transform:uppercase;font-size:11px}
+  .aiwp-figma-banner strong{display:block;margin-top:6px;font-size:26px}
+</style>
+<div class="aiwp-figma-banner"><small>AIWP design concept</small><strong>Gemini · gemini-3.5-flash</strong></div>
+
+
+  <!-- GLOBAL NAVBAR -->
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="#home" class="brand-logo">
+        <div class="brand-logo-icon">A</div>
+        APEX LUXURY
+      </a>
+
+      <button class="mobile-toggle" id="mobile-toggle-btn" aria-label="Toggle navigation">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <ul class="nav-links" id="nav-links-menu">
+        <li><a href="#home" class="nav-link active">Home</a></li>
+        <li><a href="#about" class="nav-link">About Us</a></li>
+        <li><a href="#contact" class="nav-link">Contact Us</a></li>
+        <li>
+          <a href="#home" class="btn-neon" onclick="document.getElementById('featured-listings').scrollIntoView({behavior:'smooth'})">
+            Explore Houses
+          </a>
+        </li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT VIEWS -->
+  <main>
+
+    <!-- PAGE 1: HOME PAGE VIEW -->
+    <div id="page-home" class="page-view active">
+      <!-- HERO SECTION -->
+      <section class="hero">
+        <div class="hero-overlay"></div>
+        <div class="container">
+          <div class="hero-content">
+            <div class="hero-badge">
+              <span class="hero-badge-dot"></span>
+              Direct Wholesale Marketplace
+            </div>
+            <h1 class="hero-title">Discover & Secure Luxury Real Estate Portfolio</h1>
+            <p class="hero-subtext">
+              Curated architectural marvels available for direct wholesale acquisition, high-margin flipping, and prime investment holdings.
+            </p>
+            <div class="hero-cta-group">
+              <a href="#featured-listings" class="btn-neon" onclick="document.getElementById('featured-listings').scrollIntoView({behavior:'smooth'})">
+                Browse Available Properties
+              </a>
+              <a href="#about" class="btn-gold">
+                Wholesale Process
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FEATURED PROPERTIES GRID -->
+      <section id="featured-listings" class="listings-section">
+        <div class="container">
+          <div class="section-header">
+            <span class="section-subtitle">Exclusive Inventory</span>
+            <h2 class="section-title">Wholesale Property Listings</h2>
+          </div>
+
+          <div class="listings-grid">
+            <!-- PROPERTY CARD 1 -->
+            <article class="property-card">
+              <div class="card-img-wrapper">
+                <span class="card-tag">Off-Market Wholesale</span>
+                <img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=800&q=80" alt="The Glass Sovereign Mansion">
+                <span class="card-price-tag">$8,450,000</span>
+              </div>
+              <div class="card-body">
+                <h3 class="card-title">The Glass Sovereign Mansion</h3>
+                <p class="card-location">📍 1420 Bel Air Rd, Los Angeles, CA</p>
+                <div class="card-specs">
+                  <div class="spec-item"><span class="spec-val">6</span><span class="spec-lbl">Beds</span></div>
+                  <div class="spec-item"><span class="spec-val">8</span><span class="spec-lbl">Baths</span></div>
+                  <div class="spec-item"><span class="spec-val">9,400</span><span class="spec-lbl">Sq Ft</span></div>
+                </div>
+                <div class="card-footer-action">
+                  <a href="#property-1" class="btn-card-select">
+                    Add to Cart / Select Property ➔
+                  </a>
+                </div>
+              </div>
+            </article>
+
+            <!-- PROPERTY CARD 2 -->
+            <article class="property-card">
+              <div class="card-img-wrapper">
+                <span class="card-tag">High-Equity Opportunity</span>
+                <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80" alt="Aetherium Contemporary Villa">
+                <span class="card-price-tag">$5,200,000</span>
+              </div>
+              <div class="card-body">
+                <h3 class="card-title">Aetherium Contemporary Villa</h3>
+                <p class="card-location">📍 884 Palm Crest Way, Miami Beach, FL</p>
+                <div class="card-specs">
+                  <div class="spec-item"><span class="spec-val">5</span><span class="spec-lbl">Beds</span></div>
+                  <div class="spec-item"><span class="spec-val">6</span><span class="spec-lbl">Baths</span></div>
+                  <div class="spec-item"><span class="spec-val">6,800</span><span class="spec-lbl">Sq Ft</span></div>
+                </div>
+                <div class="card-footer-action">
+                  <a href="#property-2" class="btn-card-select">
+                    Add to Cart / Select Property ➔
+                  </a>
+                </div>
+              </div>
+            </article>
+
+            <!-- PROPERTY CARD 3 -->
+            <article class="property-card">
+              <div class="card-img-wrapper">
+                <span class="card-tag">Mountain Modern</span>
+                <img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=800&q=80" alt="The Obsidian Ridge Estate">
+                <span class="card-price-tag">$11,900,000</span>
+              </div>
+              <div class="card-body">
+                <h3 class="card-title">The Obsidian Ridge Estate</h3>
+                <p class="card-location">📍 410 Aspen Peak Dr, Aspen, CO</p>
+                <div class="card-specs">
+                  <div class="spec-item"><span class="spec-val">7</span><span class="spec-lbl">Beds</span></div>
+                  <div class="spec-item"><span class="spec-val">9</span><span class="spec-lbl">Baths</span></div>
+                  <div class="spec-item"><span class="spec-val">11,200</span><span class="spec-lbl">Sq Ft</span></div>
+                </div>
+                <div class="card-footer-action">
+                  <a href="#property-3" class="btn-card-select">
+                    Add to Cart / Select Property ➔
+                  </a>
+                </div>
+              </div>
+            </article>
+
+            <!-- PROPERTY CARD 4 -->
+            <article class="property-card">
+              <div class="card-img-wrapper">
+                <span class="card-tag">Prime Architectural</span>
+                <img src="https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?auto=format&fit=crop&w=800&q=80" alt="Monolith Architectural Loft">
+                <span class="card-price-tag">$4,100,000</span>
+              </div>
+              <div class="card-body">
+                <h3 class="card-title">Monolith Architectural Loft</h3>
+                <p class="card-location">📍 740 Tribeca Way, New York, NY</p>
+                <div class="card-specs">
+                  <div class="spec-item"><span class="spec-val">3</span><span class="spec-lbl">Beds</span></div>
+                  <div class="spec-item"><span class="spec-val">4</span><span class="spec-lbl">Baths</span></div>
+                  <div class="spec-item"><span class="spec-val">4,200</span><span class="spec-lbl">Sq Ft</span></div>
+                </div>
+                <div class="card-footer-action">
+                  <a href="#property-4" class="btn-card-select">
+                    Add to Cart / Select Property ➔
+                  </a>
+                </div>
+              </div>
+            </article>
+
+            <!-- PROPERTY CARD 5 -->
+            <article class="property-card">
+              <div class="card-img-wrapper">
+                <span class="card-tag">Waterfront Luxury</span>
+                <img src="https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=800&q=80" alt="Serenissima Waterfront Estate">
+                <span class="card-price-tag">$9,800,000</span>
+              </div>
+              <div class="card-body">
+                <h3 class="card-title">Serenissima Waterfront Estate</h3>
+                <p class="card-location">📍 192 Paradise Island Dr, Naples, FL</p>
+                <div class="card-specs">
+                  <div class="spec-item"><span class="spec-val">6</span><span class="spec-lbl">Beds</span></div>
+                  <div class="spec-item"><span class="spec-val">7</span><span class="spec-lbl">Baths</span></div>
+                  <div class="spec-item"><span class="spec-val">8,900</span><span class="spec-lbl">Sq Ft</span></div>
+                </div>
+                <div class="card-footer-action">
+                  <a href="#property-5" class="btn-card-select">
+                    Add to Cart / Select Property ➔
+                  </a>
+                </div>
+              </div>
+            </article>
+
+            <!-- PROPERTY CARD 6 -->
+            <article class="property-card">
+              <div class="card-img-wrapper">
+                <span class="card-tag">Hillside Modern</span>
+                <img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=800&q=80" alt="The Zenith Modern Compound">
+                <span class="card-price-tag">$3,750,000</span>
+              </div>
+              <div class="card-body">
+                <h3 class="card-title">The Zenith Modern Compound</h3>
+                <p class="card-location">📍 502 Summit Skyline, Austin, TX</p>
+                <div class="card-specs">
+                  <div class="spec-item"><span class="spec-val">4</span><span class="spec-lbl">Beds</span></div>
+                  <div class="spec-item"><span class="spec-val">5</span><span class="spec-lbl">Baths</span></div>
+                  <div class="spec-item"><span class="spec-val">5,600</span><span class="spec-lbl">Sq Ft</span></div>
+                </div>
+                <div class="card-footer-action">
+                  <a href="#property-6" class="btn-card-select">
+                    Add to Cart / Select Property ➔
+                  </a>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- GOLDEN FAQ SECTION -->
+      <section class="faq-section">
+        <div class="container">
+          <div class="section-header">
+            <span class="section-subtitle">Need Clarification?</span>
+            <h2 class="section-title">Frequently Asked Questions</h2>
+          </div>
+
+          <div class="faq-container">
+            <div class="faq-item active">
+              <button class="faq-question">
+                <span>How does wholesale property acquisition work?</span>
+                <span class="faq-icon">+</span>
+              </button>
+              <div class="faq-answer">
+                Apex modern real estate sources deep off-market luxury listings directly from property owners. Once you select a property card, you can lock the contract assignment via an earnest deposit and instantly secure equitable interest for disposition or closing.
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button class="faq-question">
+                <span>What are the legal title transfer procedures?</span>
+                <span class="faq-icon">+</span>
+              </button>
+              <div class="faq-answer">
+                All title transfers are handled by our accredited institutional escrow partners. Title search, lien clearance, and deed assignments are guaranteed clear prior to the disbursement of acquisition funds.
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button class="faq-question">
+                <span>Can I inspect the property prior to placing an escrow deposit?</span>
+                <span class="faq-icon">+</span>
+              </button>
+              <div class="faq-answer">
+                Yes! Every listing has a scheduled 48-hour inspection window for approved wholesale buyers. Detailed 3D virtual walkthroughs and structural engineering reports are also available upon selecting the property details.
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button class="faq-question">
+                <span>What financing options are accepted for wholesale deals?</span>
+                <span class="faq-icon">+</span>
+              </button>
+              <div class="faq-answer">
+                We accommodate cash purchases, proof of institutional funds, hard money lenders, and private luxury portfolio financing agreements.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- PAGE 2: ABOUT US PAGE VIEW -->
+    <div id="page-about" class="page-view">
+      <section class="about-hero">
+        <div class="container">
+          <span class="hero-badge">Corporate Governance & Legacy</span>
+          <h1 class="hero-title">Excellence in Real Estate Investment & Acquisition</h1>
+          <p class="hero-subtext">Building trust and seamless wholesale property transactions with institutional velocity.</p>
+        </div>
+      </section>
+
+      <section class="container">
+        <div class="story-grid">
+          <div class="story-img-frame">
+            <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=80" alt="Apex Architecture Story">
+          </div>
+          <div class="story-content">
+            <span class="section-subtitle">Our Heritage</span>
+            <h2>Disrupting Luxury Real Estate Wholesaling</h2>
+            <p>
+              Founded in 2021, Apex Modern Real Estate Marketplace was established to bridge the structural disconnect between off-market luxury home<div class="page" id="page-contact" data-page="contact" data-key="contact"><div class="banner" style="background-image:url('https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=1920&q=80')"><div class="container"><h1>Contact <em>Us</em></h1><p>Tell us what you are looking for — we respond within 24 hours.</p></div></div><section class="pad"><div class="container" style="max-width:760px"><div class="sec-head"><h2>Get in Touch</h2><div class="bar"></div><p>Call, email, or send a message and a specialist will follow up.</p></div><form onsubmit="event.preventDefault();alert('Thanks — we will contact you shortly.');return false;" style="display:grid;gap:14px"><input required placeholder="Full name" style="padding:14px 16px;border:1px solid #ddd;border-radius:8px;font:inherit"/><input required type="email" placeholder="Email" style="padding:14px 16px;border:1px solid #ddd;border-radius:8px;font:inherit"/><input placeholder="Phone" style="padding:14px 16px;border:1px solid #ddd;border-radius:8px;font:inherit"/><textarea required rows="5" placeholder="How can we help?" style="padding:14px 16px;border:1px solid #ddd;border-radius:8px;font:inherit"></textarea><button class="btn" type="submit">Send Message</button></form><p style="margin-top:24px;opacity:.8">Email: hello@example.com · Phone: (555) 010-2000</p></div></section></div><script>(function(){try{document.documentElement.classList.add("aiwp-routed")}catch(e){}function qs(s,r){return (r||document).querySelector(s)}function qsa(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}function norm(v){return String(v||"").replace(/^#/,"").replace(/^\/+/,"").toLowerCase()}function pageMatches(p,target){if(!p||!target)return false;var id=String(p.id||"").toLowerCase();var key=String(p.getAttribute("data-key")||p.getAttribute("data-page")||"").toLowerCase();var bare=id.replace(/^page-/,"");var t=String(target).toLowerCase();var tBare=t.replace(/^page-/,"");if(tBare.indexOf("property-")===0)tBare=tBare.slice(9);return id===t||id===("page-"+t)||id===("page-"+tBare)||id===("page-property-"+tBare)||bare===t||bare===tBare||key===t||key===tBare}function showPage(raw){var pages=qsa(".page,[data-page],[data-key]");var target=norm(raw)||"home";if(target.indexOf("property/")===0){target=target.slice(9)}else{target=target.split("/")[0]||"home"}if(!pages.length){var el=document.getElementById(target)||document.getElementById("page-"+target)||document.getElementById("page-property-"+target);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return}var found=false;pages.forEach(function(p){var on=pageMatches(p,target);if(on)found=true;p.classList.toggle("active",on);p.classList.toggle("is-active",on);p.style.setProperty("display",on?"block":"none","important")});if(!found){var home=qs("#page-home,#home,[data-key=\"home\"]")||pages[0];if(home){home.classList.add("active");home.classList.add("is-active");home.style.setProperty("display","block","important")}}try{window.scrollTo(0,0)}catch(e){}}function normalizeHref(href){href=String(href||"").trim();if(!href)return"home";if(/^https?:/i.test(href)||/^mailto:/i.test(href)||/^tel:/i.test(href))return null;if(href.charAt(0)==="#"){var h=norm(href);if(!h)return"home";if(h.indexOf("property/")===0)return h.slice(9);return h.split("/")[0]||"home"}return norm(href).split("/")[0]||"home"}function fromHash(){showPage(location.hash||"#home")}document.addEventListener("click",function(e){var t=e.target;var a=t&&t.closest?t.closest("a"):null;if(!a)return;var href=a.getAttribute("href");if(href==null)return;var id=normalizeHref(href);if(id==null)return;e.preventDefault();e.stopPropagation();a.setAttribute("target","_self");var next="#"+id;if(location.hash!==next)location.hash=next;else showPage(id)},true);window.addEventListener("hashchange",fromHash);var burger=qs("#burger,.burger");if(burger){burger.addEventListener("click",function(ev){ev.preventDefault();burger.classList.toggle("open");var nav=qs("#navlinks,.nav-links,nav .links,#mmenu,.mobile-menu");if(nav){nav.classList.toggle("open");nav.style.display=nav.classList.contains("open")?"flex":""}})}fromHash();})();</script></body></html>

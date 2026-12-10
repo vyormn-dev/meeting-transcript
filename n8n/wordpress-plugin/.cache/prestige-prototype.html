@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prestige Estates — Premium Property Listings (Concept)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--green:#39FF14;--gold:#D4AF37;--black:#0A0A0A;--surface:#141414;--line:#262626;--text:#E5E5E5;--off:#F7F7F5}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--black);color:var(--text);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,h4{font-family:'Playfair Display',serif;color:#fff;line-height:1.15;font-weight:600}
+.wrap{width:100%;max-width:1240px;margin:0 auto;padding:0 20px}
+.page{display:none}
+.page.active{display:block;animation:fade .5s ease}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* NAV */
+header{position:sticky;top:0;z-index:100;background:rgba(10,10,10,.88);backdrop-filter:blur(12px);border-bottom:1px solid rgba(212,175,55,.25)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:72px}
+.logo{display:flex;align-items:center;gap:10px;min-height:44px}
+.logo-mark{width:38px;height:38px;border:2px solid var(--gold);border-radius:8px;display:grid;place-items:center;color:var(--green);font-family:'Playfair Display',serif;font-weight:700;font-size:20px;background:#000}
+.logo-text{font-family:'Playfair Display',serif;font-size:20px;color:#fff;letter-spacing:.5px}
+.logo-text b{color:var(--gold);font-weight:600}
+.nav-links{display:none;gap:6px;align-items:center}
+.nav-links a{padding:10px 16px;font-size:14px;font-weight:500;letter-spacing:.5px;border-radius:6px;color:#ddd;transition:.2s;min-height:44px;display:inline-flex;align-items:center}
+.nav-links a:hover{color:var(--green)}
+.nav-links a.active{color:var(--green)}
+.nav-cta{background:var(--green);color:#000!important;font-weight:700!important;margin-left:10px}
+.nav-cta:hover{box-shadow:0 0 22px rgba(57,255,20,.55)}
+.burger{width:44px;height:44px;background:none;border:1px solid var(--line);border-radius:8px;color:#fff;cursor:pointer;display:grid;place-items:center}
+.burger span,.burger span:before,.burger span:after{display:block;width:20px;height:2px;background:var(--gold);position:relative;content:"";transition:.25s}
+.burger span:before{position:absolute;top:-6px}
+.burger span:after{position:absolute;top:6px}
+.mobile-menu{display:none;position:fixed;inset:72px 0 0 0;background:rgba(10,10,10,.98);z-index:99;padding:24px 20px;flex-direction:column;gap:6px;overflow:auto}
+.mobile-menu.open{display:flex}
+.mobile-menu a{padding:16px 8px;font-family:'Playfair Display',serif;font-size:26px;color:#fff;border-bottom:1px solid var(--line);min-height:44px}
+.mobile-menu a.active{color:var(--green)}
+@media(min-width:960px){.nav-links{display:flex}.burger{display:none}.mobile-menu{display:none!important}}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 26px;border-radius:8px;font-weight:700;font-size:14px;letter-spacing:.6px;border:2px solid var(--green);background:var(--green);color:#000;cursor:pointer;transition:.25s;font-family:'Inter',sans-serif}
+.btn:hover{box-shadow:0 0 26px rgba(57,255,20,.6);transform:translateY(-2px)}
+.btn.ghost{background:transparent;color:var(--green)}
+.btn.ghost:hover{background:var(--green);color:#000}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#000}
+.btn.block{width:100%}
+
+/* HERO */
+.hero{position:relative;min-height:calc(100vh - 72px);display:flex;align-items:center;justify-content:center;text-align:center;background:url('https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,.62) 60%,rgba(0,0,0,.88))}
+.hero-in{position:relative;z-index:2;padding:60px 20px;max-width:860px}
+.label{display:inline-block;font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:16px}
+.hero h1{font-size:clamp(36px,8vw,76px);margin-bottom:20px}
+.hero h1 em{font-style:italic;color:var(--gold)}
+.hero p{font-size:clamp(16px,2.4vw,20px);color:#ddd;margin-bottom:34px;max-width:640px;margin-left:auto;margin-right:auto}
+.hero .btns{display:flex;flex-direction:column;gap:12px;align-items:center}
+@media(min-width:640px){.hero .btns{flex-direction:row;justify-content:center}}
+@media(max-width:639px){.hero .btns .btn{width:100%}}
+
+/* SECTIONS */
+section{padding:72px 0}
+@media(min-width:960px){section{padding:104px 0}}
+.sec-head{text-align:center;margin-bottom:48px}
+.sec-head h2{font-size:clamp(30px,5vw,48px)}
+.sec-head .rule{width:70px;height:2px;background:var(--gold);margin:18px auto 0}
+.sec-head p{max-width:580px;margin:16px auto 0;color:#aaa}
+
+/* GRID */
+.grid{display:grid;grid-template-columns:1fr;gap:24px}
+@media(min-width:640px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:960px){.grid{grid-template-columns:repeat(3,1fr);gap:28px}}
+@media(min-width:1200px){.grid.four{grid-template-columns:repeat(4,1fr)}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:.3s;display:flex;flex-direction:column}
+.card:hover{border-color:var(--gold);transform:translateY(-5px);box-shadow:0 18px 40px rgba(0,0,0,.5)}
+.card .ph{position:relative;aspect-ratio:4/3;overflow:hidden;display:block}
+.card .ph img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.card:hover .ph img{transform:scale(1.07)}
+.badge{position:absolute;top:14px;left:14px;background:var(--gold);color:#000;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:5px 11px;border-radius:4px}
+.card .body{padding:22px;display:flex;flex-direction:column;gap:10px;flex:1}
+.card h3{font-size:22px}
+.loc{font-size:13px;color:#999}
+.price{color:var(--green);font-size:24px;font-weight:700;font-family:'Playfair Display',serif}
+.specs{display:flex;gap:16px;font-size:13px;color:#bbb;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.card .btns{display:flex;gap:10px;margin-top:auto;padding-top:6px}
+.card .btns .btn{flex:1;padding:10px 12px;font-size:13px}
+
+/* FAQ */
+.faq{background:var(--gold);color:#0A0A0A}
+.faq h2,.faq .label{color:#0A0A0A}
+.faq .sec-head .rule{background:#0A0A0A}
+.faq .sec-head p{color:#2b2410}
+.acc{max-width:860px;margin:0 auto}
+.acc-item{border-bottom:1px solid rgba(0,0,0,.25)}
+.acc-q{width:100%;background:none;border:0;text-align:left;padding:22px 0;min-height:56px;display:flex;justify-content:space-between;align-items:center;gap:16px;font-family:'Playfair Display',serif;font-size:clamp(17px,2.4vw,21px);font-weight:600;color:#0A0A0A;cursor:pointer}
+.acc-q i{flex:0 0 28px;height:28px;border:2px solid #000;border-radius:50%;position:relative;transition:.3s}
+.acc-q i:before,.acc-q i:after{content:"";position:absolute;background:#000;top:50%;left:50%;transform:translate(-50%,-50%)}
+.acc-q i:before{width:12px;height:2px}
+.acc-q i:after{width:2px;height:12px;transition:.3s}
+.acc-item.open .acc-q i:after{transform:translate(-50%,-50%) rotate(90deg);opacity:0}
+.acc-a{max-height:0;overflow:hidden;transition:max-height .4s ease}
+.acc-a p{padding:0 0 22px;color:#1d1808;max-width:720px}
+
+/* PAGE HEADER */
+.phead{position:relative;padding:90px 0 70px;text-align:center;background-size:cover;background-position:center}
+.phead:before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.72)}
+.phead .wrap{position:relative}
+.phead h1{font-size:clamp(34px,6vw,58px)}
+.crumb{margin-top:14px;font-size:13px;color:#aaa}
+.crumb a{color:var(--gold)}
+.crumb a:hover{color:var(--green)}
+
+/* FILTER */
+.filters{display:grid;grid-template-columns:1fr;gap:12px;background:var(--surface);border:1px solid var(--line);padding:18px;border-radius:12px;margin-bottom:36px}
+@media(min-width:640px){.filters{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:960px){.filters{grid-template-columns:repeat(4,1fr)}}
+select,input,textarea{width:100%;min-height:48px;background:#0d0d0d;border:1px solid #333;color:#fff;padding:12px 14px;border-radius:8px;font-family:'Inter',sans-serif;font-size:15px}
+select:focus,input:focus,textarea:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(57,255,20,.15)}
+textarea{min-height:140px;resize:vertical}
+
+/* DETAIL */
+.detail{padding:40px 0 72px}
+.back{display:inline-flex;align-items:center;min-height:44px;color:var(--gold);font-size:14px;margin-bottom:12px}
+.back:hover{color:var(--green)}
+.dgrid{display:grid;grid-template-columns:1fr;gap:36px}
+@media(min-width:960px){.dgrid{grid-template-columns:1.5fr 1fr;gap:48px;align-items:start}}
+.gallery .main{aspect-ratio:16/10;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.gallery .main img{width:100%;height:100%;object-fit:cover}
+.thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+.thumbs img{aspect-ratio:4/3;object-fit:cover;width:100%;border-radius:8px;border:1px solid var(--line);cursor:pointer;transition:.2s}
+.thumbs img:hover{border-color:var(--green)}
+.summary{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:28px}
+@media(min-width:960px){.summary{position:sticky;top:96px}}
+.summary h1{font-size:clamp(28px,4vw,38px);margin:12px 0 8px}
+.summary .addr{color:#aaa;font-size:15px;margin-bottom:18px}
+.summary .price{font-size:36px;margin-bottom:20px;display:block}
+.status{display:inline-block;background:rgba(57,255,20,.12);color:var(--green);border:1px solid var(--green);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-weight:700;padding:5px 12px;border-radius:4px}
+.kd{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:22px 0}
+@media(min-width:640px){.kd{grid-template-columns:repeat(3,1fr)}}
+.kd div{background:#0d0d0d;border:1px solid var(--line);border-radius:10px;padding:16px;text-align:center}
+.kd b{display:block;font-family:'Playfair Display',serif;font-size:22px;color:var(--gold)}
+.kd span{font-size:12px;color:#999;text-transform:uppercase;letter-spacing:1px}
+.dsec{margin-top:40px}
+.dsec h2{font-size:28px;margin-bottom:16px}
+.dsec p{color:#bbb;margin-bottom:14px}
+.feat{list-style:none;display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:640px){.feat{grid-template-columns:repeat(2,1fr)}}
+.feat li{padding-left:30px;position:relative;color:#ccc}
+.feat li:before{content:"✓";position:absolute;left:0;top:0;color:var(--green);font-weight:700}
+.map{border:1px solid var(--gold);border-radius:14px;overflow:hidden}
+.map iframe{width:100%;height:300px;border:0;display:block;filter:grayscale(.3) contrast(1.05)}
+.enq{margin-top:48px;background:linear-gradient(135deg,#141414,#0d0d0d);border:1px solid var(--gold);border-radius:14px;padding:32px;display:flex;flex-direction:column;gap:18px;align-items:flex-start}
+@media(min-width:760px){.enq{flex-direction:row;align-items:center;justify-content:space-between}}
+.enq h3{font-size:26px}
+.related{margin-top:64px}
+.related h2{font-size:30px;margin-bottom:24px}
+
+/* ABOUT */
+.two{display:grid;grid-template-columns:1fr;gap:40px;align-items:center}
+@media(min-width:960px){.two{grid-template-columns:1fr 1fr;gap:64px}}
+.two img{border-radius:14px;border:1px solid var(--gold);aspect-ratio:4/3;object-fit:cover;width:100%}
+.two h2{font-size:clamp(28px,4vw,42px);margin-bottom:18px}
+.two p{color:#bbb;margin-bottom:14px}
+.note{font-size:12px;color:var(--gold);border:1px dashed var(--gold);display:inline-block;padding:4px 10px;border-radius:4px;margin-bottom:16px}
+.vals{display:grid;grid-template-columns:1fr;gap:20px}
+@media(min-width:640px){.vals{grid-template-columns:repeat(3,1fr)}}
+.val{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:30px;transition:.3s}
+.val:hover{border-color:var(--green)}
+.val .ic{width:52px;height:52px;border-radius:50%;border:1px solid var(--gold);display:grid;place-items:center;color:var(--green);font-size:22px;margin-bottom:18px}
+.val h3{font-size:22px;margin-bottom:8px}
+.val p{color:#aaa;font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;text-align:center}
+@media(min-width:760px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat b{display:block;font-family:'Playfair Display',serif;font-size:clamp(34px,6vw,52px);color:var(--green)}
+.stat span{font-size:13px;color:#aaa;text-transform:uppercase;letter-spacing:1.5px}
+.alt{background:var(--surface)}
+
+/* CONTACT */
+.cgrid{display:grid;grid-template-columns:1fr;gap:36px}
+@media(min-width:960px){.cgrid{grid-template-columns:1.2fr 1fr;gap:56px}}
+form{display:grid;gap:14px}
+.frow{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:640px){.frow{grid-template-columns:1fr 1fr}}
+label{font-size:13px;color:#aaa;display:block;margin-bottom:6px}
+.cinfo{display:grid;gap:18px;align-content:start}
+.ci{display:flex;gap:16px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px}
+.ci .ic{flex:0 0 44px;height:44px;border-radius:50%;background:rgba(212,175,55,.12);border:1px solid var(--gold);display:grid;place-items:center;color:var(--gold)}
+.ci h4{font-family:'Inter',sans-serif;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+.ci p{color:#ccc;font-size:15px}
+.smallmap{max-width:760px;margin:0 auto}
+
+/* FOOTER */
+footer{background:#050505;border-top:2px solid var(--gold);padding:72px 0 0}
+.fgrid{display:grid;grid-template-columns:1fr;gap:40px;padding-bottom:48px}
+@media(min-width:640px){.fgrid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:960px){.fgrid{grid-template-columns:1.4fr 1fr 1.3fr 1fr}}
+footer h4{font-family:'Inter',sans-serif;font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:20px}
+footer p,footer li{color:#999;font-size:15px}
+footer ul{list-style:none;display:grid;gap:4px}
+footer ul a{display:inline-flex;align-items:center;min-height:36px;color:#bbb;transition:.2s}
+footer ul a:hover{color:var(--green);padding-left:4px}
+.social{display:flex;gap:12px;margin-top:6px}
+.social a{width:46px;height:46px;border:1px solid #333;border-radius:50%;display:grid;place-items:center;color:#ddd;transition:.25s}
+.social a:hover{background:var(--green);color:#000;border-color:var(--green);box-shadow:0 0 18px rgba(57,255,20,.5)}
+.social svg{width:20px;height:20px;fill:currentColor}
+.fbot{border-top:1px solid var(--line);padding:22px 0;display:flex;flex-direction:column;gap:8px;font-size:13px;color:#777;text-align:center}
+@media(min-width:760px){.fbot{flex-direction:row;justify-content:space-between;text-align:left}}
+.fbot a{color:#999;margin-left:14px}
+.fbot a:first-child{margin-left:0}
+@media(min-width:760px){.fbot a:first-child{margin-left:14px}}
+.center{text-align:center;margin-top:44px}
+</style>
+</head>
+<body>
+
+<header>
+<div class="wrap nav">
+  <a href="#/" class="logo" aria-label="Home">
+    <!-- SWAPPABLE LOGO SLOT: replace .logo-mark + .logo-text with <img src="client-logo.png" height="40"> -->
+    <span class="logo-mark">P</span>
+    <span class="logo-text">Prestige <b>Estates</b></span>
+  </a>
+  <nav class="nav-links" aria-label="Main">
+    <a href="#/" data-nav="home">Home</a>
+    <a href="#/properties" data-nav="properties">Properties</a>
+    <a href="#/about" data-nav="about">About</a>
+    <a href="#/contact" data-nav="contact">Contact Us</a>
+    <a href="#/contact" class="nav-cta">Get in Touch</a>
+  </nav>
+  <button class="burger" id="burger" aria-label="Open menu"><span></span></button>
+</div>
+</header>
+<div class="mobile-menu" id="mmenu">
+  <a href="#/" data-nav="home">Home</a>
+  <a href="#/properties" data-nav="properties">Properties</a>
+  <a href="#/about" data-nav="about">About</a>
+  <a href="#/contact" data-nav="contact">Contact Us</a>
+  <a href="#/contact" style="color:var(--green)">Get in Touch →</a>
+</div>
+
+<!-- ================= HOME ================= -->
+<main>
+<div class="page" id="page-home">
+  <div class="hero">
+    <div class="hero-in">
+      <span class="label">Luxury Residences · Curated Listings</span>
+      <h1>Find the Home You Were <em>Meant</em> to Live In</h1>
+      <p>Explore a handpicked collection of exceptional homes — from modern villas to family estates — and take the first step toward your next chapter.</p>
+      <div class="btns">
+        <a href="#/properties" class="btn">Browse Properties</a>
+        <a href="#/contact" class="btn ghost">Book a Viewing</a>
+      </div>
+    </div>
+  </div>
+
+  <section id="featured">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="label">Featured Properties</span>
+        <h2>Homes Ready for You</h2>
+        <div class="rule"></div>
+        <p>Placeholder listings for concept review — real property data to be supplied by the client.</p>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <a href="#/property/skyline-modern-villa" class="ph"><img loading="lazy" src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=900&q=80" alt="Modern villa with pool"><span class="badge">For Sale</span></a>
+          <div class="body"><h3>Skyline Modern Villa</h3><div class="loc">📍 Beverly Ridge, California</div>
+          <div class="specs"><span>🛏 5 Beds</span><span>🛁 4 Baths</span><span>📐 4,200 sq ft</span></div>
+          <div class="price">$2,450,000</div>
+          <div class="btns"><a href="#/property/skyline-modern-villa" class="btn">Add to Cart</a><a href="#/property/skyline-modern-villa" class="btn ghost">View Details</a></div></div>
+        </article>
+        <article class="card">
+          <a href="#/property/willow-creek-family-home" class="ph"><img loading="lazy" src="https://images.unsplash.com/photo-1568605114967-8130f3a36994?auto=format&fit=crop&w=900&q=80" alt="Suburban family home"><span class="badge">New</span></a>
+          <div class="body"><h3>Willow Creek Family Home</h3><div class="loc">📍 Willow Creek, Texas</div>
+          <div class="specs"><span>🛏 4 Beds</span><span>🛁 3 Baths</span><span>📐 2,850 sq ft</span></div>
+          <div class="price">$685,000</div>
+          <div class="btns"><a href="#/property/willow-creek-family-home" class="btn">Add to Cart</a><a href="#/property/willow-creek-family-home" class="btn ghost">View Details</a></div></div>
+        </article>
+        <article class="card">
+          <a href="#/property/golden-hour-estate" class="ph"><img loading="lazy" src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=900&q=80" alt="Luxury estate"><span class="badge">Exclusive</span></a>
+          <div class="body"><h3>Golden Hour Estate</h3><div class="loc">📍 Palm Heights, Florida</div>
+          <div class="specs"><span>🛏 6 Beds</span><span>🛁 7 Baths</span><span>📐 7,600 sq ft</span></div>
+          <div class="price">$4,900,000</div>
+          <div class="btns"><a href="#/property/golden-hour-estate" class="btn">Add to Cart</a><a href="#/property/golden-hour-estate" class="btn ghost">View Details</a></div></div>
+        </article>
+        <article class="card">
+          <a href="#/property/maple-street-townhouse" class="ph"><img loading="lazy" src="https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=900&q=80" alt="Contemporary townhouse"><span class="badge">For Sale</span></a>
+          <div class="body"><h3>Maple Street Townhouse</h3><div class="loc">📍 Brooklyn, New York</div>
+          <div class="specs"><span>🛏 3 Beds</span><span>🛁 2 Baths</span><span>📐 1,950 sq ft</span></div>
+          <div class="price">$1,120,000</div>
+          <div class="btns"><a href="#/property/maple-street-townhouse" class="btn">Add to Cart</a><a href="#/property/maple-street-townhouse" class="btn ghost">View Details</a></div></div>
+        </article>
+        <article class="card">
+          <a href="#/property/harbor-view-residence" class="ph"><img loading="lazy" src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80" alt="Harbor view residence"><span class="badge">Featured</span></a>
+          <div class="body"><h3>Harbor View Residence</h3><div class="loc">📍 Seaport Bay, Washington</div>
+          <div class="specs"><span>🛏 4 Beds</span><span>🛁 4 Baths</span><span>📐 3,400 sq ft</span></div>
+          <div class="price">$1,780,000</div>
+          <div class="btns"><a href="#/property/harbor-view-residence" class="btn">Add to Cart</a><a href="#/property/harbor-view-residence" class="btn ghost">View Details</a></div></div>
+        </article>
+        <article class="card">
+          <a href="#/property/oakwood-craftsman" class="ph"><img loading="lazy" src="https://images.unsplash.com/photo-1605276374104-dee2a0ed3cd6?auto=format&fit=crop&w=900&q=80" alt="Craftsman home"><span class="badge">For Sale</span></a>
+          <div class="body"><h3>Oakwood Craftsman</h3><div class="loc">📍 Oakwood, Oregon</div>
+          <div class="specs"><span>🛏 3 Beds</span><span>🛁 2 Baths</span><span>📐 2,200 sq ft</span></div>
+          <div class="price">$549,000</div>
+          <div class="btns"><a href="#/property/oakwood-craftsman" class="btn">Add to Cart</a><a href="#/property/oakwood-craftsman" class="btn ghost">View Details</a></div></div>
+        </article>
+      </div>
+      <div class="center"><a href="#/properties" class="btn ghost">View All Properties</a></div>
+    </div>
+  </section>
+
+  <section class="faq" id="faq">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="label">FAQ</span>
+        <h2>Frequently Asked Questions</h2>
+        <div class="rule"></div>
+        <p>Everything you need to know before making your move.</p>
+      </div>
+      <div class="acc">
+        <div class="acc-item"><button class="acc-q">How do I purchase a property?<i></i></button><div class="acc-a"><p>Browse our listings, open any property for full details, and use the enquiry button. Our team will guide you through viewing, offer, and closing.</p></div></div>
+        <div class="acc-item"><button class="acc-q">How can I book a viewing?<i></i></button><div class="acc-a"><p>Use the Contact page or the enquiry prompt on any property page. We will confirm a convenient time, in person or virtual.</p></div></div>
+        <div class="acc-item"><button class="acc-q">What payment options are available?<i></i></button><div class="acc-a"><p>We support cash purchases, mortgage financing, and staged payment plans on selected properties. Details are confirmed per listing.</p></div></div>
+        <div class="acc-item"><button class="acc-q">What documents do I need?<i></i></button><div class="acc-a"><p>Typically valid ID, proof of funds or pre-approval, and signed purchase paperwork. We provide a full checklist at the offer stage.</p></div></div>
+        <div class="acc-item"><button class="acc-q">Can you help arrange financing?<i></i></button><div class="acc-a"><p>Yes. We can connect you with trusted lending partners to compare mortgage options and secure pre-approval.</p></div></div>
+        <div class="acc-item"><button class="acc-q">What does "Add to Cart" mean on a listing?<i></i></button><div class="acc-a"><p>It saves the property to your shortlist and takes you to its details page, where you can enquire or request a viewing.</p></div></div>
+        <div class="acc-item"><button class="acc-q">How quickly will you respond to my enquiry?<i></i></button><div class="acc-a"><p>We aim to respond to every enquiry within one business day, often sooner.</p></div></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ================= PROPERTIES ================= -->
+<div class="page" id="page-properties">
+  <div class="phead" style="background-image:url('https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1600&q=80')">
+    <div class="wrap"><span class="label">Catalogue</span><h1>All Properties</h1><div class="crumb"><a href="#/">Home</a> / Properties</div></div>
+  </div>
+  <section style="padding-top:56px">
+    <div class="wrap">
+      <div class="filters">
+        <select aria-label="Location"><option>All Locations</option><option>California</option><option>Texas</option><option>Florida</option><option>New York</option></select>
+        <select aria-label="Price"><option>Any Price</option><option>Under $700k</option><option>$700k – $2M</option><option>$2M+</option></select>
+        <select aria-label="Bedrooms"><option>Any Bedrooms</option><option>3+</option><option>4+</option><option>5+</option></select>
+        <button class="btn block" type="button">Search</button>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <a href="#/property/skyline-modern-villa" class="ph"><img loading="lazy" src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=900&q=80" alt="Modern villa"><span class="badge">For Sale</span></a>
+          <div class="body"><h3>Skyline Modern Villa</h3><div class="loc">📍 Beverly Ridge, California</div>
+          <div class="specs"><span>🛏 5 Beds</span><span>🛁 4 Baths</span><span>📐 4,200 sq ft</span></div><div class="price">$2,450,000</div>
+          <div class="btns"><a href="#/property/skyline-modern-villa" class="btn">Add to Cart</a><a href="#/property/skyline-modern-villa" class="btn ghost">View Details</a></div></div>
+        </article>
+        <article class="card">
+          <a href="#/property/willow-creek-family-home" class="ph"><img loading="lazy" src="https://images.unsplash.com/photo-1568605114967-8130f3a36994?auto=format&fit=crop&w=900&q=80" alt="Family home"><span class="badge">New</span></a>
+          <div class="body"><h3>Willow Creek Family Home</h3><div class="loc">📍 Willow Creek, Texas</div>
+          <div class="specs"><span>🛏 4 Beds</span><span>🛁 3 Baths</span><span>📐 2,850 sq ft</span></div><div class="price">$685,000</div>
+          <div class="btns"><a href="#/property/willow-creek-family-home" class="btn">Add to Cart</a><a href="#/property/willow-creek-family-home" class="btn ghost">View Details</a></div></div>
+        </article>
+        <article class="card">
+          <a href="#/property/golden-hour-estate" class="ph"><img loading="lazy" src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=900&q=80" alt="Luxury estate"><span class="badge">Exclusive</span></a>
+          <div class="body"><h3>Golden Hour Estate</h3><div class="loc">📍 Palm Heights, Florida</div>
+          <div class="specs"><span>🛏 6 Beds</span><span>🛁 7 Baths</span><span>📐 7,600 sq ft</span></div><div class="price">$4,900,000</div>
+          <div class="btns"><a href="#/property/golden-hour-estate" class="btn">Add to Cart</a><a href="#/property/golden-hour-estate" class="btn ghost">View Details</a></div></div>
+        </article>
+        <article class="card">
+          <a href="#/property/maple-street-townhouse" class="ph"><img loading="lazy" src="https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=900&q=80" alt="Townhouse"><span class="badge">For Sale</span></a>
+          <div class="body"><h3>Maple Street Townhouse</h3><div class="loc">📍 Brooklyn, New York</div>
+          <div class="specs"><span>🛏 3 Beds</span><span>🛁 2 Baths</span><span>📐 1,950 sq ft</span></div><div class="price">$1,120,000</div>
+          <div class="btns"><a href="#/property/maple-street-townhouse" class="btn">Add to Cart</a><a href="#/property/maple-street-townhouse" class="btn ghost">View Details</a></div></div>
+        </article>
+        <article class="card">
+          <a href="#/property/harbor-view-residence" class="ph"><img loading="lazy" src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80" alt="Harbor residence"><span class="badge">Featured</span></a>
+          <div class="body"><h3>Harbor View Residence</h3><div class="loc">📍 Seaport Bay, Washington</div>
+          <div class="specs"><span>🛏 4 Beds</span><span>🛁 4 Baths</span><span>📐 3,400 sq ft</span></div><div class="price">$1,780,000</div>
+          <div class="btns"><a href="#/property/harbor-view-residence" class="btn">Add to Cart</a><a href="#/property/harbor-view-residence" class="btn ghost">View Details</a></div></div>
+        </article>
+        <article class="card">
+          <a href="#/property/oakwood-craftsman" class="ph"><img loading="lazy" src="https://images.unsplash.com/photo-1605276374104-dee2a0ed3cd6?auto=format&fit=crop&w=900&q=80" alt="Craftsman"><span class="badge">For Sale</span></a>
+          <div class="body"><h3>Oakwood Craftsman</h3><div class="loc">📍 Oakwood, Oregon</div>
+          <div class="specs"><span>🛏 3 Beds</span><span>🛁 2 Baths</span><span>📐 2,200 sq ft</span></div><div class="price">$549,000</div>
+          <div class="btns"><a href="#/property/oakwood-craftsman" class="btn">Add to Cart</a><a href="#/property/oakwood-craftsman" class="btn ghost">View Details</a></div></div>
+        </article>
+        <article class="card">
+          <a href="#/property/lakeside-retreat" class="ph"><img loading="lazy" src="https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=900&q=80" alt="Lakeside retreat"><span class="badge">Exclusive</span></a>
+          <div class="body"><h3>Lakeside Retreat</h3><div class="loc">📍 Lake Serene, Colorado</div>
+          <div class="specs"><span>🛏 5 Beds</span><span>🛁 5 Baths</span><span>📐 5,100 sq ft</span></div><div class="price">$3,250,000</div>
+          <div class="btns"><a href="#/property/lakeside-retreat" class="btn">Add to Cart</a><a href="#/property/lakeside-retreat" class="btn ghost">View Details</a></div></div>
+        </article>
+        <article class="card">
+          <a href="#/property/urban-glass-penthouse" class="ph"><img loading="lazy" src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=900&q=80" alt="Urban condo building"><span class="badge">New</span></a>
+          <div class="body"><h3>Urban Glass Residence</h3><div class="loc">📍 Downtown Chicago, Illinois</div>
+          <div class="specs"><span>🛏 2 Beds</span><span>🛁 2 Baths</span><span>📐 1,400 sq ft</span></div><div class="price">$895,000</div>
+          <div class="btns"><a href="#/property/urban-glass-penthouse" class="btn">Add to Cart</a><a href="#/property/urban-glass-penthouse" class="btn ghost">View Details</a></div></div>
+        </article>
+        <article class="card">
+          <a href="#/property/cedar-ridge-modern" class="ph"><img loading="lazy" src="https://images.unsplash.com/photo-1523217582562-09d0def993a6?auto=format&fit=crop&w=900&q=80" alt="Cedar Ridge home"><span class="badge">For Sale</span></a>
+          <div class="body"><h3>Cedar Ridge Modern</h3><div class="loc">📍 Cedar Ridge, Arizona</div>
+          <div class="specs"><span>🛏 4 Beds</span><span>🛁 3 Baths</span><span>📐 3,000 sq ft</span></div><div class="price">$925,000</div>
+          <div class="btns"><a href="#/property/cedar-ridge-modern" class="btn">Add to Cart</a><a href="#/property/cedar-ridge-modern" class="btn ghost">View Details</a></div></div>
+        </article>
+      </div>
+      <div class="center"><button class="btn ghost" type="button">Load More</button></div>
+    </div>
+  </section>
+</div>
+
+<!-- ================= DETAIL: SKYLINE ================= -->
+<div class="page" id="page-property-skyline-modern-villa">
+  <div class="wrap detail">
+    <a href="#/properties" class="back">← Back to Properties</a>
+    <div class="dgrid">
+      <div>
+        <div class="gallery">
+          <div class="main"><img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1400&q=80" alt="Skyline Modern Villa exterior"></div>
+          <div class="thumbs">
+            <img loading="lazy" src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=400&q=70" alt="Living room">
+            <img loading="lazy" src="https://images.unsplash.com/photo-1600585152220-90363fe7e115?auto=format&fit=crop&w=400&q=70" alt="Kitchen">
+            <img loading="lazy" src="https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=400&q=70" alt="Bedroom">
+            <img loading="lazy" src="https://images.unsplash.com/photo-1600607687644-c7171b42498f?auto=format&fit=crop&w=400&q=70" alt="Bathroom">
+          </div>
+        </div>
+        <div class="dsec"><h2>Description</h2>
+          <p>A statement of modern architecture perched above the city, Skyline Modern Villa blends floor-to-ceiling glass, natural stone, and an infinity-edge pool into a seamless indoor-outdoor lifestyle.</p>
+          <p>The open-plan living space flows to a chef's kitchen and covered terrace, while the primary suite offers panoramic views and a spa-inspired bath. <em style="color:var(--gold)">(Placeholder copy — to be replaced.)</em></p></div>
+        <div class="dsec"><h2>Features &amp; Amenities</h2>
+          <ul class="feat"><li>Infinity pool &amp; spa</li><li>Smart-home automation</li><li>3-car garage</li><li>Chef's kitchen</li><li>Wine cellar</li><li>24/7 gated security</li><li>Landscaped gardens</li><li>Home cinema</li></ul></div>
+        <div class="dsec"><h2>Location</h2><div class="map"><iframe loading="lazy" title="Map" src="https://www.openstreetmap.org/export/embed.html?bbox=-118.45%2C34.05%2C-118.35%2C34.12&layer=mapnik"></iframe></div></div>
+      </div>
+      <aside class="summary">
+        <span class="status">For Sale</span>
+        <h1>Skyline Modern Villa</h1>
+        <div class="addr">📍 128 Skyline Drive, Beverly Ridge, CA 90210</div>
+        <span class="price">$2,450,000</span>
+        <div class="kd"><div><b>5</b><span>Bedrooms</span></div><div><b>4</b><span>Bathrooms</span></div><div><b>4,200</b><span>Sq Ft</span></div><div><b>3</b><span>Parking</span></div><div><b>2022</b><span>Year Built</span></div><div><b>Villa</b><span>Type</span></div></div>
+        <a href="#/contact" class="btn block">Add to Cart</a>
+        <a href="#/contact" class="btn ghost block" style="margin-top:10px">Request a Viewing</a>
+      </aside>
+    </div>
+    <div class="enq"><div><h3>Interested in this property?</h3><p style="color:#aaa">Speak with our team to arrange a private viewing.</p></div><a href="#/contact" class="btn gold">Contact Us</a></div>
+    <div class="related"><h2>Related Properties</h2>
+      <div class="grid">
+        <article class="card"><a href="#/property/golden-hour-estate" class="ph"><img loading="lazy" src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=700&q=75" alt="Golden Hour Estate"></a><div class="body"><h3>Golden Hour Estate</h3><div class="price">$4,900,000</div><div class="btns"><a href="#/property/golden-hour-estate" class="btn">View Details</a></div></div></article>
+        <article class="card"><a href="#/property/harbor-view-residence" class="ph"><img loading="lazy" src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=700&q=75" alt="Harbor View"></a><div class="body"><h3>Harbor View Residence</h3><div class="price">$1,780,000</div><div class="btns"><a href="#/property/harbor-view-residence" class="btn">View Details</a></div></div></article>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= FOOTER (SURGICAL REVISION APPLIED) ================= -->
+<footer>
+  <div class="wrap fgrid">
+    <!-- Brand column -->
+    <div>
+      <a href="#/" class="logo" aria-label="Home" style="margin-bottom:18px;display:inline-flex;">
+        <span class="logo-mark">P</span>
+        <span class="logo-text">Prestige <b>Estates</b></span>
+      </a>
+      <p style="margin-top:18px;max-width:260px;">Premium property listings. Photorealistic concept. <span style="color:var(--gold)">Placeholder tagline</span>.</p>
+    </div>
+    <!-- Quick Links -->
+    <div>
+      <h4>Quick Links</h4>
+      <ul>
+        <li><a href="#/">Home</a></li>
+        <li><a href="#/properties">Properties</a></li>
+        <li><a href="#/about">About</a></li>
+        <li><a href="#/contact">Contact Us</a></li>
+      </ul>
+    </div>
+    <!-- Contact Details -->
+    <div>
+      <h4>Contact</h4>
+      <ul>
+        <li><span style="color:var(--gold);font-weight:600;">Address:</span> 123 Placeholder Ave, City, Country</li>
+        <li><span style="color:var(--gold);font-weight:600;">Phone:</span> <a href="tel:+1234567890" style="color:#bbb;">+1 (234) 567-890</a></li>
+        <li><span style="color:var(--gold);font-weight:600;">Email:</span> <a href="mailto:info@example.com" style="color:#bbb;">info@example.com</a></li>
+      </ul>
+    </div>
+    <!-- Social Media -->
+    <div>
+      <h4>Follow Us</h4>
+      <div class="social">
+        <a href="https://facebook.com/" target="_self" rel="noopener" aria-label="Facebook">
+          <svg viewBox="0 0 24 24"><path d="M22.675 0h-21.35C.595 0 0 .592 0 1.326v21.348C0 23.408.595 24 1.325 24h11.495v-9.294H9.692v-3.622h3.128V8.413c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.797.143v3.24l-1.918.001c-1.504 0-1.797.715-1.797 1.763v2.312h3.587l-.467 3.622h-3.12V24h6.116C23.406 24 24 23.408 24 22.674V1.326C24 .592 23.406 0 22.675 0"></path></svg>
+        </a>
+        <a href="https://twitter.com/" target="_self" rel="noopener" aria-label="Twitter">
+          <svg viewBox="0 0 24 24"><path d="M24 4.557a9.83 9.83 0 0 1-2.828.775 4.932 4.932 0 0 0 2.165-2.724c-.951.564-2.005.974-3.127 1.195a4.916 4.916 0 0 0-8.38 4.482C7.691 8.095 4.066 6.13 1.64 3.161c-.543.938-.856 2.021-.857 3.17 0 2.188 1.115 4.117 2.823 5.254a4.904 4.904 0 0 1-2.229-.616c-.054 2.281 1.581 4.415 3.949 4.89a4.936 4.936 0 0 1-2.224.084c.627 1.956 2.444 3.377 4.6 3.417A9.867 9.867 0 0 1 0 21.543a13.94 13.94 0 0 0 7.548 2.209c9.057 0 14.009-7.496 14.009-13.986 0-.213-.005-.425-.014-.636A9.936 9.936 0 0 0 24 4.557z"></path></svg>
+        </a>
+        <a href="https://instagram.com/" target="_self" rel="noopener" aria-label="Instagram">
+          <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 1.366.062 2.633.334 3.608 1.31.974.974 1.247 2.241 1.31 3.608.058 1.266.069 1.646.069 4.849s-.011 3.584-.069 4.85c-.063 1.366-.336 2.633-1.31 3.608-.975.975-2.242 1.247-3.608 1.31-1.266.058-1.646.069-4.85.069s-3.584-.011-4.85-.069c-1.366-.063-2.633-.335-3.608-1.31-.974-.975-1.247-2.242-1.31-3.608C2.175 15.646 2.163 15.266 2.163 12s.012-3.584.07-4.85c.062-1.366.334-2.633 1.31-3.608.974-.974 2.241-1.247 3.608-1.31C8.416 2.175 8.796 2.163 12 2.163zm0-2.163C8.741 0 8.332.013 7.052.072 5.775.131 4.602.392 3.635 1.36 2.668 2.327 2.406 3.5 2.347 4.778.013 8.332 0 8.741 0 12c0 3.259.013 3.668.072 4.948.059 1.277.32 2.45 1.287 3.417.967.967 2.14 1.228 3.417 1.287C8.332 23.987 8.741 24 12 24c3.259 0 3.668-.013 4.948-.072 1.277-.059 2.45-.32 3.417-1.287.967-.967 1.228-2.14 1.287-3.417.059-1.28.072-1.689.072-4.948 0-3.259-.013-3.668-.072-4.948-.059-1.277-.32-2.45-1.287-3.417-.967-.967-2.14-1.228-3.417-1.287C15.668.013 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zm0 10.162a3.999 3.999 0 1 1 0-7.998 3.999 3.999 0 0 1 0 7.998zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"></path></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+  <div class="wrap fbot">
+    <div>
+      &copy; 2024 Prestige Estates. All rights reserved.
+    </div>
+    <div>
+      <a href="#home">Privacy Policy</a>
+      <a href="#home">Terms of Service</a>
+    </div>
+  </div>
+</footer>
+<script>(function(){function qs(s,r){return (r||document).querySelector(s)}function qsa(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}function showPage(id){var pages=qsa(".page,[data-page]");if(!pages.length){var el=document.getElementById(id);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return}var target=id||"home";var found=false;pages.forEach(function(p){var on=(p.id===target);if(on)found=true;p.classList.toggle("is-active",on);p.style.display=on?"block":"none"});if(!found){var home=qs("#home")||pages[0];if(home){home.classList.add("is-active");home.style.display="block"}}qsa("a[href]").forEach(function(a){var href=a.getAttribute("href")||"";var nav=a.getAttribute("data-nav")||(href.charAt(0)==="#"&&href.slice(1));if(nav)a.classList.toggle("active",String(nav)===String(target))});var nav=qs("#navlinks,.nav-links,nav .links");var burger=qs("#burger,.burger");if(nav)nav.classList.remove("open");if(burger){burger.classList.remove("open");burger.setAttribute("aria-expanded","false")}try{window.scrollTo(0,0)}catch(e){}}function normalizeHref(href){href=String(href||"").trim();if(!href||href==="#")return "home";if(/^https?:/i.test(href)||/^mailto:/i.test(href)||/^tel:/i.test(href))return null;if(href.charAt(0)==="#")return href.slice(1)||"home";try{var u=new URL(href,"https://prototype.local/");var path=(u.pathname||"").replace(/^/+|/+$/g,"");var map={"":"home","index":"home","index.html":"home","home":"home","about":"about","about-us":"about","about.html":"about","contact":"contact","contact-us":"contact","contact.html":"contact","properties":"properties","listings":"properties","property":"properties"};if(map[path.toLowerCase()])return map[path.toLowerCase()];var m=path.match(/property[_-]?(d+)/i)||path.match(/listings?/(d+)/i);if(m)return "property-"+m[1];if(u.hash)return u.hash.replace(/^#/,"")||"home";return path.toLowerCase()||"home"}catch(e){return "home"}}function fromHash(){var h=(location.hash||"#home").replace(/^#/,"");showPage(h||"home")}document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a");if(!a)return;if(a.hasAttribute("download"))return;var href=a.getAttribute("href");if(href==null)return;var id=normalizeHref(href);if(id==null)return;e.preventDefault();e.stopPropagation();a.setAttribute("target","_self");var next="#"+id;if(location.hash!==next)location.hash=next;else showPage(id)},true);window.addEventListener("hashchange",fromHash);var burger=qs("#burger,.burger");if(burger){burger.addEventListener("click",function(ev){ev.preventDefault();burger.classList.toggle("open");var nav=qs("#navlinks,.nav-links,nav .links");if(nav)nav.classList.toggle("open");burger.setAttribute("aria-expanded",burger.classList.contains("open")?"true":"false")})}fromHash()})();</script></body></html>

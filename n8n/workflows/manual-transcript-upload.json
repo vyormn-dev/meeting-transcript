@@ -1,0 +1,1183 @@
+{
+  "name": "Manual Transcript Upload (Fallback)",
+  "meta": {
+    "description": "Webhook fallback: accept client email + transcript text/file, create/reuse permanent Drive folder, save under 01_Meeting_Transcripts, register in Supabase."
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "UTC"
+  },
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "manual-transcript-upload",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook",
+      "name": "Manual Upload Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        200
+      ],
+      "webhookId": "manual-transcript-upload"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = items[0].json.body || items[0].json;\nconst headers = items[0].json.headers || {};\n\nconst clientEmail = String(body.clientEmail || body.client_email || '').trim().toLowerCase();\nconst title = String(body.title || body.meetingTitle || 'Manual transcript upload').trim();\nconst transcriptText = String(body.transcript || body.transcriptText || body.text || '');\nconst sourceDocumentId = body.sourceDocumentId || body.source_document_id || null;\nconst displayName = body.displayName || body.display_name || null;\n\nif (!clientEmail || !clientEmail.includes('@')) {\n  throw new Error('clientEmail is required');\n}\nif (!transcriptText && !sourceDocumentId) {\n  throw new Error('Provide transcript text or sourceDocumentId');\n}\n\nconst endedAt = body.endedAt || body.ended_at || new Date().toISOString();\nconst d = new Date(endedAt);\nconst pad = (n) => String(n).padStart(2, '0');\nconst meetingFileName = `Meeting_${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}_${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}`;\n\nreturn [{\n  json: {\n    clientEmail,\n    clientDisplayName: displayName,\n    title,\n    transcriptText,\n    sourceDocumentId,\n    endedAt,\n    startedAt: body.startedAt || body.started_at || null,\n    meetingFileName,\n    agencyDomains: $env.AGENCY_EMAIL_DOMAINS || 'youragency.com',\n    supabaseUrl: $env.SUPABASE_URL,\n    supabaseKey: $env.SUPABASE_SERVICE_ROLE_KEY,\n    driveRootFolderId: $env.GOOGLE_DRIVE_ROOT_FOLDER_ID || '',\n    calendarEventId: body.calendarEventId || `manual_${Date.now()}_${clientEmail}`,\n  },\n}];"
+      },
+      "id": "parse-payload",
+      "name": "Parse Upload Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://{{ $json.supabaseUrl.replace(/^https?:\\/\\//, '') }}/rest/v1/clients",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "email_normalized",
+              "value": "=eq.{{ $json.clientEmail }}"
+            },
+            {
+              "name": "select",
+              "value": "*"
+            },
+            {
+              "name": "limit",
+              "value": "1"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $json.supabaseKey }}"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.supabaseKey }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "lookup-client",
+      "name": "Lookup Client In Supabase",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const ctx = $('Parse Upload Payload').item.json;\nconst rows = Array.isArray(items[0].json) ? items[0].json : [];\nconst client = rows[0] || null;\n\nreturn [{\n  json: {\n    ...ctx,\n    existingClient: client,\n    clientId: client?.id || null,\n    hasDriveFolder: Boolean(client?.drive_folder_id && client?.transcripts_folder_id),\n    driveFolderId: client?.drive_folder_id || null,\n    transcriptsFolderId: client?.transcripts_folder_id || null,\n  },\n}];"
+      },
+      "id": "parse-client-lookup",
+      "name": "Parse Client Lookup",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "has-folder",
+              "leftValue": "={{ $json.hasDriveFolder }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if-has-drive-folder",
+      "name": "Has Drive Folder?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const ctx = items[0].json;\nconst subfolders = [\n  { key: 'transcripts_folder_id', name: '01_Meeting_Transcripts' },\n  { key: 'brand_folder_id', name: '02_Brand_Guidelines' },\n  { key: 'logos_folder_id', name: '03_Logos_And_Visual_Assets' },\n  { key: 'testimonials_folder_id', name: '04_Testimonials' },\n  { key: 'images_folder_id', name: '05_Images_And_Videos' },\n  { key: 'content_folder_id', name: '06_Website_Content' },\n  { key: 'requirements_folder_id', name: '07_Requirements_And_Approvals' },\n  { key: 'generations_folder_id', name: '08_Website_Generations' },\n  { key: 'revisions_folder_id', name: '09_Revisions_And_History' },\n];\n\nconst escapeDrive = (s) => String(s).replace(/\\\\/g, '\\\\\\\\').replace(/'/g, \"\\\\'\");\nconst email = String(ctx.clientEmail || '').trim();\nif (!email) throw new Error('Missing clientEmail');\n\nconst rootId = ctx.driveRootFolderId || null;\nconst clauses = [\n  \"mimeType = 'application/vnd.google-apps.folder'\",\n  \"name = '\" + escapeDrive(email) + \"'\",\n  'trashed = false',\n];\nif (rootId) clauses.push(\"'\" + escapeDrive(rootId) + \"' in parents\");\n\nreturn [{\n  json: {\n    ...ctx,\n    clientEmail: email,\n    subfoldersToCreate: subfolders,\n    parentSearchQuery: clauses.join(' and '),\n    folderPlan: {\n      parentName: email,\n      rootParentId: rootId,\n      subfolders,\n    },\n  },\n}];"
+      },
+      "id": "prepare-folder-plan",
+      "name": "Prepare Folder Plan",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1180,
+        360
+      ],
+      "notes": "Plans the client folder tree only. Drive calls run in the following HTTP Request nodes."
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/drive/v3/files",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleDriveOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "={{ $json.parentSearchQuery }}"
+            },
+            {
+              "name": "fields",
+              "value": "files(id,name)"
+            },
+            {
+              "name": "pageSize",
+              "value": "1"
+            },
+            {
+              "name": "supportsAllDrives",
+              "value": "true"
+            },
+            {
+              "name": "includeItemsFromAllDrives",
+              "value": "true"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "search-parent-folder",
+      "name": "Search Parent Folder",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1400,
+        360
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "REPLACE_GOOGLE_DRIVE_CRED_ID",
+          "name": "Google Drive account"
+        }
+      },
+      "notes": "Finds an existing client folder by email so reruns do not create duplicates."
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const ctx = $('Prepare Folder Plan').first().json;\nconst found = Array.isArray(items[0].json.files) ? items[0].json.files[0] : null;\nconst driveFolderId = ctx.driveFolderId || (found && found.id) || null;\n\nreturn [{\n  json: {\n    ...ctx,\n    driveFolderId,\n    driveFolderName: ctx.clientEmail,\n    needsParentCreate: !driveFolderId,\n  },\n}];"
+      },
+      "id": "resolve-parent-folder",
+      "name": "Resolve Parent Folder",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1620,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "has-stored-folder",
+              "leftValue": "={{ Boolean($json.driveFolderId) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "has-stored-folder-id",
+      "name": "Has Stored Folder Id?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1840,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://www.googleapis.com/drive/v3/files/' + $json.driveFolderId }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleDriveOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "supportsAllDrives",
+              "value": "true"
+            },
+            {
+              "name": "fields",
+              "value": "id,name,mimeType,trashed"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "check-stored-folder",
+      "name": "Check Stored Folder",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2060,
+        540
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "REPLACE_GOOGLE_DRIVE_CRED_ID",
+          "name": "Google Drive account"
+        }
+      },
+      "notes": "Confirms the Supabase drive_folder_id still exists before creating children inside it."
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const prev = $('Resolve Parent Folder').first().json;\nconst incoming = items[0].json || {};\nlet driveFolderId = prev.driveFolderId || null;\n\nif (driveFolderId) {\n  let body = incoming.body !== undefined ? incoming.body : incoming;\n  if (typeof body === 'string') {\n    try { body = JSON.parse(body); } catch { body = {}; }\n  }\n  const status = Number(incoming.statusCode || body.error?.code || 0);\n  const trashed = body.trashed === true;\n  const ok = !body.error && !trashed && body.id && (incoming.statusCode ? status === 200 : true);\n  if (!ok) driveFolderId = null;\n}\n\nreturn [{\n  json: {\n    ...prev,\n    driveFolderId,\n    driveFolderName: prev.clientEmail,\n    needsParentCreate: !driveFolderId,\n  },\n}];"
+      },
+      "id": "confirm-parent-folder",
+      "name": "Confirm Parent Folder",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2060,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "needs-parent",
+              "leftValue": "={{ $json.needsParentCreate }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "needs-parent-folder",
+      "name": "Needs Parent Folder?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2280,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/drive/v3/files",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleDriveOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "={{ \"'\" + $json.driveFolderId + \"' in parents and mimeType = 'application/vnd.google-apps.folder' and trashed = false\" }}"
+            },
+            {
+              "name": "fields",
+              "value": "files(id,name)"
+            },
+            {
+              "name": "pageSize",
+              "value": "100"
+            },
+            {
+              "name": "supportsAllDrives",
+              "value": "true"
+            },
+            {
+              "name": "includeItemsFromAllDrives",
+              "value": "true"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "list-child-folders",
+      "name": "List Child Folders",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2720,
+        360
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "REPLACE_GOOGLE_DRIVE_CRED_ID",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "has-missing",
+              "leftValue": "={{ $json.subfoldersPending }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "has-missing-subfolders",
+      "name": "Has Missing Subfolders?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3160,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://www.googleapis.com/drive/v3/files",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleDriveOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "supportsAllDrives",
+              "value": "true"
+            }
+          ]
+        },
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ name: $json.subfolderName, mimeType: 'application/vnd.google-apps.folder', parents: [$json.driveFolderId] }) }}"
+      },
+      "id": "create-missing-subfolder",
+      "name": "Create Missing Subfolder",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3380,
+        540
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "REPLACE_GOOGLE_DRIVE_CRED_ID",
+          "name": "Google Drive account"
+        }
+      },
+      "notes": "Runs once per missing child folder."
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const incoming = items.map((item) => item.json);\nif (\n  incoming.length === 1 &&\n  incoming[0].transcriptsFolderId &&\n  incoming[0].folderIds &&\n  !incoming[0].subfolderKey\n) {\n  return [{ json: incoming[0] }];\n}\n\nconst planned = $('Plan Missing Subfolders').all().filter((item) => item.json.subfoldersPending);\nconst folderIds = { ...((planned[0] && planned[0].json.folderIdsSoFar) || {}) };\nplanned.forEach((plannedItem, index) => {\n  const createdId = incoming[index] && incoming[index].id;\n  if (!createdId) {\n    throw new Error('Failed to create Drive folder ' + plannedItem.json.subfolderName);\n  }\n  folderIds[plannedItem.json.subfolderKey] = createdId;\n});\n\nif (!folderIds.transcripts_folder_id) {\n  throw new Error('Failed to create 01_Meeting_Transcripts');\n}\n\nconst ctx = $('Parent Ready').first().json;\nreturn [{\n  json: {\n    ...ctx,\n    folderIds,\n    transcriptsFolderId: folderIds.transcripts_folder_id,\n    hasDriveFolder: true,\n    subfoldersPending: false,\n  },\n}];"
+      },
+      "id": "normalize-folder-ids",
+      "name": "Normalize Folder Ids",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3380,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://www.googleapis.com/drive/v3/files",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleDriveOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "supportsAllDrives",
+              "value": "true"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ name: $json.clientEmail, mimeType: 'application/vnd.google-apps.folder', parents: $json.driveRootFolderId ? [$json.driveRootFolderId] : undefined }) }}",
+        "options": {}
+      },
+      "id": "create-parent-folder",
+      "name": "Create Parent Client Folder",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2060,
+        540
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "REPLACE_GOOGLE_DRIVE_CRED_ID",
+          "name": "Google Drive account"
+        }
+      },
+      "notes": "Creates the client parent folder only when Search did not find one."
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const prev = $('Confirm Parent Folder').first().json;\nconst driveFolderId = prev.needsParentCreate ? (items[0].json.id || null) : prev.driveFolderId;\nif (!driveFolderId) {\n  throw new Error('Failed to create parent Drive folder for client ' + prev.clientEmail);\n}\n\nreturn [{\n  json: {\n    ...prev,\n    driveFolderId,\n    driveFolderName: (prev.needsParentCreate && items[0].json.name) || prev.clientEmail,\n    needsParentCreate: false,\n    subfoldersToCreate: prev.subfoldersToCreate || (prev.folderPlan && prev.folderPlan.subfolders) || [],\n  },\n}];"
+      },
+      "id": "store-parent-id",
+      "name": "Parent Ready",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2060,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const ctx = $('Parent Ready').first().json;\nconst existing = Array.isArray(items[0].json.files) ? items[0].json.files : [];\nconst byName = {};\nfor (const file of existing) {\n  if (file && file.name && file.id) byName[file.name] = file.id;\n}\n\nconst folderIds = {};\nconst missing = [];\nfor (const sub of ctx.subfoldersToCreate || []) {\n  if (byName[sub.name]) folderIds[sub.key] = byName[sub.name];\n  else missing.push(sub);\n}\n\nif (missing.length === 0) {\n  if (!folderIds.transcripts_folder_id) {\n    throw new Error('Client folder is missing 01_Meeting_Transcripts');\n  }\n  return [{\n    json: {\n      ...ctx,\n      folderIds,\n      transcriptsFolderId: folderIds.transcripts_folder_id,\n      hasDriveFolder: true,\n      subfoldersPending: false,\n    },\n  }];\n}\n\nreturn missing.map((sub) => ({\n  json: {\n    ...ctx,\n    folderIdsSoFar: folderIds,\n    subfolderKey: sub.key,\n    subfolderName: sub.name,\n    subfoldersPending: true,\n  },\n}));"
+      },
+      "id": "create-subfolders",
+      "name": "Plan Missing Subfolders",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2940,
+        360
+      ],
+      "notes": "Compares existing child folders. Does not call Drive."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://{{ $json.supabaseUrl.replace(/^https?:\\/\\//, '') }}/rest/v1/clients",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $json.supabaseKey }}"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.supabaseKey }}"
+            },
+            {
+              "name": "Prefer",
+              "value": "resolution=merge-duplicates,return=representation"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "on_conflict",
+              "value": "email_normalized"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"email\": \"{{ $json.clientEmail }}\",\n  \"display_name\": {{ $json.clientDisplayName ? JSON.stringify($json.clientDisplayName) : 'null' }},\n  \"drive_folder_id\": \"{{ $json.driveFolderId }}\",\n  \"drive_folder_name\": \"{{ $json.driveFolderName || $json.clientEmail }}\",\n  \"transcripts_folder_id\": \"{{ $json.transcriptsFolderId }}\",\n  \"brand_folder_id\": \"{{ $json.folderIds.brand_folder_id }}\",\n  \"logos_folder_id\": \"{{ $json.folderIds.logos_folder_id }}\",\n  \"testimonials_folder_id\": \"{{ $json.folderIds.testimonials_folder_id }}\",\n  \"images_folder_id\": \"{{ $json.folderIds.images_folder_id }}\",\n  \"content_folder_id\": \"{{ $json.folderIds.content_folder_id }}\",\n  \"requirements_folder_id\": \"{{ $json.folderIds.requirements_folder_id }}\",\n  \"generations_folder_id\": \"{{ $json.folderIds.generations_folder_id }}\",\n  \"revisions_folder_id\": \"{{ $json.folderIds.revisions_folder_id }}\"\n}",
+        "options": {}
+      },
+      "id": "upsert-client-new",
+      "name": "Upsert Client (New Folder)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3600,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const ctx = $('Normalize Folder Ids').item.json;\nconst rows = Array.isArray(items[0].json) ? items[0].json : [items[0].json];\nconst client = rows[0];\nreturn [{ json: { ...ctx, clientId: client.id, existingClient: client } }];"
+      },
+      "id": "merge-new-client",
+      "name": "Merge New Client Record",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2720,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "has-source-doc",
+              "leftValue": "={{ Boolean($json.sourceDocumentId) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if-source-doc",
+      "name": "Has Source Document?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2940,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://www.googleapis.com/drive/v3/files/{{ $json.sourceDocumentId }}/copy",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleDriveOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "supportsAllDrives",
+              "value": "true"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"name\": \"{{ $json.meetingFileName }}\",\n  \"parents\": [\"{{ $json.transcriptsFolderId }}\"]\n}",
+        "options": {}
+      },
+      "id": "copy-source-doc",
+      "name": "Copy Source Document",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3180,
+        80
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "REPLACE_GOOGLE_DRIVE_CRED_ID",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "let ctx;\ntry {\n  ctx = $('Merge New Client Record').item.json;\n} catch (e) {\n  ctx = $('Parse Client Lookup').item.json;\n}\n\nconst boundary = 'n8n_transcript_boundary';\nconst meta = {\n  name: ctx.meetingFileName + '.txt',\n  parents: [ctx.transcriptsFolderId],\n  mimeType: 'text/plain',\n};\n\nconst multipart =\n  `--${boundary}\\r\\n` +\n  'Content-Type: application/json; charset=UTF-8\\r\\n\\r\\n' +\n  `${JSON.stringify(meta)}\\r\\n` +\n  `--${boundary}\\r\\n` +\n  'Content-Type: text/plain; charset=UTF-8\\r\\n\\r\\n' +\n  `${ctx.transcriptText}\\r\\n` +\n  `--${boundary}--`;\n\nconst uploaded = await this.helpers.httpRequestWithAuthentication.call(\n  this,\n  'googleDriveOAuth2Api',\n  {\n    method: 'POST',\n    url: 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&supportsAllDrives=true',\n    headers: {\n      'Content-Type': `multipart/related; boundary=${boundary}`,\n    },\n    body: multipart,\n    json: true,\n  },\n);\n\nreturn [{\n  json: {\n    ...ctx,\n    savedDriveFileId: uploaded.id,\n    savedFileName: uploaded.name || meta.name,\n    savedMimeType: uploaded.mimeType || 'text/plain',\n    savedWebViewLink: uploaded.webViewLink || null,\n  },\n}];"
+      },
+      "id": "upload-transcript-text",
+      "name": "Upload Transcript Text File",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3180,
+        320
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "REPLACE_GOOGLE_DRIVE_CRED_ID",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "let ctx;\ntry {\n  ctx = $('Merge New Client Record').item.json;\n} catch (e) {\n  ctx = $('Parse Client Lookup').item.json;\n}\nconst copied = items[0].json;\nif (!copied.id) throw new Error('Drive copy failed');\nreturn [{\n  json: {\n    ...ctx,\n    savedDriveFileId: copied.id,\n    savedFileName: copied.name || ctx.meetingFileName,\n    savedMimeType: copied.mimeType || 'application/vnd.google-apps.document',\n    savedWebViewLink: copied.webViewLink || null,\n  },\n}];"
+      },
+      "id": "merge-copied-file",
+      "name": "Merge Copied File",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3400,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://{{ $json.supabaseUrl.replace(/^https?:\\/\\//, '') }}/rest/v1/meetings",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $json.supabaseKey }}"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.supabaseKey }}"
+            },
+            {
+              "name": "Prefer",
+              "value": "resolution=merge-duplicates,return=representation"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "on_conflict",
+              "value": "calendar_event_id"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"client_id\": \"{{ $json.clientId }}\",\n  \"calendar_event_id\": \"{{ $json.calendarEventId }}\",\n  \"title\": {{ JSON.stringify($json.title) }},\n  \"started_at\": {{ $json.startedAt ? JSON.stringify($json.startedAt) : 'null' }},\n  \"ended_at\": {{ $json.endedAt ? JSON.stringify($json.endedAt) : 'null' }},\n  \"source\": \"manual_upload\",\n  \"status\": \"ready_for_brief\"\n}",
+        "options": {}
+      },
+      "id": "upsert-meeting",
+      "name": "Upsert Meeting Record",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4720,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "let ctx;\ntry {\n  ctx = $('Merge Copied File').item.json;\n} catch (e) {\n  ctx = $('Upload Transcript Text File').item.json;\n}\nconst rows = Array.isArray(items[0].json) ? items[0].json : [items[0].json];\nreturn [{ json: { ...ctx, meetingId: rows[0].id, meetingStatus: rows[0].status } }];"
+      },
+      "id": "merge-meeting",
+      "name": "Merge Meeting Record",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4940,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://{{ $json.supabaseUrl.replace(/^https?:\\/\\//, '') }}/rest/v1/files",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $json.supabaseKey }}"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.supabaseKey }}"
+            },
+            {
+              "name": "Prefer",
+              "value": "resolution=merge-duplicates,return=representation"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "on_conflict",
+              "value": "drive_file_id"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"client_id\": \"{{ $json.clientId }}\",\n  \"meeting_id\": \"{{ $json.meetingId }}\",\n  \"drive_file_id\": \"{{ $json.savedDriveFileId }}\",\n  \"drive_folder_id\": \"{{ $json.transcriptsFolderId }}\",\n  \"file_name\": {{ JSON.stringify($json.savedFileName) }},\n  \"mime_type\": {{ JSON.stringify($json.savedMimeType) }},\n  \"category\": \"meeting_transcript\",\n  \"source_document_id\": {{ $json.sourceDocumentId ? JSON.stringify($json.sourceDocumentId) : 'null' }},\n  \"web_view_link\": {{ $json.savedWebViewLink ? JSON.stringify($json.savedWebViewLink) : 'null' }}\n}",
+        "options": {}
+      },
+      "id": "upsert-file",
+      "name": "Upsert File Record",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5160,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"ok\": true,\n  \"clientEmail\": \"{{ $('Merge Meeting Record').item.json.clientEmail }}\",\n  \"clientId\": \"{{ $('Merge Meeting Record').item.json.clientId }}\",\n  \"meetingId\": \"{{ $('Merge Meeting Record').item.json.meetingId }}\",\n  \"driveFolderId\": \"{{ $('Merge Meeting Record').item.json.driveFolderId }}\",\n  \"savedDriveFileId\": \"{{ $('Merge Meeting Record').item.json.savedDriveFileId }}\",\n  \"savedFileName\": \"{{ $('Merge Meeting Record').item.json.savedFileName }}\",\n  \"status\": \"ready_for_brief\"\n}",
+        "options": {}
+      },
+      "id": "respond-success",
+      "name": "Respond Success",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        5380,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Manual Transcript Upload\n\n`POST /webhook/manual-transcript-upload`\n\n```json\n{\n  \"clientEmail\": \"client@example.com\",\n  \"title\": \"Discovery call\",\n  \"transcript\": \"Full transcript text...\"\n}\n```\n\nOr pass `sourceDocumentId` to copy an existing Google Doc.",
+        "height": 360,
+        "width": 380
+      },
+      "id": "sticky-note",
+      "name": "API Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        40
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Upload Webhook": {
+      "main": [
+        [
+          {
+            "node": "Parse Upload Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Upload Payload": {
+      "main": [
+        [
+          {
+            "node": "Lookup Client In Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lookup Client In Supabase": {
+      "main": [
+        [
+          {
+            "node": "Parse Client Lookup",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Client Lookup": {
+      "main": [
+        [
+          {
+            "node": "Has Drive Folder?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Drive Folder?": {
+      "main": [
+        [
+          {
+            "node": "Has Source Document?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Folder Plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Folder Plan": {
+      "main": [
+        [
+          {
+            "node": "Search Parent Folder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Parent Client Folder": {
+      "main": [
+        [
+          {
+            "node": "Parent Ready",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert Client (New Folder)": {
+      "main": [
+        [
+          {
+            "node": "Merge New Client Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge New Client Record": {
+      "main": [
+        [
+          {
+            "node": "Has Source Document?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Source Document?": {
+      "main": [
+        [
+          {
+            "node": "Copy Source Document",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Upload Transcript Text File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Copy Source Document": {
+      "main": [
+        [
+          {
+            "node": "Merge Copied File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Copied File": {
+      "main": [
+        [
+          {
+            "node": "Upsert Meeting Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Transcript Text File": {
+      "main": [
+        [
+          {
+            "node": "Upsert Meeting Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert Meeting Record": {
+      "main": [
+        [
+          {
+            "node": "Merge Meeting Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Meeting Record": {
+      "main": [
+        [
+          {
+            "node": "Upsert File Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert File Record": {
+      "main": [
+        [
+          {
+            "node": "Respond Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parent Ready": {
+      "main": [
+        [
+          {
+            "node": "List Child Folders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan Missing Subfolders": {
+      "main": [
+        [
+          {
+            "node": "Has Missing Subfolders?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Parent Folder": {
+      "main": [
+        [
+          {
+            "node": "Resolve Parent Folder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolve Parent Folder": {
+      "main": [
+        [
+          {
+            "node": "Has Stored Folder Id?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs Parent Folder?": {
+      "main": [
+        [
+          {
+            "node": "Create Parent Client Folder",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Parent Ready",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List Child Folders": {
+      "main": [
+        [
+          {
+            "node": "Plan Missing Subfolders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Missing Subfolders?": {
+      "main": [
+        [
+          {
+            "node": "Create Missing Subfolder",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Normalize Folder Ids",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Missing Subfolder": {
+      "main": [
+        [
+          {
+            "node": "Normalize Folder Ids",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Folder Ids": {
+      "main": [
+        [
+          {
+            "node": "Upsert Client (New Folder)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Stored Folder Id?": {
+      "main": [
+        [
+          {
+            "node": "Check Stored Folder",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Confirm Parent Folder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Stored Folder": {
+      "main": [
+        [
+          {
+            "node": "Confirm Parent Folder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirm Parent Folder": {
+      "main": [
+        [
+          {
+            "node": "Needs Parent Folder?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "tags": [
+    {
+      "name": "mvp"
+    },
+    {
+      "name": "transcripts"
+    },
+    {
+      "name": "fallback"
+    }
+  ]
+}

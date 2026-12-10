@@ -1,0 +1,21 @@
+{
+  "name": "aiwp-meeting-transcript",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "aiwp:intake": "node grok/aiwp-intake.mjs",
+    "aiwp:design": "node grok/aiwp-design.mjs",
+    "aiwp:manual": "node grok/aiwp-manual-upload.mjs",
+    "aiwp:server": "node grok/server.mjs",
+    "aiwp:export-transcript": "node grok/aiwp-export-transcript.mjs",
+    "aiwp:verify": "node grok/verify-cutover.mjs",
+    "aiwp:intake:dry": "node grok/aiwp-intake.mjs --dry-run",
+    "aiwp:design:dry": "node grok/aiwp-design.mjs --dry-run"
+  },
+  "dependencies": {
+    "googleapis": "^144.0.0"
+  }
+}
