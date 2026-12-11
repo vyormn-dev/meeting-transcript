@@ -26,24 +26,28 @@ SETUP (mandatory — do in order)
 
 INTAKE
 6. Run: npm run aiwp:intake
-7. Always continue to PROCESS JOBS after intake — even if intake processed 0 / skipped / failed some meetings.
+7. Pull Design Review chat revisions (Cursor only, no n8n):
+   node grok/aiwp-pull-revisions.mjs
+8. Always continue to PROCESS JOBS after intake — even if intake processed 0 / skipped / failed some meetings.
 
 PROCESS JOBS (same run — do not stop after intake)
-8. List files: grok/jobs/pending/*.json
+9. List files: grok/jobs/pending/*.json
    - If NONE: summarize intake and exit successfully.
-   - If ANY exist: you MUST complete steps 9–10 before ending. Do not stop early.
-9. For the oldest pending job JSON:
+   - If ANY exist: you MUST complete steps 10–11 before ending. Do not stop early.
+10. For the oldest pending job JSON:
    a. node grok/aiwp-export-transcript.mjs --job <jobfile> grok/jobs/_transcript.txt
    b. Read grok/jobs/_transcript.txt
-   c. Generate THREE complete premium multi-page HTML files (self-contained HTML+CSS+tiny router JS, real Unsplash/Pexels images, mobile-perfect):
+   c. If payload.revisionMode is surgical and previousPrototypeHtml exists:
+      Generate ONE surgical HTML revision only (provider = payload.designProvider) applying rejectionFeedback, write to grok/jobs/_revise.html, then:
+      node grok/aiwp-design.mjs --finalize --provider <designProvider> --model-label "cursor-<provider>" --html grok/jobs/_revise.html --job <jobfile>
+   d. Else generate THREE complete premium multi-page HTML files (self-contained HTML+CSS+tiny router JS, real Unsplash/Pexels images, mobile-perfect):
       - grok/jobs/_claude.html — refined editorial / strong typography
       - grok/jobs/_gpt.html — clean SaaS / product marketing
       - grok/jobs/_gemini.html — bold visual / colorful
-      If payload.revisionMode is surgical and previousPrototypeHtml exists, generate ONE surgical revision only (provider = payload.designProvider) into one HTML file.
-   d. Finalize WITHOUT AI REST APIs:
+      Finalize WITHOUT AI REST APIs:
       node grok/aiwp-design.mjs --finalize --provider anthropic --model-label "cursor-claude" --html grok/jobs/_claude.html --job <jobfile>
       node grok/aiwp-design.mjs --finalize --provider openai --model-label "cursor-gpt" --html grok/jobs/_gpt.html --job <jobfile>
       node grok/aiwp-design.mjs --finalize --provider gemini --model-label "cursor-gemini" --html grok/jobs/_gemini.html --job <jobfile>
    e. Move job JSON to grok/jobs/done/ (or delete from pending after all succeed).
-10. Summarize: client email, Drive generation folder, Figma export ok/fail, Design Review callbacks.
+11. Summarize: client email, Drive generation folder, Figma export ok/fail, Design Review callbacks.
 ```
