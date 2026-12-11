@@ -164,11 +164,20 @@ async function findReadyTranscriptAcrossConferences(
     return tb - ta;
   });
 
+  console.log(
+    `[intake] conference-pick-v2: checking ${ordered.length} conference record(s) for FILE_GENERATED`,
+  );
+
   // Immediate pass — no wait (covers Drive Doc already published).
   for (const conference of ordered) {
     const transcripts = await listTranscripts(auth, conference.name);
     const ready = pickReadyTranscript(transcripts);
-    if (ready) return readyPayload(conference, ready);
+    if (ready) {
+      console.log(
+        `[intake] conference-pick-v2: ready on ${conference.name} (doc ${ready.docsDestination.document})`,
+      );
+      return readyPayload(conference, ready);
+    }
   }
 
   let retryCount = 0;
