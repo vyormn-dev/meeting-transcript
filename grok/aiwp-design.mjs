@@ -460,7 +460,10 @@ async function saveDesignToDrive(drive, sb, ctx, design) {
 
 async function sendToFigma(cfg, design) {
   const providerLabel = PROVIDER_LABELS[design.provider] || design.provider;
-  const title = `${providerLabel} · ${design.model}`;
+  const clientEmail = String(design.clientEmail || "").trim().toLowerCase();
+  const title = clientEmail
+    ? `${clientEmail} · ${providerLabel} · ${design.model}`
+    : `${providerLabel} · ${design.model}`;
   const figmaExport = {
     enabled: cfg.figmaExportEnabled,
     title,
@@ -763,6 +766,7 @@ async function runSingleProvider(cfg, validated, { dryRun, agentHtml, modelLabel
     ...generated,
     ...previews,
     ...saved,
+    clientEmail: ctx.clientEmail,
   };
   design.figmaExport = await sendToFigma(cfg, design);
 

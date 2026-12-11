@@ -36,5 +36,6 @@ PROCESS JOBS (same run — do not stop after intake)
    e. Move job JSON to grok/jobs/done/ (or delete from pending after all succeed).
 11. Figma: if html.to.design MCP import-html is available and Ready, import each finalized HTML
     (n8n/exports/figma-import/*.html or the just-written _claude/_gpt/_gemini/_revise.html) at width 1440 theme light.
+    Name each import `{clientEmail} · {Provider} · {model}` (e.g. muhammadtaha3626@gmail.com · Claude · cursor-claude).
     If MCP is not Ready, note that Design Review still has the designs and Figma needs the plugin MCP tab open.
 12. Summarize: client email, Drive generation folder, Figma export ok/fail, Design Review callbacks.
