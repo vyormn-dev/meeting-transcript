@@ -132,25 +132,56 @@ async function ensureDriveTree(drive, { existingClient, clientEmail, rootFolderI
   return { driveFolderId, folderIds, reused: false };
 }
 
-async function pollTranscript(auth, conferenceRecordName, { waitMs, maxAttempts }) {
+function pickReadyTranscript(transcripts) {
+  return transcripts.find(
+    (t) => t.state === "FILE_GENERATED" && t.docsDestination?.document,
+  );
+}
+
+function readyPayload(conference, ready) {
+  return {
+    transcriptReady: true,
+    conference,
+    transcriptResourceName: ready.name,
+    sourceDocumentId: ready.docsDestination.document,
+    exportUri: ready.docsDestination?.exportUri || null,
+  };
+}
+
+/**
+ * Prefer any conference record that already has FILE_GENERATED.
+ * Meet codes often get short rejoin records with no transcript; the newest
+ * conference is not always the one that owns the Doc.
+ */
+async function findReadyTranscriptAcrossConferences(
+  auth,
+  conferences,
+  { waitMs, maxAttempts },
+) {
+  const ordered = [...conferences].sort((a, b) => {
+    const ta = new Date(a.endTime || a.startTime || 0).getTime();
+    const tb = new Date(b.endTime || b.startTime || 0).getTime();
+    return tb - ta;
+  });
+
+  // Immediate pass — no wait (covers Drive Doc already published).
+  for (const conference of ordered) {
+    const transcripts = await listTranscripts(auth, conference.name);
+    const ready = pickReadyTranscript(transcripts);
+    if (ready) return readyPayload(conference, ready);
+  }
+
   let retryCount = 0;
   while (retryCount < maxAttempts) {
     await sleep(waitMs);
-    const transcripts = await listTranscripts(auth, conferenceRecordName);
-    const ready = transcripts.find(
-      (t) => t.state === "FILE_GENERATED" && t.docsDestination?.document,
-    );
-    if (ready) {
-      return {
-        transcriptReady: true,
-        transcriptResourceName: ready.name,
-        sourceDocumentId: ready.docsDestination.document,
-        exportUri: ready.docsDestination?.exportUri || null,
-      };
+    for (const conference of ordered) {
+      const transcripts = await listTranscripts(auth, conference.name);
+      const ready = pickReadyTranscript(transcripts);
+      if (ready) return { ...readyPayload(conference, ready), retryCount: retryCount + 1 };
     }
     retryCount += 1;
   }
-  return { transcriptReady: false, retryCount };
+  return { transcriptReady: false, retryCount, conference: ordered[0] || null };
 }
 
 async function processCandidate({
@@ -192,19 +223,14 @@ async function processCandidate({
     return { skipped: false, failed: true, reason: "no_conference" };
   }
 
-  conferences.sort((a, b) => {
-    const ta = new Date(a.endTime || a.startTime || 0).getTime();
-    const tb = new Date(b.endTime || b.startTime || 0).getTime();
-    return tb - ta;
-  });
-  const conference = conferences[0];
-
   const transcript = dryRun
-    ? { transcriptReady: false, dryRun: true }
-    : await pollTranscript(auth, conference.name, {
+    ? { transcriptReady: false, dryRun: true, conference: conferences[0] || null }
+    : await findReadyTranscriptAcrossConferences(auth, conferences, {
         waitMs: cfg.transcriptWaitMs,
         maxAttempts: cfg.transcriptMaxAttempts,
       });
+
+  const conference = transcript.conference || conferences[0] || null;
 
   if (!transcript.transcriptReady) {
     if (!dryRun) {
@@ -213,7 +239,7 @@ async function processCandidate({
         {
           calendar_event_id: candidate.calendarEventId,
           meet_code: candidate.meetCode,
-          conference_record_name: conference.name,
+          conference_record_name: conference?.name || null,
           title: candidate.title,
           started_at: candidate.startedAt,
           ended_at: candidate.endedAt,
