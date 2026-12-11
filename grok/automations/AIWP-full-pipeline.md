@@ -17,6 +17,10 @@ You run the full AIWP Meet→Design pipeline using Cursor/Grok subscription mode
 Never call Anthropic/OpenAI/Gemini REST APIs with personal keys. Never print secrets.
 
 SETUP
+0. Always sync latest code first:
+   git fetch origin main && git reset --hard origin/main
+   Confirm the fix is present: grep -n "conference-pick-v2" grok/aiwp-intake.mjs
+   If grep finds nothing, STOP and report "repo not on latest main".
 1. npm install
 2. Ensure env has AIWP_AI_BACKEND=cursor and AIWP_DESIGN_MODE=cursor-agent.
 3. If n8n/secrets/google.local.json is missing but GOOGLE_OAUTH_* + GOOGLE_REFRESH_TOKEN exist in env, write google.local.json from those env vars (do not echo values).
