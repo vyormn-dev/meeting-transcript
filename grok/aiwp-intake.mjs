@@ -208,6 +208,68 @@ async function processCandidate({
   );
   const row = Array.isArray(existing) ? existing[0] : null;
   if (row && ["transcript_saved", "ready_for_brief"].includes(row.status)) {
+    // Intake already saved the transcript, but cursor-agent jobs live on the
+    // ephemeral cloud disk — re-queue design so the same run can still generate.
+    if (!dryRun && !skipDesignTrigger && useCursorAgentDesign(cfg) && row.id) {
+      try {
+        const meetingFull = await sb.get(
+          "meetings",
+          `id=eq.${encodeURIComponent(row.id)}&select=*&limit=1`,
+        );
+        const m = Array.isArray(meetingFull) ? meetingFull[0] : null;
+        const clientId = m?.client_id;
+        if (clientId) {
+          const clients = await sb.get(
+            "clients",
+            `id=eq.${encodeURIComponent(clientId)}&select=*&limit=1`,
+          );
+          const client = Array.isArray(clients) ? clients[0] : null;
+          const docs = client?.transcripts_folder_id
+            ? await driveSearch(
+                drive,
+                `'${client.transcripts_folder_id}' in parents and trashed=false`,
+                { pageSize: 10, fields: "files(id,name,modifiedTime)" },
+              )
+            : [];
+          docs.sort((a, b) =>
+            String(b.modifiedTime || "").localeCompare(String(a.modifiedTime || "")),
+          );
+          const transcriptFile = docs[0];
+          if (client && transcriptFile) {
+            const payload = {
+              clientEmail: client.email || client.email_normalized,
+              clientFolderId: client.drive_folder_id,
+              transcriptFileId: transcriptFile.id,
+              transcriptFileName: transcriptFile.name,
+              meetingId: row.id,
+              projectId: null,
+              clientId: client.id,
+              generationsFolderId: client.generations_folder_id,
+              brandFolderId: client.brand_folder_id,
+              logosFolderId: client.logos_folder_id,
+              testimonialsFolderId: client.testimonials_folder_id,
+              imagesFolderId: client.images_folder_id,
+              contentFolderId: client.content_folder_id,
+              appBaseUrl: cfg.appBaseUrl || "",
+            };
+            const designResult = await runDesign(payload, { queueOnly: true });
+            console.log(
+              `[intake] re-queued design for already_processed meeting ${candidate.calendarEventId} → ${designResult.jobPath || designResult.jobId}`,
+            );
+            return {
+              skipped: true,
+              reason: "already_processed_design_requeued",
+              calendarEventId: candidate.calendarEventId,
+              designTrigger: { skipped: false, mode: "cursor-agent", ok: true, designResult },
+            };
+          }
+        }
+      } catch (e) {
+        console.warn(
+          `[intake] already_processed re-queue failed: ${String(e?.message || e)}`,
+        );
+      }
+    }
     return { skipped: true, reason: "already_processed", calendarEventId: candidate.calendarEventId };
   }
 

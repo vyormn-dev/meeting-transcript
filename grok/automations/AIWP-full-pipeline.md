@@ -23,11 +23,12 @@ SETUP
 
 INTAKE
 4. Run: npm run aiwp:intake
-5. If no new meetings, continue to PROCESS JOBS anyway (leftover pending).
+5. Always continue to PROCESS JOBS after intake (even if intake processed 0 / skipped already_processed). Intake may re-queue design jobs for meetings that already have transcripts.
 
 PROCESS JOBS (same run — do not stop after intake)
 6. List: grok/jobs/pending/*.json
    If none, exit successfully summarizing intake result.
+   If any exist, you MUST generate HTML + finalize before ending the run.
 7. For the oldest job file:
    a. Run: node grok/aiwp-export-transcript.mjs --job <jobfile> grok/jobs/_transcript.txt
    b. Read grok/jobs/_transcript.txt
