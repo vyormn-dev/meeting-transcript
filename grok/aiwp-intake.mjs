@@ -153,10 +153,26 @@ function readyPayload(conference, ready) {
  * Meet codes often get short rejoin records with no transcript; the newest
  * conference is not always the one that owns the Doc.
  */
+async function findDriveTranscriptDoc(drive, meetingTitle) {
+  const title = String(meetingTitle || "").trim();
+  if (!title || !drive) return null;
+  const escaped = title.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+  const files = await driveSearch(
+    drive,
+    `mimeType='application/vnd.google-apps.document' and name contains '${escaped}' and name contains 'Transcript' and trashed=false`,
+    { pageSize: 10, fields: "files(id,name,modifiedTime)" },
+  );
+  if (!files.length) return null;
+  files.sort((a, b) =>
+    String(b.modifiedTime || "").localeCompare(String(a.modifiedTime || "")),
+  );
+  return files[0];
+}
+
 async function findReadyTranscriptAcrossConferences(
   auth,
   conferences,
-  { waitMs, maxAttempts },
+  { waitMs, maxAttempts, drive = null, meetingTitle = "" },
 ) {
   const ordered = [...conferences].sort((a, b) => {
     const ta = new Date(a.endTime || a.startTime || 0).getTime();
@@ -180,13 +196,45 @@ async function findReadyTranscriptAcrossConferences(
     }
   }
 
+  // Drive fallback — Meet API sometimes lags or attaches the Doc to an older
+  // conference while My Drive already has "<title> - … - Transcript".
+  const driveDoc = await findDriveTranscriptDoc(drive, meetingTitle);
+  if (driveDoc?.id) {
+    console.log(
+      `[intake] conference-pick-v2: Drive fallback doc ${driveDoc.id} (${driveDoc.name})`,
+    );
+    return {
+      transcriptReady: true,
+      conference: ordered[0] || null,
+      transcriptResourceName: null,
+      sourceDocumentId: driveDoc.id,
+      exportUri: null,
+      viaDriveFallback: true,
+    };
+  }
+
+  // Short poll only (2 attempts) — do not burn ~5 minutes every cron.
+  const attempts = Math.min(Number(maxAttempts) || 2, 2);
+  const wait = Math.min(Number(waitMs) || 20000, 20000);
   let retryCount = 0;
-  while (retryCount < maxAttempts) {
-    await sleep(waitMs);
+  while (retryCount < attempts) {
+    await sleep(wait);
     for (const conference of ordered) {
       const transcripts = await listTranscripts(auth, conference.name);
       const ready = pickReadyTranscript(transcripts);
       if (ready) return { ...readyPayload(conference, ready), retryCount: retryCount + 1 };
+    }
+    const again = await findDriveTranscriptDoc(drive, meetingTitle);
+    if (again?.id) {
+      return {
+        transcriptReady: true,
+        conference: ordered[0] || null,
+        transcriptResourceName: null,
+        sourceDocumentId: again.id,
+        exportUri: null,
+        viaDriveFallback: true,
+        retryCount: retryCount + 1,
+      };
     }
     retryCount += 1;
   }
@@ -299,6 +347,8 @@ async function processCandidate({
     : await findReadyTranscriptAcrossConferences(auth, conferences, {
         waitMs: cfg.transcriptWaitMs,
         maxAttempts: cfg.transcriptMaxAttempts,
+        drive,
+        meetingTitle: candidate.title,
       });
 
   const conference = transcript.conference || conferences[0] || null;
@@ -359,17 +409,35 @@ async function processCandidate({
     rootFolderId: cfg.driveRootFolderId,
   });
 
-  const fileName = meetingFileName(conference.endTime || candidate.endedAt);
+  const fileName = meetingFileName(conference?.endTime || candidate.endedAt);
   let copied;
   if (dryRun) {
     copied = { id: "dry-run", name: fileName, mimeType: "application/vnd.google-apps.document" };
   } else {
-    copied = await driveCopy(
-      drive,
-      transcript.sourceDocumentId,
-      fileName,
-      tree.folderIds.transcripts_folder_id,
-    );
+    let sourceId = transcript.sourceDocumentId;
+    try {
+      copied = await driveCopy(
+        drive,
+        sourceId,
+        fileName,
+        tree.folderIds.transcripts_folder_id,
+      );
+    } catch (e) {
+      const msg = String(e?.message || e);
+      const fallback = await findDriveTranscriptDoc(drive, candidate.title);
+      if (!fallback?.id) throw e;
+      console.warn(
+        `[intake] driveCopy failed (${msg}); retrying with Drive doc ${fallback.id}`,
+      );
+      sourceId = fallback.id;
+      copied = await driveCopy(
+        drive,
+        sourceId,
+        fileName,
+        tree.folderIds.transcripts_folder_id,
+      );
+      transcript.sourceDocumentId = sourceId;
+    }
   }
 
   let clientId = existingClient?.id || null;

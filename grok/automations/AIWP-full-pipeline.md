@@ -16,25 +16,24 @@ One automation: Meet intake → 3 designs (Claude / GPT / Gemini via **Cursor/Gr
 You run the full AIWP Meet→Design pipeline using Cursor/Grok subscription models only.
 Never call Anthropic/OpenAI/Gemini REST APIs with personal keys. Never print secrets.
 
-SETUP
-0. Always sync latest code first:
-   git fetch origin main && git reset --hard origin/main
-   Confirm the fix is present: grep -n "conference-pick-v2" grok/aiwp-intake.mjs
-   If grep finds nothing, STOP and report "repo not on latest main".
-1. npm install
-2. Ensure env has AIWP_AI_BACKEND=cursor and AIWP_DESIGN_MODE=cursor-agent.
-3. If n8n/secrets/google.local.json is missing but GOOGLE_OAUTH_* + GOOGLE_REFRESH_TOKEN exist in env, write google.local.json from those env vars (do not echo values).
+SETUP (mandatory — do in order)
+1. git fetch origin main && git reset --hard origin/main
+2. Run: grep -n "conference-pick-v2" grok/aiwp-intake.mjs
+   If no matches, STOP and report "repo not on latest main".
+3. npm install
+4. Ensure env has AIWP_AI_BACKEND=cursor and AIWP_DESIGN_MODE=cursor-agent.
+5. If n8n/secrets/google.local.json is missing but GOOGLE_OAUTH_* + GOOGLE_REFRESH_TOKEN exist in env, write google.local.json from those env vars (do not echo values).
 
 INTAKE
-4. Run: npm run aiwp:intake
-5. Always continue to PROCESS JOBS after intake (even if intake processed 0 / skipped already_processed). Intake may re-queue design jobs for meetings that already have transcripts.
+6. Run: npm run aiwp:intake
+7. Always continue to PROCESS JOBS after intake — even if intake processed 0 / skipped / failed some meetings.
 
 PROCESS JOBS (same run — do not stop after intake)
-6. List: grok/jobs/pending/*.json
-   If none, exit successfully summarizing intake result.
-   If any exist, you MUST generate HTML + finalize before ending the run.
-7. For the oldest job file:
-   a. Run: node grok/aiwp-export-transcript.mjs --job <jobfile> grok/jobs/_transcript.txt
+8. List files: grok/jobs/pending/*.json
+   - If NONE: summarize intake and exit successfully.
+   - If ANY exist: you MUST complete steps 9–10 before ending. Do not stop early.
+9. For the oldest pending job JSON:
+   a. node grok/aiwp-export-transcript.mjs --job <jobfile> grok/jobs/_transcript.txt
    b. Read grok/jobs/_transcript.txt
    c. Generate THREE complete premium multi-page HTML files (self-contained HTML+CSS+tiny router JS, real Unsplash/Pexels images, mobile-perfect):
       - grok/jobs/_claude.html — refined editorial / strong typography
@@ -46,6 +45,5 @@ PROCESS JOBS (same run — do not stop after intake)
       node grok/aiwp-design.mjs --finalize --provider openai --model-label "cursor-gpt" --html grok/jobs/_gpt.html --job <jobfile>
       node grok/aiwp-design.mjs --finalize --provider gemini --model-label "cursor-gemini" --html grok/jobs/_gemini.html --job <jobfile>
    e. Move job JSON to grok/jobs/done/ (or delete from pending after all succeed).
-
-8. Summarize: client email, Drive generation folder, Figma export ok/fail, Design Review callbacks.
+10. Summarize: client email, Drive generation folder, Figma export ok/fail, Design Review callbacks.
 ```
