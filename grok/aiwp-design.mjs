@@ -466,14 +466,40 @@ async function sendToFigma(cfg, design) {
     title,
     toDesign: null,
     figmaComment: null,
+    exportPath: null,
+    note: null,
   };
 
   if (!cfg.figmaExportEnabled || !cfg.toDesignApiKey) {
     figmaExport.skipped = true;
+    figmaExport.note =
+      "Figma export skipped (disabled or TO_DESIGN_API_KEY missing). Designs still go to Design Review.";
     return figmaExport;
   }
 
   const html = wrapFigmaBanner(design.prototypeHtml, title);
+
+  // Always keep a local HTML export so MCP / plugin can import editable layers.
+  try {
+    const fs = await import("node:fs");
+    const path = await import("node:path");
+    const { REPO_ROOT } = await import("./lib/env.mjs");
+    const dir = path.join(REPO_ROOT, "n8n/exports/figma-import");
+    fs.mkdirSync(dir, { recursive: true });
+    const safe = String(title)
+      .replace(/[^\w.-]+/g, "_")
+      .replace(/_+/g, "_")
+      .slice(0, 80);
+    const exportPath = path.join(dir, `${safe || "design"}.html`);
+    fs.writeFileSync(exportPath, html, "utf8");
+    figmaExport.exportPath = exportPath;
+  } catch (e) {
+    figmaExport.exportPathError = String(e?.message || e);
+  }
+
+  // clip:true only returns paste data — it does NOT place layers in the Figma file.
+  // Prefer plugin mode (clip:false). Layers still require html.to.design plugin / MCP Ready.
+  const useClip = Boolean(cfg.figmaClipMode);
   try {
     const res = await fetch("https://api.to.design/html", {
       method: "POST",
@@ -484,7 +510,7 @@ async function sendToFigma(cfg, design) {
       },
       body: JSON.stringify({
         html,
-        clip: cfg.figmaClipMode,
+        clip: useClip,
         topLayerName: title,
         width: 1440,
         height: 900,
@@ -496,7 +522,34 @@ async function sendToFigma(cfg, design) {
       ok: res.ok,
       status: res.status,
       bytes: text.length,
+      mode: useClip ? "clipboard" : "plugin",
     };
+    if (res.ok && useClip) {
+      try {
+        const fs = await import("node:fs");
+        const path = await import("node:path");
+        const { REPO_ROOT } = await import("./lib/env.mjs");
+        const dir = path.join(REPO_ROOT, "n8n/exports/figma-clipboard");
+        fs.mkdirSync(dir, { recursive: true });
+        const safe = String(title)
+          .replace(/[^\w.-]+/g, "_")
+          .replace(/_+/g, "_")
+          .slice(0, 80);
+        fs.writeFileSync(
+          path.join(dir, `${safe || "design"}.figclip.html`),
+          text,
+          "utf8",
+        );
+        figmaExport.note =
+          "Clipboard payload saved. Paste into the open Figma file (Ctrl+V), or use html.to.design MCP import-html.";
+      } catch {
+        figmaExport.note =
+          "Clipboard mode succeeded but nothing was pasted into Figma automatically.";
+      }
+    } else if (res.ok && !useClip) {
+      figmaExport.note =
+        "Plugin-mode payload ready. Keep html.to.design MCP tab Ready in Figma to paint layers.";
+    }
   } catch (e) {
     figmaExport.toDesign = { ok: false, error: String(e?.message || e) };
   }
@@ -510,7 +563,7 @@ async function sendToFigma(cfg, design) {
           "X-Figma-Token": cfg.figmaAccessToken,
         },
         body: JSON.stringify({
-          message: `AIWP design ready: ${title} / ${design.designVersionLabel || ""}`,
+          message: `AIWP design ready: ${title} / ${design.designVersionLabel || ""}. Open html.to.design MCP (Ready) or paste clipboard export to place layers.`,
         }),
       });
       figmaExport.figmaComment = { ok: true };

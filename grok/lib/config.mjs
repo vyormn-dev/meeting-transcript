@@ -72,8 +72,10 @@ export function loadRuntimeConfig() {
     figmaExportEnabled:
       String(env("FIGMA_EXPORT_ENABLED", figma.figmaExportEnabled ?? "true")).toLowerCase() !==
       "false",
+    // false = plugin mode (needs html.to.design open). true = clipboard only (no auto canvas).
     figmaClipMode:
-      String(env("FIGMA_CLIP_MODE", figma.figmaClipMode ?? "true")).toLowerCase() !== "false",
+      String(env("FIGMA_CLIP_MODE", figma.figmaClipMode ?? "false")).toLowerCase() ===
+      "true",
     toDesignApiKey: env("TO_DESIGN_API_KEY", "") || figma.toDesignApiKey || "",
     figmaAccessToken: env("FIGMA_ACCESS_TOKEN", "") || figma.figmaAccessToken || "",
     figmaFileKey: env("FIGMA_FILE_KEY", "") || figma.figmaFileKey || "",
