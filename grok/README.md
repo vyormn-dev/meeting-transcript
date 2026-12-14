@@ -10,10 +10,11 @@ Deterministic Node scripts that run Meet → Drive → design. **n8n is retired*
 | `npm run aiwp:design -- --payload body.json` | Multi-provider HTML → Drive → Figma → Design Review |
 | `npm run aiwp:manual -- --payload body.json` | Manual transcript upload |
 | `npm run aiwp:verify` | Connectivity checks |
-| `npm run aiwp:server` | **Always-on** — intake every 5 min + design/manual webhooks |
+| `npm run aiwp:server` | **Always-on (cheap)** — intake every 5 min; wakes Cursor Automation webhook when a job is queued |
 
 **Default:** `AIWP_AI_BACKEND=cursor` + `AIWP_DESIGN_MODE=cursor-agent`  
-→ intake queues `grok/jobs/pending/*.json`; **Grok/Cursor subscription models** generate HTML (no personal Claude/GPT/Gemini API keys). Finalize with `aiwp-design.mjs --html`.
+→ local intake queues `grok/jobs/pending/*.json` and POSTs `CURSOR_AUTOMATION_WEBHOOK_URL` so a Cloud Agent runs **only when a transcript exists**.  
+Set `CURSOR_AUTOMATION_WEBHOOK_KEY` (`crsr_…`). Do **not** poll with a Cloud Agent cron every 5 minutes.
 
 List jobs: `npm run aiwp:jobs`
 

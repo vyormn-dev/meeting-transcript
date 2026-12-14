@@ -44,7 +44,7 @@ Do **not** create new client folders in AIWP 53.
 ## Activate (Grok)
 
 1. On the **AIwebsite** Supabase project, run migration `supabase/migrations/20261201210000_design_concepts_transcript_drive.sql`.
-2. Configure `.env`: `SUPABASE_*`, `APP_BASE_URL`, `N8N_WEBHOOK_HMAC_SECRET`, `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` / `GEMINI_API_KEY`, Google secrets, optional `RENDER_SERVICE_*`, `TO_DESIGN_API_KEY`.
+2. Configure `.env`: `SUPABASE_*`, `APP_BASE_URL`, `N8N_WEBHOOK_HMAC_SECRET`, `AIWP_AI_BACKEND=cursor`, `AIWP_DESIGN_MODE=cursor-agent`, `ANTHROPIC_API_KEY` (Claude Design tab only), Google secrets, optional `RENDER_SERVICE_*`, `TO_DESIGN_API_KEY`. Do not set personal OpenAI/Gemini keys for Grok Designs.
 3. Create the design Automation from [`grok/automations/AIWP-53-design.md`](../../grok/automations/AIWP-53-design.md); set `AIWP_DESIGN_WEBHOOK_URL`.
 4. Create the intake Automation from [`grok/automations/AIWP-52-intake.md`](../../grok/automations/AIWP-52-intake.md) (or run `npm run aiwp:intake` manually).
 5. CLI smoke test:

@@ -12,7 +12,10 @@ function ensureDirs() {
   fs.mkdirSync(DONE_DIR, { recursive: true });
 }
 
-export function writeDesignJob(payload, { providers = ["anthropic", "openai", "gemini"] } = {}) {
+export function writeDesignJob(
+  payload,
+  { providers = ["anthropic", "openai", "gemini"], runClaudeApi = false } = {},
+) {
   ensureDirs();
   const id = uuidv4();
   const job = {
@@ -20,7 +23,13 @@ export function writeDesignJob(payload, { providers = ["anthropic", "openai", "g
     createdAt: new Date().toISOString(),
     status: "pending",
     aiBackend: "cursor",
+    /** Grok Designs: 3 Cursor model variants (claude/gpt/gemini labels). */
     providers,
+    /**
+     * Claude Design tab: Grok Automation should also run
+     * `node grok/aiwp-design.mjs --claude-api --job <this file>` when true.
+     */
+    runClaudeApi: Boolean(runClaudeApi),
     payload,
   };
   const filePath = path.join(PENDING_DIR, `${id}.json`);

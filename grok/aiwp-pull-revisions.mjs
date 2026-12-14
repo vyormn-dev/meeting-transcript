@@ -6,6 +6,7 @@
 import { loadRuntimeConfig } from "./lib/config.mjs";
 import { createSupabase } from "./lib/supabase.mjs";
 import { writeDesignJob, listPendingJobs, readJob } from "./lib/jobs.mjs";
+import { wakeDesignAutomation } from "./lib/wake-automation.mjs";
 
 function phase1(row) {
   const spec = row?.design_spec && typeof row.design_spec === "object" ? row.design_spec : {};
@@ -84,7 +85,20 @@ async function main() {
     if (!payload.clientEmail || !payload.transcriptFileId) continue;
 
     const job = writeDesignJob(payload, { providers: [provider] });
-    created.push({ conceptId, jobId: job.id, provider, filePath: job.filePath });
+    const wake = await wakeDesignAutomation(cfg, {
+      event: "aiwp.design_job_queued",
+      jobId: job.id,
+      providers: [provider],
+      job: job.job,
+      payload,
+    });
+    created.push({
+      conceptId,
+      jobId: job.id,
+      provider,
+      filePath: job.filePath,
+      wake,
+    });
   }
 
   console.log(

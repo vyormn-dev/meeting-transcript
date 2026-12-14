@@ -66,7 +66,8 @@ If Meet API cannot find a transcript, use the manual upload script.
 
 ```bash
 cp .env.example .env
-# edit .env — Supabase, AGENCY_EMAIL_DOMAINS, APP_BASE_URL, N8N_WEBHOOK_HMAC_SECRET, AI keys
+# edit .env — Supabase, AGENCY_EMAIL_DOMAINS, APP_BASE_URL, N8N_WEBHOOK_HMAC_SECRET
+# AIWP_AI_BACKEND=cursor + ANTHROPIC_API_KEY (Claude Design) + AIWP_CLAUDE_API_DESIGN=true
 cp n8n/secrets/google.local.json.example n8n/secrets/google.local.json
 # paste refresh_token
 
@@ -80,9 +81,11 @@ Optional: `GOOGLE_DRIVE_ROOT_FOLDER_ID` for a parent of all client folders.
 ## 5. Create Cursor Automations
 
 1. Open **Agents Window → Automations**.
-2. Create **AIWP 52 Meet Transcript Intake** from [`grok/automations/AIWP-52-intake.md`](../grok/automations/AIWP-52-intake.md) (cron `*/5 * * * *`).
-3. Create **AIWP 53 Transcript to Website Design** from [`grok/automations/AIWP-53-design.md`](../grok/automations/AIWP-53-design.md) (webhook).
-4. Copy the design webhook URL → `AIWP_DESIGN_WEBHOOK_URL` in `.env` / Cloud Agent secrets.
+2. Create the webhook automation from [`grok/automations/AIWP-53-webhook.md`](../grok/automations/AIWP-53-webhook.md) (webhook only — no `*/5` cron).
+3. Copy URL + `crsr_…` key → `CURSOR_AUTOMATION_WEBHOOK_URL` / `CURSOR_AUTOMATION_WEBHOOK_KEY` in local `.env`.
+4. Cloud Agent secrets: Google, Supabase, HMAC, `APP_BASE_URL`, optional Figma, **and `ANTHROPIC_API_KEY`** for Claude Design.
+5. Run intake locally with `npm run aiwp:server` (do not use a Cloud Agent cron for Meet polling).
+6. Deactivate legacy n8n AIWP-53 so it cannot post stub designs.
 
 ## 6. Activate / smoke test
 
@@ -108,7 +111,7 @@ npm run aiwp:intake
    ```
 
 6. Verify Supabase `clients` / `meetings` / `files`.
-7. Verify Design Review receives Claude/ChatGPT/Gemini concepts (or surgical revision on follow-up).
+7. Verify Design Review **Grok Designs** has 3 Cursor concepts (Claude/ChatGPT/Gemini labels) and **Claude Design** has the Anthropic-key concept (or surgical revision on follow-up).
 
 ## 8. Manual fallback test
 
@@ -119,10 +122,10 @@ npm run aiwp:manual -- --payload /tmp/manual.json
 
 ## 9. Cutover from n8n Cloud
 
-1. `npm run aiwp:verify`
-2. Point intake at Grok design webhook; keep `n8n.bestechvision.com` AIWP 53 available briefly for rollback.
-3. Confirm Drive + Design Review parity.
-4. Deactivate n8n workflows; cancel subscription.
+1. `npm run aiwp:verify` (must show Claude Design enabled + n8n retired).
+2. Confirm `CURSOR_AUTOMATION_WEBHOOK_*` points at Grok Automation (not n8n).
+3. Confirm Drive + Design Review parity (Grok Designs + Claude Design).
+4. **Deactivate** n8n AIWP-53 on `n8n.bestechvision.com`; cancel subscription when stable.
 5. Run `node grok/scripts/redact-aiwp53-secrets.mjs` if not already applied; rotate leaked secrets.
 
 ## 10. Troubleshooting

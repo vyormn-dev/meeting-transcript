@@ -22,8 +22,9 @@ Google Meet ends
     → Create Drive tree once  OR  reuse drive_folder_id
     → Copy transcript into 01_Meeting_Transcripts
     → meetings.status = ready_for_brief
-    → queue grok/jobs/pending (Grok/Cursor models — no personal AI keys)
-    → Automations generate 3 HTML variants → finalize → Drive + Figma + Design Review
+    → queue grok/jobs/pending (Grok Automation wake)
+    → Automations: 3 Cursor HTML variants (Grok Designs) + --claude-api (Claude Design)
+    → Drive + Figma + Design Review
 ```
 
 Manual fallback: `npm run aiwp:manual -- --payload body.json` when Meet auto-retrieval fails.
@@ -33,7 +34,8 @@ Manual fallback: `npm run aiwp:manual -- --payload body.json` when Meet auto-ret
 ```bash
 cp .env.example .env
 # Fill SUPABASE_*, AGENCY_EMAIL_DOMAINS, APP_BASE_URL, N8N_WEBHOOK_HMAC_SECRET
-# Do NOT set personal ANTHROPIC/OPENAI/GEMINI keys (AIWP_AI_BACKEND=cursor)
+# AIWP_AI_BACKEND=cursor for Grok Designs; set ANTHROPIC_API_KEY for Claude Design tab
+# Do NOT set personal OPENAI/GEMINI keys for Grok Designs
 cp n8n/secrets/google.local.json.example n8n/secrets/google.local.json
 # Add OAuth refresh_token (see: node grok/scripts/google-oauth-refresh-token.mjs)
 
@@ -43,7 +45,7 @@ npm run aiwp:intake:dry
 npm run aiwp:server
 ```
 
-Always-on: polls Meet every 5 minutes on port `8787`. Designs use **Grok/Cursor subscription models** via Automations (`grok/automations/AIWP-53-cursor-models.md`).
+Always-on: polls Meet every 5 minutes on port `8787`. Designs use **Grok Automation** ([`grok/automations/AIWP-53-webhook.md`](grok/automations/AIWP-53-webhook.md)): Cursor models for Grok Designs + personal Anthropic for Claude Design.
 
 Full checklist: **[docs/SETUP.md](docs/SETUP.md)** · Grok details: **[grok/README.md](grok/README.md)**
 

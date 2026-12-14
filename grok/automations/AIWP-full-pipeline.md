@@ -1,20 +1,26 @@
 # Grok Automation — AIWP Full Pipeline (hands-off)
 
+> **Deprecated for cost reasons.** A `*/5` Cloud Agent cron bills on every empty poll.  
+> Prefer: local `npm run aiwp:server` + webhook [AIWP-53-webhook.md](AIWP-53-webhook.md).  
+> If you still have “AIWP Full Pipeline” on a schedule, **disable it**.
+
 One automation: Meet intake → 3 designs (Claude / GPT / Gemini via **Cursor/Grok subscription models**) → Drive + Figma + Design Review.
 
 | Field | Value |
 | --- | --- |
 | **Name** | AIWP Full Pipeline |
-| **Trigger** | Schedule every 5 minutes |
+| **Trigger** | ~~Schedule every 5 minutes~~ → use webhook (AIWP-53-webhook) instead |
 | **Repo** | `muhammadtaha3626-lab/meeting-transcript` |
 | **Model** | Strong Cursor model (Claude or GPT). Generate three HTML variants labeled Claude / ChatGPT / Gemini. |
-| **Secrets** | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `APP_BASE_URL`, `N8N_WEBHOOK_HMAC_SECRET`, Google OAuth (`GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN` or `n8n/secrets/google.local.json`), Figma (`TO_DESIGN_API_KEY`, optional `FIGMA_ACCESS_TOKEN` + `FIGMA_FILE_KEY`). Set `AIWP_AI_BACKEND=cursor`, `AIWP_DESIGN_MODE=cursor-agent`. **No** personal Anthropic/OpenAI/Gemini API keys. |
+| **Secrets** | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `APP_BASE_URL`, `N8N_WEBHOOK_HMAC_SECRET`, Google OAuth (`GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN` or `n8n/secrets/google.local.json`), Figma (`TO_DESIGN_API_KEY`, optional `FIGMA_ACCESS_TOKEN` + `FIGMA_FILE_KEY`). Set `AIWP_AI_BACKEND=cursor`, `AIWP_DESIGN_MODE=cursor-agent`. **Required for Claude Design:** `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`, `AIWP_CLAUDE_API_DESIGN=true`. No personal OpenAI/Gemini keys for Grok Designs. |
 
 ## Instructions (paste into Agent Instructions)
 
 ```text
-You run the full AIWP Meet→Design pipeline using Cursor/Grok subscription models only.
-Never call Anthropic/OpenAI/Gemini REST APIs with personal keys. Never print secrets.
+You run the full AIWP Meet→Design pipeline.
+Grok Designs: Cursor/Grok subscription models for 3 HTML variants (cursor-claude / cursor-gpt / cursor-gemini). Do NOT call personal OpenAI/Gemini REST APIs.
+Claude Design tab: run node grok/aiwp-design.mjs --claude-api (uses ANTHROPIC_API_KEY from env). That is the only personal AI REST call allowed.
+Never print secrets. Never call n8n.
 
 SETUP (mandatory — do in order)
 1. git fetch origin main && git reset --hard origin/main
@@ -44,14 +50,17 @@ PROCESS JOBS (same run — do not stop after intake)
       - grok/jobs/_claude.html — refined editorial / strong typography
       - grok/jobs/_gpt.html — clean SaaS / product marketing
       - grok/jobs/_gemini.html — bold visual / colorful
-      Finalize WITHOUT AI REST APIs:
+      Finalize Grok Designs WITHOUT personal AI REST APIs:
       node grok/aiwp-design.mjs --finalize --provider anthropic --model-label "cursor-claude" --html grok/jobs/_claude.html --job <jobfile>
       node grok/aiwp-design.mjs --finalize --provider openai --model-label "cursor-gpt" --html grok/jobs/_gpt.html --job <jobfile>
       node grok/aiwp-design.mjs --finalize --provider gemini --model-label "cursor-gemini" --html grok/jobs/_gemini.html --job <jobfile>
-   e. Move job JSON to grok/jobs/done/ (or delete from pending after all succeed).
+   e. Claude Design tab (REQUIRED when ANTHROPIC_API_KEY is set — script uses the key; never print it):
+      node grok/aiwp-design.mjs --claude-api --job <jobfile>
+      If missing ANTHROPIC_API_KEY, note it and continue (Grok Designs still succeed).
+   f. Move job JSON to grok/jobs/done/ (or delete from pending after Grok finalizes succeed).
 11. Figma: if html.to.design MCP import-html is available and Ready, import each finalized HTML
     (n8n/exports/figma-import/*.html or the just-written _claude/_gpt/_gemini/_revise.html) at width 1440 theme light.
     Name each import `{clientEmail} · {Provider} · {model}` (e.g. muhammadtaha3626@gmail.com · Claude · cursor-claude).
     If MCP is not Ready, note that Design Review still has the designs and Figma needs the plugin MCP tab open.
-12. Summarize: client email, Drive generation folder, Figma export ok/fail, Design Review callbacks.
+12. Summarize: client email, Drive generation folder, Figma export ok/fail, Design Review callbacks (3 Grok + Claude API if run).
 ```

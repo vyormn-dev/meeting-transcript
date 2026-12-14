@@ -40,13 +40,34 @@ export function loadRuntimeConfig() {
      * Who generates HTML:
      * - cursor: Cursor/Grok subscription models via Automation (no personal AI API keys)
      * - api: personal ANTHROPIC/OPENAI/GEMINI keys in .env
+     *
+     * Hybrid: keep AIWP_AI_BACKEND=cursor for the 3 Grok Designs, and set
+     * ANTHROPIC_API_KEY so --claude-api can add one real Anthropic Claude design.
      */
     aiBackend: String(env("AIWP_AI_BACKEND", "cursor")).trim().toLowerCase() || "cursor",
+    /** When true (default if key present), automation may run Anthropic-key Claude design. */
+    claudeApiDesignEnabled:
+      String(env("AIWP_CLAUDE_API_DESIGN", "true")).trim().toLowerCase() !== "false",
     designWebhookUrl: (
       env("AIWP_DESIGN_WEBHOOK_URL") ||
       env("GROK_DESIGN_WEBHOOK_URL") ||
       ""
     ).replace(/\/$/, ""),
+    /**
+     * Cursor Automation webhook (preferred). Intake polls cheaply locally;
+     * when a transcript/job is queued, POST here to wake Cloud Agent design.
+     * URL + Bearer key from Automations → Webhook trigger after save.
+     */
+    cursorAutomationWebhookUrl: (
+      env("CURSOR_AUTOMATION_WEBHOOK_URL") ||
+      env("AIWP_DESIGN_WEBHOOK_URL") ||
+      env("GROK_DESIGN_WEBHOOK_URL") ||
+      ""
+    ).replace(/\/$/, ""),
+    cursorAutomationWebhookKey:
+      env("CURSOR_AUTOMATION_WEBHOOK_KEY") ||
+      env("AIWP_DESIGN_WEBHOOK_KEY") ||
+      "",
     /**
      * Legacy n8n Cloud base URL — intentionally unused.
      * Kept for verify reporting only; never call n8n webhooks from Grok scripts.
@@ -84,14 +105,40 @@ export function loadRuntimeConfig() {
   };
 }
 
+/** True when a URL still points at legacy n8n Cloud (must never be used). */
+export function isLegacyN8nWebhookUrl(url) {
+  const raw = String(url || "").trim().toLowerCase();
+  if (!raw) return false;
+  return (
+    raw.includes("n8n.bestechvision.com") ||
+    raw.includes("n8n.cloud") ||
+    /https?:\/\/[^/]*n8n[^/]*\/webhook\//.test(raw)
+  );
+}
+
 export function resolveDesignWebhookUrl(cfg) {
   if (cfg.designMode === "inline") return "";
-  if (cfg.designWebhookUrl) return cfg.designWebhookUrl;
+  if (cfg.designWebhookUrl) {
+    if (isLegacyN8nWebhookUrl(cfg.designWebhookUrl)) {
+      throw new Error(
+        `Refusing legacy n8n design webhook (${cfg.designWebhookUrl}). Use CURSOR_AUTOMATION_WEBHOOK_URL (Grok Automation) instead.`,
+      );
+    }
+    return cfg.designWebhookUrl;
+  }
   // Legacy n8n webhook (disabled):
   // if (cfg.n8nBaseUrl) {
   //   return `${cfg.n8nBaseUrl}/webhook/aiwp/transcript-to-website-design`;
   // }
   return "";
+}
+
+/** Claude Design tab runs inside Grok Automation when key + flag are set. */
+export function shouldRunClaudeApiDesign(cfg) {
+  return (
+    Boolean(cfg.claudeApiDesignEnabled) &&
+    Boolean(String(cfg.anthropicApiKey || "").trim())
+  );
 }
 
 export function useInlineDesign(cfg) {

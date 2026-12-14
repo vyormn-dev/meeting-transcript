@@ -13,9 +13,34 @@
  */
 import http from "node:http";
 import { loadRuntimeConfig } from "./lib/config.mjs";
+import { spawn } from "node:child_process";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { runIntake } from "./aiwp-intake.mjs";
 import { runDesign } from "./aiwp-design.mjs";
 import { runManualUpload } from "./aiwp-manual-upload.mjs";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+function runPullRevisions() {
+  return new Promise((resolve) => {
+    const child = spawn(process.execPath, [path.join(__dirname, "aiwp-pull-revisions.mjs")], {
+      stdio: ["ignore", "pipe", "pipe"],
+      env: process.env,
+    });
+    let out = "";
+    let err = "";
+    child.stdout.on("data", (d) => {
+      out += d;
+    });
+    child.stderr.on("data", (d) => {
+      err += d;
+    });
+    child.on("close", (code) => {
+      resolve({ code, out: out.trim(), err: err.trim() });
+    });
+  });
+}
 
 const cfg = loadRuntimeConfig();
 const port = cfg.serverPort;
@@ -141,6 +166,13 @@ async function tickIntake() {
     console.log("[intake]", JSON.stringify(out));
   } catch (e) {
     console.error("[intake]", e);
+  }
+  try {
+    const rev = await runPullRevisions();
+    if (rev.out) console.log("[revisions]", rev.out);
+    if (rev.err) console.error("[revisions]", rev.err);
+  } catch (e) {
+    console.error("[revisions]", e);
   }
 }
 

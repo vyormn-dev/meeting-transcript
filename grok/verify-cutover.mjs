@@ -42,12 +42,15 @@ async function main() {
     ),
   );
   const cursorAi = String(cfg.aiBackend || "").toLowerCase() === "cursor";
+  const claudeApiReady =
+    Boolean(cfg.claudeApiDesignEnabled) &&
+    Boolean(String(cfg.anthropicApiKey || "").trim());
   checks.push(
     check(
-      "AI backend",
+      "AI backend (Grok Designs)",
       cursorAi || Boolean(cfg.anthropicApiKey || cfg.openaiApiKey || cfg.geminiApiKey),
       cursorAi
-        ? "cursor (Grok/Cursor models — personal AI API keys not required for design)"
+        ? "cursor (3 Grok Designs via Cursor/Grok models)"
         : [
             cfg.anthropicApiKey ? "anthropic" : null,
             cfg.openaiApiKey ? "openai" : null,
@@ -57,6 +60,35 @@ async function main() {
             .join(",") || "none",
     ),
   );
+  checks.push(
+    check(
+      "Claude Design (--claude-api)",
+      claudeApiReady || !cfg.claudeApiDesignEnabled,
+      claudeApiReady
+        ? `enabled (${cfg.anthropicModel || "anthropic model"})`
+        : cfg.claudeApiDesignEnabled
+          ? "AIWP_CLAUDE_API_DESIGN=true but ANTHROPIC_API_KEY missing"
+          : "disabled (AIWP_CLAUDE_API_DESIGN=false)",
+    ),
+  );
+  if (cursorAi && cfg.openaiApiKey) {
+    checks.push(
+      check(
+        "No personal OpenAI for Grok Designs",
+        false,
+        "OPENAI_API_KEY is set — Grok Designs should use Cursor models only; leave OpenAI unset",
+      ),
+    );
+  }
+  if (cursorAi && cfg.geminiApiKey) {
+    checks.push(
+      check(
+        "No personal Gemini for Grok Designs",
+        false,
+        "GEMINI_API_KEY is set — Grok Designs should use Cursor models only; leave Gemini unset",
+      ),
+    );
+  }
 
   const designUrl = resolveDesignWebhookUrl(cfg);
   const mode = String(cfg.designMode || "").toLowerCase();
@@ -69,7 +101,9 @@ async function main() {
       "Design trigger",
       designOk,
       mode === "cursor-agent"
-        ? "cursor-agent (queue grok/jobs/pending for Automations)"
+        ? cfg.cursorAutomationWebhookUrl
+          ? "cursor-agent + webhook wake configured"
+          : "cursor-agent (queue ok; set CURSOR_AUTOMATION_WEBHOOK_URL to wake on transcript)"
         : mode === "inline"
           ? "inline"
           : designUrl || "Set AIWP_DESIGN_MODE=cursor-agent",
@@ -141,9 +175,10 @@ async function main() {
     checks,
     cutoverNotes: [
       "Runtime is Grok scripts only (npm run aiwp:server / aiwp:intake).",
-      "AIWP_AI_BACKEND=cursor + AIWP_DESIGN_MODE=cursor-agent (Grok/Cursor models; no personal AI keys).",
-      "Pending design jobs: npm run aiwp:jobs → process via Automations AIWP-53-cursor-models.",
-      "n8n Docker/Cloud is commented out — do not re-enable unless rolling back.",
+      "Grok Designs: AIWP_AI_BACKEND=cursor + finalize with cursor-* model labels.",
+      "Claude Design: same Grok Automation runs --claude-api (ANTHROPIC_API_KEY).",
+      "Pending jobs: wake Automations AIWP-53-webhook (not n8n).",
+      "Deactivate legacy n8n AIWP-53 on n8n.bestechvision.com so stubs stop posting.",
     ],
   };
 

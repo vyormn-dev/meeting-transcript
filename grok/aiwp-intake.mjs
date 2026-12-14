@@ -542,7 +542,8 @@ async function processCandidate({
         mode: "cursor-agent",
         ok: true,
         designResult,
-        message: "Queued for Cursor/Grok models — no personal AI API keys",
+        message:
+          "Queued for Grok Automation: 3 Cursor designs (Grok Designs) + Claude personal API when ANTHROPIC_API_KEY is set",
       };
     } catch (e) {
       designTrigger = {

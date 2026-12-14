@@ -9,7 +9,10 @@
  *   node grok/aiwp-design.mjs --provider anthropic --payload body.json
  */
 import fs from "node:fs";
-import { loadRuntimeConfig } from "./lib/config.mjs";
+import {
+  loadRuntimeConfig,
+  shouldRunClaudeApiDesign,
+} from "./lib/config.mjs";
 import { parseArgs } from "./lib/env.mjs";
 import { normalizeProvider, PROVIDER_LABELS } from "./lib/client-helpers.mjs";
 import { getGoogleAuth, googleClients } from "./lib/google-auth.mjs";
@@ -315,7 +318,28 @@ async function generateDesign(cfg, ctx, analysis) {
     liveAi = true;
   }
 
-  return { prototypeHtml: html, liveAi, model: result.model || analysis.model, provider };
+  return {
+    prototypeHtml: html,
+    liveAi,
+    model: result.model || analysis.model,
+    provider,
+    aiBackend: "api",
+  };
+}
+
+function isCursorGrokModelLabel(model) {
+  const raw = String(model || "")
+    .trim()
+    .toLowerCase();
+  return raw.startsWith("cursor-") || raw === "cursor-agent";
+}
+
+function designAiBackendOf(designOrRow) {
+  const explicit = String(designOrRow?.aiBackend || designOrRow?.ai_backend || "")
+    .trim()
+    .toLowerCase();
+  if (explicit === "api" || explicit === "cursor") return explicit;
+  return isCursorGrokModelLabel(designOrRow?.model) ? "cursor" : "api";
 }
 
 async function renderPreviews(cfg, prototypeHtml) {
@@ -388,6 +412,7 @@ async function saveDesignToDrive(drive, sb, ctx, design) {
     transcript_file_name: ctx.transcriptFileName,
     provider: design.provider,
     model: design.model,
+    ai_backend: designAiBackendOf(design),
     requirements: ctx.requirements,
     render_mode: design.renderMode,
     live_ai: design.liveAi,
@@ -586,10 +611,12 @@ async function postDashboardCallback(cfg, ctx, design) {
   const timestamp = new Date().toISOString();
   const provider = design.provider;
   const providerLabel = PROVIDER_LABELS[provider] || provider;
+  const aiBackend = designAiBackendOf(design);
   const contentHash = [
     ctx.transcriptFileId,
     design.designVersionLabel,
     provider,
+    aiBackend,
     String((design.prototypeHtml || "").length),
   ].join(":");
 
@@ -600,7 +627,7 @@ async function postDashboardCallback(cfg, ctx, design) {
     client_id: null,
     project_id: null,
     correlation_id: eventId,
-    idempotency_key: `aiwp53:${ctx.transcriptFileId}:${design.designVersionLabel}:${provider}`,
+    idempotency_key: `aiwp53:${ctx.transcriptFileId}:${design.designVersionLabel}:${provider}:${aiBackend}`,
     timestamp,
     status: "succeeded",
     n8n_execution_id: `grok-${eventId}`,
@@ -613,6 +640,7 @@ async function postDashboardCallback(cfg, ctx, design) {
       provider,
       provider_label: providerLabel,
       model: design.model,
+      ai_backend: aiBackend,
       design_version_label: design.designVersionLabel,
       version_number: design.versionNumber,
       drive_client_folder_id: ctx.clientFolderId,
@@ -658,8 +686,19 @@ async function postDashboardCallback(cfg, ctx, design) {
   return { ok: true, status: res.status, eventId };
 }
 
-async function runSingleProvider(cfg, validated, { dryRun, agentHtml, modelLabel } = {}) {
+async function runSingleProvider(
+  cfg,
+  validated,
+  { dryRun, agentHtml, modelLabel, forceApi = false } = {},
+) {
   const sb = createSupabase(cfg.supabaseUrl, cfg.supabaseKey);
+  const wantAiBackend = forceApi
+    ? "api"
+    : agentHtml || isCursorGrokModelLabel(modelLabel)
+      ? "cursor"
+      : cfg.aiBackend === "cursor"
+        ? "cursor"
+        : "api";
 
   const clients = await sb.get(
     "clients",
@@ -690,18 +729,37 @@ async function runSingleProvider(cfg, validated, { dryRun, agentHtml, modelLabel
 
   const existing = await sb.get(
     "design_concepts",
-    `drive_transcript_file_id=eq.${encodeURIComponent(ctx.transcriptFileId)}&provider=eq.${encodeURIComponent(ctx.designProvider)}&select=id,status,provider&limit=5`,
+    `drive_transcript_file_id=eq.${encodeURIComponent(ctx.transcriptFileId)}&provider=eq.${encodeURIComponent(ctx.designProvider)}&select=id,status,provider,model,design_spec&limit=10`,
   );
   const rows = Array.isArray(existing) ? existing : [];
-  const active = rows.find((r) =>
-    ["generating", "rendering", "awaiting_approval", "approved", "ready"].includes(r.status),
-  );
+  const active = rows.find((r) => {
+    if (
+      !["generating", "rendering", "awaiting_approval", "approved", "ready"].includes(
+        r.status,
+      )
+    ) {
+      return false;
+    }
+    const rowBackend = designAiBackendOf({
+      model: r.model,
+      ai_backend:
+        r.design_spec &&
+        typeof r.design_spec === "object" &&
+        r.design_spec.phase1 &&
+        typeof r.design_spec.phase1 === "object"
+          ? r.design_spec.phase1.ai_backend
+          : r.design_spec?.ai_backend,
+    });
+    // Cursor-Claude and Anthropic-key Claude both use provider=anthropic — keep them distinct.
+    return rowBackend === wantAiBackend;
+  });
   if (active && !ctx.regenerate && !ctx.approveExisting) {
     return {
       ok: true,
       skip: true,
-      reason: `Transcript already has ${ctx.designProvider} design ${active.id}`,
+      reason: `Transcript already has ${ctx.designProvider} (${wantAiBackend}) design ${active.id}`,
       existingDesignId: active.id,
+      aiBackend: wantAiBackend,
     };
   }
 
@@ -712,6 +770,7 @@ async function runSingleProvider(cfg, validated, { dryRun, agentHtml, modelLabel
       wouldProcess: {
         clientEmail: ctx.clientEmail,
         provider: ctx.designProvider,
+        aiBackend: wantAiBackend,
         generationsFolderId: ctx.generationsFolderId,
         transcriptFileId: ctx.transcriptFileId,
       },
@@ -739,9 +798,14 @@ async function runSingleProvider(cfg, validated, { dryRun, agentHtml, modelLabel
     ctx.transcriptText = "";
     ctx.clientAssets = { brand: [], logos: [], testimonials: [], images: [], content: [] };
   } else {
-    if (cfg.aiBackend === "cursor") {
+    if (cfg.aiBackend === "cursor" && !forceApi) {
       throw new Error(
-        "AIWP_AI_BACKEND=cursor requires agent HTML. Queue a job (intake) or pass --html for finalize.",
+        "AIWP_AI_BACKEND=cursor requires agent HTML. Queue a job (intake), pass --html for finalize, or use --claude-api for Anthropic-key Claude.",
+      );
+    }
+    if (forceApi && !String(cfg.anthropicApiKey || "").trim()) {
+      throw new Error(
+        "ANTHROPIC_API_KEY is required for --claude-api (Claude Design tab).",
       );
     }
     const transcriptText = (await driveExportText(drive, ctx.transcriptFileId)).slice(0, 120000);
@@ -754,6 +818,7 @@ async function runSingleProvider(cfg, validated, { dryRun, agentHtml, modelLabel
     const analysis = await analyzeRequirements(cfg, ctx);
     ctx.requirements = analysis.requirements;
     generated = await generateDesign(cfg, ctx, analysis);
+    generated.aiBackend = "api";
   }
 
   const previews = await renderPreviews(cfg, generated.prototypeHtml);
@@ -814,13 +879,34 @@ export async function runDesign(body, options = {}) {
     });
   }
 
-  // Cursor/Grok models: queue job for Automation (no personal API keys)
+  // Anthropic personal key → Claude Design tab (alongside Grok's 3 cursor designs)
+  if (options.claudeApi) {
+    if (!cfg.claudeApiDesignEnabled) {
+      throw new Error(
+        "AIWP_CLAUDE_API_DESIGN=false — enable it to run Claude Design tab via --claude-api.",
+      );
+    }
+    if (!String(cfg.anthropicApiKey || "").trim()) {
+      throw new Error(
+        "ANTHROPIC_API_KEY is required for --claude-api (Claude Design tab).",
+      );
+    }
+    validated.designProvider = "anthropic";
+    validated.skipParallelFanout = true;
+    return runSingleProvider(cfg, validated, {
+      dryRun: options.dryRun,
+      forceApi: true,
+    });
+  }
+
+  // Cursor/Grok models: queue job for Automation (Grok Designs + optional Claude API tab)
   if (cfg.aiBackend === "cursor" || options.queueOnly) {
     const { writeDesignJob } = await import("./lib/jobs.mjs");
     const sb = createSupabase(cfg.supabaseUrl, cfg.supabaseKey);
     const approved = await loadApprovedDesign(sb, validated.clientEmail);
     let providers = ["anthropic", "openai", "gemini"];
     let payload = { ...validated.rawTriggerBody, ...validated };
+    const runClaudeApi = shouldRunClaudeApiDesign(cfg);
     if (approved?.prototype_html) {
       providers = [normalizeProvider(approved.provider) || "anthropic"];
       payload = {
@@ -835,9 +921,28 @@ export async function runDesign(body, options = {}) {
       };
     }
     if (options.dryRun) {
-      return { ok: true, dryRun: true, mode: "cursor_queue", providers, payload };
+      return {
+        ok: true,
+        dryRun: true,
+        mode: "cursor_queue",
+        providers,
+        runClaudeApi,
+        payload,
+      };
     }
-    const queued = writeDesignJob(payload, { providers });
+    const queued = writeDesignJob(payload, { providers, runClaudeApi });
+    const { wakeDesignAutomation } = await import("./lib/wake-automation.mjs");
+    const wakeBody = {
+      event: "aiwp.design_job_queued",
+      jobId: queued.id,
+      providers,
+      runClaudeApi,
+      job: queued.job,
+      payload,
+    };
+    const wake = await wakeDesignAutomation(cfg, wakeBody, {
+      dryRun: options.dryRun,
+    });
     return {
       ok: true,
       mode: "cursor_queue",
@@ -845,8 +950,13 @@ export async function runDesign(body, options = {}) {
       jobId: queued.id,
       jobPath: queued.filePath,
       providers,
-      message:
-        "Design job queued for Cursor Automation (Grok models). No personal Claude/GPT/Gemini API keys used.",
+      runClaudeApi,
+      wake,
+      message: wake.ok
+        ? `Design job queued and Cursor Automation woken (Grok Designs${runClaudeApi ? " + Claude Design API" : ""}).`
+        : wake.skipped
+          ? "Design job queued. Set CURSOR_AUTOMATION_WEBHOOK_URL (+ KEY) to wake Cloud Agent only when work exists."
+          : `Design job queued but webhook wake failed: ${wake.error || "unknown"}`,
     };
   }
 
@@ -967,7 +1077,8 @@ if (isMain) {
   node grok/aiwp-design.mjs --payload body.json
   node grok/aiwp-design.mjs --queue-only --payload body.json
   node grok/aiwp-design.mjs --finalize --provider anthropic --html design.html --payload body.json
-  node grok/aiwp-design.mjs --finalize --job grok/jobs/pending/ID.json --html design.html --provider openai`);
+  node grok/aiwp-design.mjs --finalize --job grok/jobs/pending/ID.json --html design.html --provider openai
+  node grok/aiwp-design.mjs --claude-api --job grok/jobs/pending/ID.json`);
     process.exit(0);
   }
   const providerFlag = [...args.flags].find((f) => f.startsWith("provider:"));
@@ -988,6 +1099,7 @@ if (isMain) {
       queueOnly: args.flags.has("queue-only"),
       agentHtml: args.flags.has("finalize") || agentHtml ? agentHtml : null,
       modelLabel: args.modelLabel,
+      claudeApi: args.flags.has("claude-api"),
     });
     if (args.jobPath && args.flags.has("finalize") && out.ok && !out.skip) {
       const { markJobDone } = await import("./lib/jobs.mjs");
