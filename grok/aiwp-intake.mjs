@@ -256,10 +256,21 @@ async function processCandidate({
   );
   const row = Array.isArray(existing) ? existing[0] : null;
   if (row && ["transcript_saved", "ready_for_brief"].includes(row.status)) {
-    // Intake already saved the transcript, but cursor-agent jobs live on the
-    // ephemeral cloud disk — re-queue design so the same run can still generate.
+    // Already saved. Only re-queue if there is no local pending/done job yet
+    // (avoids waking Cloud Agent every 5-minute poll).
     if (!dryRun && !skipDesignTrigger && useCursorAgentDesign(cfg) && row.id) {
       try {
+        const { findJobsForMeeting } = await import("./lib/jobs.mjs");
+        const existingJobs = findJobsForMeeting(row.id);
+        if (existingJobs.pending.length || existingJobs.done.length) {
+          return {
+            skipped: true,
+            reason: "already_processed_job_exists",
+            calendarEventId: candidate.calendarEventId,
+            pendingJobs: existingJobs.pending.length,
+            doneJobs: existingJobs.done.length,
+          };
+        }
         const meetingFull = await sb.get(
           "meetings",
           `id=eq.${encodeURIComponent(row.id)}&select=*&limit=1`,
@@ -323,6 +334,7 @@ async function processCandidate({
 
   const conferences = await listConferenceRecords(auth, candidate.meetCode);
   if (!conferences.length) {
+    // Soft wait — Meet conference records can lag a few minutes after hangup.
     if (!dryRun) {
       await sb.upsert(
         "meetings",
@@ -333,13 +345,13 @@ async function processCandidate({
           started_at: candidate.startedAt,
           ended_at: candidate.endedAt,
           source: "google_meet",
-          status: "failed",
-          error_message: "No conference record found",
+          status: "waiting_conference",
+          error_message: "No conference record yet; will retry on next intake",
         },
         "calendar_event_id",
       );
     }
-    return { skipped: false, failed: true, reason: "no_conference" };
+    return { skipped: false, failed: false, waiting: true, reason: "no_conference" };
   }
 
   const transcript = dryRun
@@ -354,6 +366,7 @@ async function processCandidate({
   const conference = transcript.conference || conferences[0] || null;
 
   if (!transcript.transcriptReady) {
+    // Soft wait — Google often publishes the Doc a few minutes after the Meet ends.
     if (!dryRun) {
       await sb.upsert(
         "meetings",
@@ -365,13 +378,13 @@ async function processCandidate({
           started_at: candidate.startedAt,
           ended_at: candidate.endedAt,
           source: "google_meet",
-          status: "failed",
-          error_message: "Transcript not ready after retries",
+          status: "waiting_transcript",
+          error_message: "Transcript not ready yet; will retry on next intake",
         },
         "calendar_event_id",
       );
     }
-    return { skipped: false, failed: true, reason: "transcript_not_ready", dryRun };
+    return { skipped: false, failed: false, waiting: true, reason: "transcript_not_ready", dryRun };
   }
 
   const resolved = resolveClientEmail(candidate.attendees, candidate.agencyDomains);

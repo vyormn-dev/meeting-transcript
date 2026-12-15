@@ -13,9 +13,10 @@ n8n is retired. Do not leave AIWP-53 active on `n8n.bestechvision.com`.
 
 ## Recommended architecture
 
-1. **Local (cheap):** `npm run aiwp:server` — polls Meet/Calendar every 5 minutes (`AIWP_INTAKE_INTERVAL_MS=300000`).
-2. **When a transcript is found:** intake queues `grok/jobs/pending/*.json` (includes `runClaudeApi`) and POSTs `CURSOR_AUTOMATION_WEBHOOK_URL` (Bearer `CURSOR_AUTOMATION_WEBHOOK_KEY`).
+1. **Local (cheap, always-on):** install once with `npm run aiwp:autostart:install` — Windows starts intake at login and re-checks every 5 minutes. Or run `npm run aiwp:server` manually.
+2. **When a transcript is found:** intake queues `grok/jobs/pending/*.json` (includes `runClaudeApi`) and POSTs `CURSOR_AUTOMATION_WEBHOOK_URL` (Bearer `CURSOR_AUTOMATION_WEBHOOK_KEY`). Soft-waits (does not hard-fail) while Meet publishes the Doc.
 3. **Cloud Agent (paid only then):** webhook automation [AIWP-53-webhook.md](AIWP-53-webhook.md) materializes the job, generates 3 Grok Designs, then runs Claude Design `--claude-api`.
+4. **Review designs:** Design Review (`APP_BASE_URL`) + Drive `prototype.html`. Editable Figma layers need to.design credits (MCP/API). Auto PNG→Figma paste is disabled.
 
 ## Create the webhook automation
 
@@ -36,7 +37,8 @@ Use [AIWP-53-webhook.md](AIWP-53-webhook.md) in **Agents Window → Automations*
 - [ ] No personal OpenAI/Gemini keys (Grok Designs use Cursor models)
 - [ ] Old every-5-min Cloud cron **disabled**
 - [ ] Legacy n8n AIWP-53 **deactivated**
-- [ ] `AIWP_INTAKE_INTERVAL_MS=300000` and `npm run aiwp:server` running
+- [ ] `npm run aiwp:autostart:install` once (keeps intake alive without opening chat)
+- [ ] Or `AIWP_INTAKE_INTERVAL_MS=300000` + `npm run aiwp:server` running while you meet
 - [ ] Dry: `npm run aiwp:intake:dry` then a real wake after one Meet
 
 ## Legacy / optional docs

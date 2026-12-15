@@ -14,7 +14,11 @@
     "aiwp:verify": "node grok/verify-cutover.mjs",
     "aiwp:intake:dry": "node grok/aiwp-intake.mjs --dry-run",
     "aiwp:design:dry": "node grok/aiwp-design.mjs --dry-run",
-    "aiwp:jobs": "node grok/scripts/list-design-jobs.mjs"
+    "aiwp:jobs": "node grok/scripts/list-design-jobs.mjs",
+    "aiwp:autostart:install": "powershell -NoProfile -ExecutionPolicy Bypass -File grok/scripts/install-aiwp-autostart.ps1",
+    "aiwp:autostart:uninstall": "powershell -NoProfile -ExecutionPolicy Bypass -File grok/scripts/uninstall-aiwp-autostart.ps1",
+    "aiwp:autostart:start": "powershell -NoProfile -ExecutionPolicy Bypass -File grok/scripts/start-aiwp-server.ps1",
+    "aiwp:figma-png": "node grok/scripts/run-figma-png-place.mjs"
   },
   "dependencies": {
     "googleapis": "^144.0.0"

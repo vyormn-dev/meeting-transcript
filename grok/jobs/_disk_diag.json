@@ -1,0 +1,607 @@
+﻿{
+  "generated_at": "2026-12-11T13:42:47.669Z",
+  "reports": [
+    {
+      "label": "AIwebsite (Disk IO alert project)",
+      "projectHost": "obvvfahvonletxqedlle.supabase.co",
+      "ok": true,
+      "error": null,
+      "tables": {
+        "clients": {
+          "exists": true,
+          "count": 4
+        },
+        "meetings": {
+          "exists": true,
+          "count": 3
+        },
+        "files": {
+          "exists": false
+        },
+        "website_designs": {
+          "exists": false
+        },
+        "design_concepts": {
+          "exists": true,
+          "count": 75
+        },
+        "projects": {
+          "exists": true,
+          "count": 1
+        }
+      },
+      "design_concepts": {
+        "sampled": 75,
+        "total_count": 75,
+        "blob_total": "5.2 MB",
+        "blob_bytes": 5407100,
+        "html_total": "2.1 MB",
+        "preview_total": "126.3 KB",
+        "by_status": {
+          "ready": 23,
+          "rejected": 35,
+          "approved": 17
+        },
+        "largest": [
+          {
+            "id": "b37216ab-3721-403b-a06f-b46813d6687b",
+            "status": "approved",
+            "provider": "openai",
+            "title": "Website design concept",
+            "version_number": 1,
+            "source": "google_meet",
+            "updated_at": "2026-12-10T21:54:54.933+00:00",
+            "html": "109.9 KB",
+            "desktop_preview": "862 B",
+            "mobile_preview": "858 B",
+            "spec": "419.6 KB",
+            "total": "531.2 KB"
+          },
+          {
+            "id": "26b0a065-2f29-48c8-8195-6f6e1ea95eb4",
+            "status": "rejected",
+            "provider": "openai",
+            "title": "Website design concept",
+            "version_number": 3,
+            "source": "google_meet",
+            "updated_at": "2026-12-09T15:42:27.11+00:00",
+            "html": "41.8 KB",
+            "desktop_preview": "862 B",
+            "mobile_preview": "858 B",
+            "spec": "349.7 KB",
+            "total": "393.1 KB"
+          },
+          {
+            "id": "d99e8043-c3b8-4acb-89f6-e01685d0bd43",
+            "status": "approved",
+            "provider": "anthropic",
+            "title": "Website design concept",
+            "version_number": 2,
+            "source": "google_meet",
+            "updated_at": "2026-12-08T22:07:59.801+00:00",
+            "html": "41.5 KB",
+            "desktop_preview": "862 B",
+            "mobile_preview": "858 B",
+            "spec": "303.7 KB",
+            "total": "346.9 KB"
+          },
+          {
+            "id": "cc987355-7c25-4527-bd68-207eb1b6955b",
+            "status": "approved",
+            "provider": "openai",
+            "title": "Rana Restaurant",
+            "version_number": 2,
+            "source": "google_meet",
+            "updated_at": "2026-12-02T15:29:34.742+00:00",
+            "html": "38.9 KB",
+            "desktop_preview": "862 B",
+            "mobile_preview": "858 B",
+            "spec": "269.7 KB",
+            "total": "310.4 KB"
+          },
+          {
+            "id": "ffe755fe-5339-452c-8e47-5aa579781a6d",
+            "status": "approved",
+            "provider": "openai",
+            "title": "Rana Restaurant",
+            "version_number": 2,
+            "source": "google_meet",
+            "updated_at": "2026-12-02T17:14:49.859+00:00",
+            "html": "11.5 KB",
+            "desktop_preview": "862 B",
+            "mobile_preview": "858 B",
+            "spec": "216.0 KB",
+            "total": "229.1 KB"
+          },
+          {
+            "id": "f325644a-bc29-428f-b355-cb8dfcf88664",
+            "status": "approved",
+            "provider": "anthropic",
+            "title": "Website design concept",
+            "version_number": 4,
+            "source": "google_meet",
+            "updated_at": "2026-12-02T20:48:55.886+00:00",
+            "html": "16.9 KB",
+            "desktop_preview": "862 B",
+            "mobile_preview": "858 B",
+            "spec": "153.3 KB",
+            "total": "171.9 KB"
+          },
+          {
+            "id": "24c7a835-96d6-490b-b2e0-67db9a235128",
+            "status": "approved",
+            "provider": "anthropic",
+            "title": "[object Object]",
+            "version_number": 5,
+            "source": "google_meet",
+            "updated_at": "2026-12-02T23:28:37.589+00:00",
+            "html": "15.6 KB",
+            "desktop_preview": "862 B",
+            "mobile_preview": "858 B",
+            "spec": "139.1 KB",
+            "total": "156.4 KB"
+          },
+          {
+            "id": "11b42036-5a5d-45c9-9088-4a8a58c7e2bb",
+            "status": "approved",
+            "provider": "anthropic",
+            "title": "Website design concept",
+            "version_number": 2,
+            "source": "google_meet",
+            "updated_at": "2026-12-08T19:40:13.952+00:00",
+            "html": "13.6 KB",
+            "desktop_preview": "862 B",
+            "mobile_preview": "858 B",
+            "spec": "119.7 KB",
+            "total": "134.9 KB"
+          },
+          {
+            "id": "d5235427-94ad-44fb-88af-3dcbea17d384",
+            "status": "approved",
+            "provider": "anthropic",
+            "title": "Website design concept",
+            "version_number": 1,
+            "source": "google_meet",
+            "updated_at": "2026-12-07T22:05:28.448+00:00",
+            "html": "12.3 KB",
+            "desktop_preview": "862 B",
+            "mobile_preview": "858 B",
+            "spec": "110.5 KB",
+            "total": "124.5 KB"
+          },
+          {
+            "id": "c83a84db-e2bc-4933-b92c-fc0b7e34e065",
+            "status": "approved",
+            "provider": "anthropic",
+            "title": "Website design concept",
+            "version_number": 1,
+            "source": "google_meet",
+            "updated_at": "2026-12-08T20:24:55.867+00:00",
+            "html": "11.8 KB",
+            "desktop_preview": "862 B",
+            "mobile_preview": "858 B",
+            "spec": "107.6 KB",
+            "total": "121.1 KB"
+          },
+          {
+            "id": "21efb020-3de1-45ae-86f5-2d07c49603eb",
+            "status": "approved",
+            "provider": "anthropic",
+            "title": "Website design concept",
+            "version_number": 3,
+            "source": "google_meet",
+            "updated_at": "2026-12-01T18:33:15.676+00:00",
+            "html": "11.4 KB",
+            "desktop_preview": "862 B",
+            "mobile_preview": "858 B",
+            "spec": "97.3 KB",
+            "total": "110.4 KB"
+          },
+          {
+            "id": "c3002bba-e3f1-4dd8-9b1a-654f2c6dbceb",
+            "status": "approved",
+            "provider": "anthropic",
+            "title": "Website Update - New Section Prototype",
+            "version_number": 4,
+            "source": "google_meet",
+            "updated_at": "2026-12-01T18:37:08.317+00:00",
+            "html": "4.6 KB",
+            "desktop_preview": "862 B",
+            "mobile_preview": "858 B",
+            "spec": "102.2 KB",
+            "total": "108.5 KB"
+          },
+          {
+            "id": "1029b067-cafa-4569-9482-7cae61fedfbf",
+            "status": "approved",
+            "provider": "openai",
+            "title": "Real Estate Listings",
+            "version_number": 2,
+            "source": "google_meet",
+            "updated_at": "2026-12-02T15:12:50.253+00:00",
+            "html": "4.5 KB",
+            "desktop_preview": "862 B",
+            "mobile_preview": "858 B",
+            "spec": "75.9 KB",
+            "total": "82.1 KB"
+          },
+          {
+            "id": "081ca398-73c1-4b46-9a21-a2de521ab6c0",
+            "status": "rejected",
+            "provider": "openai",
+            "title": "Website design concept",
+            "version_number": 15,
+            "source": "google_meet",
+            "updated_at": "2026-12-09T20:53:13.872+00:00",
+            "html": "52.4 KB",
+            "desktop_preview": "862 B",
+            "mobile_preview": "858 B",
+            "spec": "19.9 KB",
+            "total": "74.0 KB"
+          },
+          {
+            "id": "0aa63baa-4637-4354-a1dd-17eb96b7e9a1",
+            "status": "rejected",
+            "provider": "openai",
+            "title": "Website design concept",
+            "version_number": 17,
+            "source": "google_meet",
+            "updated_at": "2026-12-09T21:19:38.677+00:00",
+            "html": "52.4 KB",
+            "desktop_preview": "862 B",
+            "mobile_preview": "858 B",
+            "spec": "18.4 KB",
+            "total": "72.6 KB"
+          }
+        ],
+        "cleanup_candidates": [
+          {
+            "id": "26b0a065-2f29-48c8-8195-6f6e1ea95eb4",
+            "status": "rejected",
+            "title": "Website design concept",
+            "updated_at": "2026-12-09T15:42:27.11+00:00",
+            "total": "393.1 KB",
+            "html_bytes": 42764,
+            "preview_bytes": 1720
+          },
+          {
+            "id": "081ca398-73c1-4b46-9a21-a2de521ab6c0",
+            "status": "rejected",
+            "title": "Website design concept",
+            "updated_at": "2026-12-09T20:53:13.872+00:00",
+            "total": "74.0 KB",
+            "html_bytes": 53702,
+            "preview_bytes": 1720
+          },
+          {
+            "id": "0aa63baa-4637-4354-a1dd-17eb96b7e9a1",
+            "status": "rejected",
+            "title": "Website design concept",
+            "updated_at": "2026-12-09T21:19:38.677+00:00",
+            "total": "72.6 KB",
+            "html_bytes": 53702,
+            "preview_bytes": 1720
+          },
+          {
+            "id": "3ed5d1bb-d1f6-45bf-bff7-3fbfc5e20bf8",
+            "status": "rejected",
+            "title": "Website design concept",
+            "updated_at": "2026-12-09T19:31:27.924+00:00",
+            "total": "71.8 KB",
+            "html_bytes": 53669,
+            "preview_bytes": 1720
+          },
+          {
+            "id": "a0b8b66f-7e83-4149-b847-e517446c7ac4",
+            "status": "rejected",
+            "title": "Website design concept",
+            "updated_at": "2026-12-09T20:40:44.345+00:00",
+            "total": "71.7 KB",
+            "html_bytes": 53613,
+            "preview_bytes": 1720
+          },
+          {
+            "id": "33b12ed5-297c-4e4b-b91e-834428c8ae25",
+            "status": "rejected",
+            "title": "Website design concept",
+            "updated_at": "2026-12-09T16:08:51.316+00:00",
+            "total": "71.2 KB",
+            "html_bytes": 54072,
+            "preview_bytes": 1720
+          },
+          {
+            "id": "81f5f8fd-40e2-4e04-abb4-abc191494919",
+            "status": "rejected",
+            "title": "Website design concept",
+            "updated_at": "2026-12-09T16:24:51.065+00:00",
+            "total": "70.8 KB",
+            "html_bytes": 53519,
+            "preview_bytes": 1720
+          },
+          {
+            "id": "f09bcc44-8752-4043-ba98-776619807ef1",
+            "status": "rejected",
+            "title": "Website design concept",
+            "updated_at": "2026-12-09T16:29:24.024+00:00",
+            "total": "69.9 KB",
+            "html_bytes": 53157,
+            "preview_bytes": 1720
+          },
+          {
+            "id": "ebed86ef-c503-4eb4-a4c3-e888d19a34e4",
+            "status": "rejected",
+            "title": "Rana Restaurant",
+            "updated_at": "2026-12-02T17:30:59.446+00:00",
+            "total": "67.0 KB",
+            "html_bytes": 17027,
+            "preview_bytes": 1720
+          },
+          {
+            "id": "b041e415-60ca-4d8d-bfd3-1597918e9e83",
+            "status": "rejected",
+            "title": "Website design concept",
+            "updated_at": "2026-12-08T23:48:16.856+00:00",
+            "total": "64.4 KB",
+            "html_bytes": 49118,
+            "preview_bytes": 1720
+          },
+          {
+            "id": "d45acb53-b832-4045-8e33-3d029d0bec11",
+            "status": "rejected",
+            "title": "Unconfirmed (Client name: Muhammad Taha)",
+            "updated_at": "2026-12-07T21:15:27.228+00:00",
+            "total": "64.2 KB",
+            "html_bytes": 46901,
+            "preview_bytes": 1720
+          },
+          {
+            "id": "8e9833bb-a63d-4ef5-ab52-2492adefedd4",
+            "status": "rejected",
+            "title": "Website design concept",
+            "updated_at": "2026-12-11T01:34:33.021+00:00",
+            "total": "61.3 KB",
+            "html_bytes": 18769,
+            "preview_bytes": 1720
+          },
+          {
+            "id": "9fa51128-915e-4497-8da3-e5caafe05055",
+            "status": "rejected",
+            "title": "Assumed Real Estate Co.",
+            "updated_at": "2026-12-08T23:48:16.856+00:00",
+            "total": "58.1 KB",
+            "html_bytes": 45628,
+            "preview_bytes": 1720
+          },
+          {
+            "id": "2e337085-eaed-48da-86e4-c4438f5cf32a",
+            "status": "rejected",
+            "title": "Website design concept",
+            "updated_at": "2026-12-08T22:12:24.856+00:00",
+            "total": "55.1 KB",
+            "html_bytes": 38564,
+            "preview_bytes": 1720
+          },
+          {
+            "id": "c788bca1-4e8a-4599-814d-e64e25163a16",
+            "status": "rejected",
+            "title": "Website design concept",
+            "updated_at": "2026-12-10T21:54:43.78+00:00",
+            "total": "54.2 KB",
+            "html_bytes": 46419,
+            "preview_bytes": 1720
+          },
+          {
+            "id": "97c18374-1ea6-4fe1-9921-963141635a1e",
+            "status": "rejected",
+            "title": "Not specified (placeholder: 'Neon Estates' — to be confirmed by client)",
+            "updated_at": "2026-12-08T23:48:16.856+00:00",
+            "total": "52.1 KB",
+            "html_bytes": 36531,
+            "preview_bytes": 1720
+          },
+          {
+            "id": "8e723eec-1eb3-427a-8b08-43eefbb8adf6",
+            "status": "rejected",
+            "title": "Website design concept",
+            "updated_at": "2026-12-10T21:54:43.78+00:00",
+            "total": "50.0 KB",
+            "html_bytes": 35971,
+            "preview_bytes": 1720
+          },
+          {
+            "id": "9b6b13dd-c45e-40c7-a531-1d8a556e2ce7",
+            "status": "rejected",
+            "title": "Website design concept",
+            "updated_at": "2026-12-08T23:48:16.856+00:00",
+            "total": "43.5 KB",
+            "html_bytes": 31392,
+            "preview_bytes": 1720
+          },
+          {
+            "id": "8ea07089-5600-4bde-acdb-34c3d11288ab",
+            "status": "rejected",
+            "title": "Not specified by client (placeholder: 'Neon Estate' used for design purposes only — to be confirmed)",
+            "updated_at": "2026-12-08T23:48:16.856+00:00",
+            "total": "42.7 KB",
+            "html_bytes": 26358,
+            "preview_bytes": 1720
+          },
+          {
+            "id": "c6c69ea4-b87a-458f-93e9-1bfc5a116ff9",
+            "status": "rejected",
+            "title": "Website design concept",
+            "updated_at": "2026-12-08T21:20:42.313+00:00",
+            "total": "41.3 KB",
+            "html_bytes": 37307,
+            "preview_bytes": 1720
+          },
+          {
+            "id": "d8c871bf-8d32-4eff-81f3-ac860ab2c903",
+            "status": "rejected",
+            "title": "Website design concept",
+            "updated_at": "2026-12-08T23:48:16.856+00:00",
+            "total": "40.9 KB",
+            "html_bytes": 29834,
+            "preview_bytes": 1720
+          },
+          {
+            "id": "06b223b7-c84c-4266-865f-f16d6ac9b853",
+            "status": "rejected",
+            "title": "Website design concept",
+            "updated_at": "2026-12-02T20:43:52.522+00:00",
+            "total": "37.8 KB",
+            "html_bytes": 32607,
+            "preview_bytes": 1720
+          },
+          {
+            "id": "9c5fde82-e91c-445c-89dd-9c5de766c38b",
+            "status": "rejected",
+            "title": "Assumed Real Estate Agency",
+            "updated_at": "2026-12-08T23:48:16.856+00:00",
+            "total": "37.7 KB",
+            "html_bytes": 29024,
+            "preview_bytes": 1720
+          },
+          {
+            "id": "c2c08a51-3b67-4d10-ba85-d113a86dce5e",
+            "status": "rejected",
+            "title": "Not specified (placeholder required — client to confirm)",
+            "updated_at": "2026-12-08T21:00:03.991+00:00",
+            "total": "32.7 KB",
+            "html_bytes": 18354,
+            "preview_bytes": 1720
+          },
+          {
+            "id": "4ac849c4-d6e6-4232-a150-f029f94a437d",
+            "status": "rejected",
+            "title": "Website design concept",
+            "updated_at": "2026-12-02T20:37:34.719+00:00",
+            "total": "27.0 KB",
+            "html_bytes": 17732,
+            "preview_bytes": 1720
+          },
+          {
+            "id": "55516fce-b22e-4020-9d90-0cf0d7458e67",
+            "status": "rejected",
+            "title": "Website design concept",
+            "updated_at": "2026-12-02T15:06:37.585+00:00",
+            "total": "24.4 KB",
+            "html_bytes": 17931,
+            "preview_bytes": 1720
+          },
+          {
+            "id": "d6bb2534-8c0a-4f00-ba7e-31d77c5c92a9",
+            "status": "rejected",
+            "title": "Website design concept",
+            "updated_at": "2026-12-02T15:05:52.744+00:00",
+            "total": "24.2 KB",
+            "html_bytes": 18218,
+            "preview_bytes": 1720
+          },
+          {
+            "id": "4d8a6aea-96d8-4038-88e5-d8ce9368d77f",
+            "status": "rejected",
+            "title": "Website design concept",
+            "updated_at": "2026-12-11T01:38:50.977+00:00",
+            "total": "23.1 KB",
+            "html_bytes": 20393,
+            "preview_bytes": 1720
+          },
+          {
+            "id": "d0f3979a-50b2-497b-8eab-939e10f21b19",
+            "status": "rejected",
+            "title": "Website design concept",
+            "updated_at": "2026-12-11T01:20:07.889+00:00",
+            "total": "22.4 KB",
+            "html_bytes": 19659,
+            "preview_bytes": 1720
+          },
+          {
+            "id": "916c37b8-c103-466c-9581-8529167af642",
+            "status": "rejected",
+            "title": "Website design concept",
+            "updated_at": "2026-12-11T01:15:07.553+00:00",
+            "total": "21.5 KB",
+            "html_bytes": 18737,
+            "preview_bytes": 1720
+          },
+          {
+            "id": "ed7a6d3d-1ef4-415a-80de-c5719ebd0d81",
+            "status": "rejected",
+            "title": "Website design concept",
+            "updated_at": "2026-12-11T01:02:38.532+00:00",
+            "total": "21.1 KB",
+            "html_bytes": 18284,
+            "preview_bytes": 1720
+          },
+          {
+            "id": "77782b63-b7f4-44c7-bfbc-f5d32b5a4c69",
+            "status": "rejected",
+            "title": "Website design concept",
+            "updated_at": "2026-12-08T20:42:55.475+00:00",
+            "total": "19.0 KB",
+            "html_bytes": 16158,
+            "preview_bytes": 1720
+          },
+          {
+            "id": "58866e2c-4fe5-406e-a42b-5dfe9aebb369",
+            "status": "rejected",
+            "title": "Website design concept",
+            "updated_at": "2026-12-01T17:11:49.747+00:00",
+            "total": "16.5 KB",
+            "html_bytes": 9485,
+            "preview_bytes": 1720
+          },
+          {
+            "id": "1ca072a1-c11d-4c03-8b92-6653e623a3f5",
+            "status": "rejected",
+            "title": "Website design concept",
+            "updated_at": "2026-12-07T21:09:29.834+00:00",
+            "total": "14.1 KB",
+            "html_bytes": 11217,
+            "preview_bytes": 1720
+          },
+          {
+            "id": "0b4bb53e-1079-40f9-9d13-bc75bf4ea7c3",
+            "status": "rejected",
+            "title": "Website design concept",
+            "updated_at": "2026-12-02T20:45:29.966+00:00",
+            "total": "3.7 KB",
+            "html_bytes": 244,
+            "preview_bytes": 1720
+          }
+        ],
+        "strip_preview_candidates": []
+      }
+    },
+    {
+      "label": "Intake (.env)",
+      "projectHost": "ivcceeqkkfvmwlljqovk.supabase.co",
+      "ok": true,
+      "error": null,
+      "tables": {
+        "clients": {
+          "exists": true,
+          "count": 2
+        },
+        "meetings": {
+          "exists": true,
+          "count": 18
+        },
+        "files": {
+          "exists": true,
+          "count": 210
+        },
+        "website_designs": {
+          "exists": false
+        },
+        "design_concepts": {
+          "exists": false
+        },
+        "projects": {
+          "exists": false
+        }
+      }
+    }
+  ]
+}

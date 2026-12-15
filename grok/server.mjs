@@ -19,7 +19,6 @@ import { fileURLToPath } from "node:url";
 import { runIntake } from "./aiwp-intake.mjs";
 import { runDesign } from "./aiwp-design.mjs";
 import { runManualUpload } from "./aiwp-manual-upload.mjs";
-
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 function runPullRevisions() {
@@ -141,6 +140,22 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
+server.on("error", (err) => {
+  if (err?.code === "EADDRINUSE") {
+    console.error(
+      JSON.stringify({
+        ok: false,
+        error: "port_in_use",
+        port,
+        message: `AIWP server already running on port ${port}. Keep that process; do not start a second one.`,
+      }),
+    );
+    process.exit(0);
+  }
+  console.error(err);
+  process.exit(1);
+});
+
 server.listen(port, host, () => {
   console.log(
     JSON.stringify(
@@ -153,6 +168,7 @@ server.listen(port, host, () => {
         manualWebhook: `http://127.0.0.1:${port}/webhook/manual-transcript-upload`,
         intakeEveryMs: cfg.intakeCronMs,
         designMode: cfg.designMode,
+        autoIntake: cfg.intakeCronMs > 0,
       },
       null,
       2,
@@ -160,23 +176,35 @@ server.listen(port, host, () => {
   );
 });
 
+let intakeBusy = false;
+
 async function tickIntake() {
-  try {
-    const out = await runIntake({ skipDesignTrigger: false });
-    console.log("[intake]", JSON.stringify(out));
-  } catch (e) {
-    console.error("[intake]", e);
+  if (intakeBusy) {
+    console.log("[intake] skip overlapping tick");
+    return;
   }
+  intakeBusy = true;
   try {
-    const rev = await runPullRevisions();
-    if (rev.out) console.log("[revisions]", rev.out);
-    if (rev.err) console.error("[revisions]", rev.err);
-  } catch (e) {
-    console.error("[revisions]", e);
+    try {
+      const out = await runIntake({ skipDesignTrigger: false });
+      console.log("[intake]", JSON.stringify(out));
+    } catch (e) {
+      console.error("[intake]", e);
+    }
+    try {
+      const rev = await runPullRevisions();
+      if (rev.out) console.log("[revisions]", rev.out);
+      if (rev.err) console.error("[revisions]", rev.err);
+    } catch (e) {
+      console.error("[revisions]", e);
+    }
+  } finally {
+    intakeBusy = false;
   }
 }
 
 if (cfg.intakeCronMs > 0) {
-  setTimeout(tickIntake, 5000);
+  // First poll quickly after boot, then every AIWP_INTAKE_INTERVAL_MS.
+  setTimeout(tickIntake, 3000);
   setInterval(tickIntake, cfg.intakeCronMs);
 }

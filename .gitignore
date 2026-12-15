@@ -7,6 +7,10 @@ node_modules/
 grok/_extracted/
 grok/jobs/pending/
 grok/jobs/done/
+grok/jobs/logs/
+grok/jobs/figma-png-pending/
+grok/jobs/figma-png-done/
+grok/jobs/_figma_push/
 grok/jobs/_transcript.txt
 grok/jobs/_*.html
 grok/jobs/_cloud_secrets.env
