@@ -9,7 +9,7 @@ async function callAnthropic(apiKey, model, system, user, maxTokens = 4096) {
     body: JSON.stringify({
       model,
       max_tokens: maxTokens,
-      temperature: 0.2,
+      // Sonnet 5.5+ rejects temperature; omit for current Anthropic models.
       system,
       messages: [{ role: "user", content: user }],
     }),
@@ -89,7 +89,7 @@ export async function callProvider(cfg, provider, system, user, { maxTokens, tem
     };
   }
   const apiKey = String(cfg.anthropicApiKey || "").trim();
-  const model = String(cfg.anthropicModel || "claude-sonnet-4-5").trim();
+  const model = String(cfg.anthropicModel || "claude-sonnet-5-5").trim();
   if (!apiKey) return { text: "", model, liveAi: false, missing: "ANTHROPIC_API_KEY" };
   return {
     text: await callAnthropic(apiKey, model, system, user, maxTokens || 4096),

@@ -727,32 +727,42 @@ async function runSingleProvider(
     designProvider: validated.designProvider || "anthropic",
   };
 
-  const existing = await sb.get(
-    "design_concepts",
-    `drive_transcript_file_id=eq.${encodeURIComponent(ctx.transcriptFileId)}&provider=eq.${encodeURIComponent(ctx.designProvider)}&select=id,status,provider,model,design_spec&limit=10`,
-  );
-  const rows = Array.isArray(existing) ? existing : [];
-  const active = rows.find((r) => {
-    if (
-      !["generating", "rendering", "awaiting_approval", "approved", "ready"].includes(
-        r.status,
-      )
-    ) {
-      return false;
-    }
-    const rowBackend = designAiBackendOf({
-      model: r.model,
-      ai_backend:
-        r.design_spec &&
-        typeof r.design_spec === "object" &&
-        r.design_spec.phase1 &&
-        typeof r.design_spec.phase1 === "object"
-          ? r.design_spec.phase1.ai_backend
-          : r.design_spec?.ai_backend,
+  // Dedupe against design_concepts when available. Intake Supabase often lacks this
+  // table (it lives on AIwebsite); HMAC callback still creates the dashboard row.
+  let active = null;
+  try {
+    const existing = await sb.get(
+      "design_concepts",
+      `drive_transcript_file_id=eq.${encodeURIComponent(ctx.transcriptFileId)}&provider=eq.${encodeURIComponent(ctx.designProvider)}&select=id,status,provider,model,design_spec&limit=10`,
+    );
+    const rows = Array.isArray(existing) ? existing : [];
+    active = rows.find((r) => {
+      if (
+        !["generating", "rendering", "awaiting_approval", "approved", "ready"].includes(
+          r.status,
+        )
+      ) {
+        return false;
+      }
+      const rowBackend = designAiBackendOf({
+        model: r.model,
+        ai_backend:
+          r.design_spec &&
+          typeof r.design_spec === "object" &&
+          r.design_spec.phase1 &&
+          typeof r.design_spec.phase1 === "object"
+            ? r.design_spec.phase1.ai_backend
+            : r.design_spec?.ai_backend,
+      });
+      // Cursor-Claude and Anthropic-key Claude both use provider=anthropic — keep them distinct.
+      return rowBackend === wantAiBackend;
     });
-    // Cursor-Claude and Anthropic-key Claude both use provider=anthropic — keep them distinct.
-    return rowBackend === wantAiBackend;
-  });
+  } catch (e) {
+    console.warn(
+      "[design] design_concepts dedupe skipped (table may be on AIwebsite only):",
+      String(e?.message || e),
+    );
+  }
   if (active && !ctx.regenerate && !ctx.approveExisting) {
     return {
       ok: true,
