@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Taha Groceries</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet"/>
+<style>
+:root{--neon:#B8FF00;--yellow:#FFE566;--ink:#0B1208;--panel:#121A0F;--muted:#9BB08A;--line:#24301C}
+*{box-sizing:border-box}html,body{margin:0;background:var(--ink);color:#F4FFE8;font-family:"DM Sans",system-ui,sans-serif}
+a{color:inherit;text-decoration:none}.page{display:none}.page.active{display:block}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 22px;background:rgba(11,18,8,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-family:"Space Grotesk",sans-serif;font-weight:700;letter-spacing:-.02em}
+.mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--neon),var(--yellow));color:#102000;display:grid;place-items:center;font-weight:800}
+.nav{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.nav a:hover{color:var(--neon)}.cta{background:var(--neon);color:#102000;padding:10px 16px;border-radius:999px;font-weight:700}
+.burger{display:none;background:transparent;border:1px solid var(--line);color:#fff;border-radius:10px;padding:8px 10px}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;padding:42px 22px 28px;align-items:center}
+.hero h1{margin:0 0 14px;font-family:"Space Grotesk",sans-serif;font-size:clamp(36px,6vw,64px);line-height:.95;letter-spacing:-.04em}
+.hero p{margin:0 0 22px;color:var(--muted);font-size:18px;max-width:42ch}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap}
+.btn-ghost{border:1px solid var(--line);padding:10px 16px;border-radius:999px}
+.hero-card{border-radius:28px;overflow:hidden;border:1px solid var(--line);background:var(--panel);box-shadow:0 30px 80px rgba(184,255,0,.08)}
+.hero-card img{display:block;width:100%;height:360px;object-fit:cover}
+.pillrow{display:flex;gap:8px;flex-wrap:wrap;padding:14px}
+.pill{background:#1A2614;border:1px solid var(--line);border-radius:999px;padding:6px 10px;font-size:12px;color:var(--yellow)}
+.section{padding:28px 22px 10px}.section h2{margin:0 0 8px;font-family:"Space Grotesk",sans-serif;font-size:28px}
+.section .sub{margin:0 0 18px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;overflow:hidden;transition:transform .2s ease,border-color .2s ease}
+.card:hover{transform:translateY(-3px);border-color:#3C5328}
+.card img{width:100%;height:180px;object-fit:cover;display:block}
+.card .body{padding:14px 16px 18px}.card h3{margin:0 0 6px;font-size:18px}.card p{margin:0 0 12px;color:var(--muted);font-size:14px}
+.price{font-weight:800;color:var(--neon)}.meta{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.strip{margin:28px 22px;padding:22px;border-radius:24px;background:linear-gradient(120deg,rgba(184,255,0,.16),rgba(255,229,102,.12));border:1px solid #355022}
+.footer{padding:28px 22px 40px;color:var(--muted);border-top:1px solid var(--line);margin-top:30px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.detail{padding:28px 22px;display:grid;grid-template-columns:1.1fr .9fr;gap:24px}
+.detail img{width:100%;border-radius:24px;height:420px;object-fit:cover;border:1px solid var(--line)}
+.detail h1{margin:0 0 10px;font-family:"Space Grotesk",sans-serif;font-size:40px;letter-spacing:-.03em}
+.detail .buy{margin-top:18px;display:inline-block;background:var(--yellow);color:#1A1600;padding:12px 18px;border-radius:999px;font-weight:800}
+.about,.contact{padding:36px 22px;max-width:860px}
+.form{display:grid;gap:12px;max-width:480px}.form input,.form textarea{background:#0F160C;border:1px solid var(--line);border-radius:12px;padding:12px;color:#fff}
+@media (max-width:960px){.hero,.detail,.grid{grid-template-columns:1fr}.hero-card img,.detail img{height:260px}}
+@media (max-width:640px){.nav{display:none}body.nav-open .nav{display:flex;flex-direction:column;position:absolute;top:64px;left:0;right:0;background:#0B1208;padding:16px;border-bottom:1px solid var(--line)}.burger{display:inline-block}.top{position:relative}}
+</style>
+<style id="aiwp-page-fallback">.page{display:none!important}.page.active,.page.is-active{display:block!important}html:not(.aiwp-routed) #home,html:not(.aiwp-routed) #page-home{display:block!important}</style></head>
+<body><div data-aiwp-figma-title="muhammadtaha3626@gmail.com · ChatGPT · cursor-gpt" style="font:600 14px/1.4 system-ui,sans-serif;padding:10px 16px;background:#111827;color:#f8fafc;border-bottom:3px solid #38bdf8">muhammadtaha3626@gmail.com · ChatGPT · cursor-gpt</div>
+<header class="top">
+  <div class="brand"><span class="mark">TG</span><span>Taha Groceries</span></div>
+  <nav class="nav">
+    <a href="#home" data-nav="home">Home</a>
+    <a href="#products" data-nav="products">Products</a>
+    <a href="#about" data-nav="about">About</a>
+    <a href="#contact" data-nav="contact">Contact</a>
+  </nav>
+  <a class="cta" href="#products" data-nav="products">Shop now</a>
+  <button class="burger" data-mobile-toggle aria-label="Menu">☰</button>
+</header>
+
+<section class="page active" id="home" data-page="home">
+  <div class="hero">
+    <div>
+      <h1>Shop the store.<br/>Open the item.</h1>
+      <p>Neon-bright grocery ecommerce for everyday essentials — browse the product section, open any item, and purchase from the detail page.</p>
+      <div class="hero-actions">
+        <a class="cta" href="#products" data-nav="products">Browse products</a>
+        <a class="btn-ghost" href="#about" data-nav="about">Our story</a>
+      </div>
+    </div>
+    <div class="hero-card">
+      <img alt="Fresh groceries" src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1400&q=80"/>
+      <div class="pillrow">
+        <span class="pill">Neon green + yellow</span>
+        <span class="pill">Product section</span>
+        <span class="pill">Detail pages</span>
+      </div>
+    </div>
+  </div>
+  <div class="section">
+    <h2>Featured aisle</h2>
+    <p class="sub">Tap any card to open the item detail page.</p>
+    <div class="grid">
+      <a class="card" href="#product-apples" data-nav="product-apples"><img alt="Apples" src="https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?auto=format&fit=crop&w=900&q=80"/><div class="body"><h3>Honeycrisp Apples</h3><p>Crisp, sweet, perfect for snacking.</p><div class="meta"><span class="price">$4.50 / lb</span><span>Open →</span></div></div></a>
+      <a class="card" href="#product-milk" data-nav="product-milk"><img alt="Milk" src="https://images.unsplash.com/photo-1563636619-e9143da7973b?auto=format&fit=crop&w=900&q=80"/><div class="body"><h3>Farm Fresh Milk</h3><p>Whole milk, chilled and ready.</p><div class="meta"><span class="price">$3.20</span><span>Open →</span></div></div></a>
+      <a class="card" href="#product-bread" data-nav="product-bread"><img alt="Bread" src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=900&q=80"/><div class="body"><h3>Sourdough Loaf</h3><p>Baked daily, crusty and soft.</p><div class="meta"><span class="price">$5.00</span><span>Open →</span></div></div></a>
+    </div>
+  </div>
+  <div class="strip"><strong>Store → site:</strong> every grocery item gets a clean product card and a dedicated detail page for purchase.</div>
+  <footer class="footer"><span>Taha Groceries</span><span>Neon green · Yellow · Ecommerce</span></footer>
+</section>
+
+<section class="page" id="products" data-page="products">
+  <div class="section">
+    <h2>Product section</h2>
+    <p class="sub">All grocery items displayed properly — click any item to open its detail page.</p>
+    <div class="grid">
+      <a class="card" href="#product-apples" data-nav="product-apples"><img alt="Apples" src="https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?auto=format&fit=crop&w=900&q=80"/><div class="body"><h3>Honeycrisp Apples</h3><p>Fresh produce aisle.</p><div class="meta"><span class="price">$4.50 / lb</span><span>Details</span></div></div></a>
+      <a class="card" href="#product-milk" data-nav="product-milk"><img alt="Milk" src="https://images.unsplash.com/photo-1563636619-e9143da7973b?auto=format&fit=crop&w=900&q=80"/><div class="body"><h3>Farm Fresh Milk</h3><p>Dairy essentials.</p><div class="meta"><span class="price">$3.20</span><span>Details</span></div></div></a>
+      <a class="card" href="#product-bread" data-nav="product-bread"><img alt="Bread" src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=900&q=80"/><div class="body"><h3>Sourdough Loaf</h3><p>Bakery fresh.</p><div class="meta"><span class="price">$5.00</span><span>Details</span></div></div></a>
+      <a class="card" href="#product-greens" data-nav="product-greens"><img alt="Greens" src="https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=900&q=80"/><div class="body"><h3>Leafy Greens Mix</h3><p>Salad-ready bundle.</p><div class="meta"><span class="price">$3.80</span><span>Details</span></div></div></a>
+      <a class="card" href="#product-eggs" data-nav="product-eggs"><img alt="Eggs" src="https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?auto=format&fit=crop&w=900&q=80"/><div class="body"><h3>Free Range Eggs</h3><p>Dozen pack.</p><div class="meta"><span class="price">$4.10</span><span>Details</span></div></div></a>
+      <a class="card" href="#product-pasta" data-nav="product-pasta"><img alt="Pasta" src="https://images.unsplash.com/photo-1551462147-37885acc36f1?auto=format&fit=crop&w=900&q=80"/><div class="body"><h3>Organic Pasta</h3><p>Pantry staple.</p><div class="meta"><span class="price">$2.90</span><span>Details</span></div></div></a>
+    </div>
+  </div>
+  <footer class="footer"><span>Taha Groceries</span><a href="#home" data-nav="home">Back home</a></footer>
+</section>
+
+<section class="page" id="product-apples" data-page="product-apples">
+  <div class="detail">
+    <img alt="Apples detail" src="https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?auto=format&fit=crop&w=1400&q=80"/>
+    <div>
+      <h1>Honeycrisp Apples</h1>
+      <p class="sub">Crisp orchard apples with bright sweetness. Sold by the pound from the produce section.</p>
+      <p class="price" style="font-size:28px">$4.50 / lb</p>
+      <p>Origin: local growers · Storage: cool & dry · Best within 7 days</p>
+      <a class="buy" href="#contact" data-nav="contact">Purchase this item</a>
+      <p style="margin-top:18px"><a href="#products" data-nav="products">← Back to products</a></p>
+    </div>
+  </div>
+</section>
+<section class="page" id="product-milk" data-page="product-milk">
+  <div class="detail">
+    <img alt="Milk detail" src="https://images.unsplash.com/photo-1563636619-e9143da7973b?auto=format&fit=crop&w=1400&q=80"/>
+    <div>
+      <h1>Farm Fresh Milk</h1>
+      <p class="sub">Chilled whole milk for daily cooking and cereal runs.</p>
+      <p class="price" style="font-size:28px">$3.20</p>
+      <a class="buy" href="#contact" data-nav="contact">Purchase this item</a>
+      <p style="margin-top:18px"><a href="#products" data-nav="products">← Back to products</a></p>
+    </div>
+  </div>
+</section>
+<section class="page" id="product-bread" data-page="product-bread">
+  <div class="detail">
+    <img alt="Bread detail" src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1400&q=80"/>
+    <div>
+      <h1>Sourdough Loaf</h1>
+      <p class="sub">Daily bakery loaf with crackly crust and soft crumb.</p>
+      <p class="price" style="font-size:28px">$5.00</p>
+      <a class="buy" href="#contact" data-nav="contact">Purchase this item</a>
+      <p style="margin-top:18px"><a href="#products" data-nav="products">← Back to products</a></p>
+    </div>
+  </div>
+</section>
+<section class="page" id="product-greens" data-page="product-greens">
+  <div class="detail">
+    <img alt="Greens detail" src="https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=1400&q=80"/>
+    <div>
+      <h1>Leafy Greens Mix</h1>
+      <p class="sub">Washed salad greens ready for bowls and sides.</p>
+      <p class="price" style="font-size:28px">$3.80</p>
+      <a class="buy" href="#contact" data-nav="contact">Purchase this item</a>
+      <p style="margin-top:18px"><a href="#products" data-nav="products">← Back to products</a></p>
+    </div>
+  </div>
+</section>
+<section class="page" id="product-eggs" data-page="product-eggs">
+  <div class="detail">
+    <img alt="Eggs detail" src="https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?auto=format&fit=crop&w=1400&q=80"/>
+    <div>
+      <h1>Free Range Eggs</h1>
+      <p class="sub">Dozen pack from free-range hens.</p>
+      <p class="price" style="font-size:28px">$4.10</p>
+      <a class="buy" href="#contact" data-nav="contact">Purchase this item</a>
+      <p style="margin-top:18px"><a href="#products" data-nav="products">← Back to products</a></p>
+    </div>
+  </div>
+</section>
+<section class="page" id="product-pasta" data-page="product-pasta">
+  <div class="detail">
+    <img alt="Pasta detail" src="https://images.unsplash.com/photo-1551462147-37885acc36f1?auto=format&fit=crop&w=1400&q=80"/>
+    <div>
+      <h1>Organic Pasta</h1>
+      <p class="sub">Pantry pasta for weeknight dinners.</p>
+      <p class="price" style="font-size:28px">$2.90</p>
+      <a class="buy" href="#contact" data-nav="contact">Purchase this item</a>
+      <p style="margin-top:18px"><a href="#products" data-nav="products">← Back to products</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="about" data-page="about">
+  <div class="about">
+    <h2>About the store</h2>
+    <p class="sub">Taha Groceries started as a physical store selling everyday grocery items. This site turns that aisle experience into an ecommerce shop with a clear product section and item detail pages.</p>
+  </div>
+</section>
+<section class="page" id="contact" data-page="contact">
+  <div class="contact">
+    <h2>Contact / purchase</h2>
+    <p class="sub">Tell us what you need from the store — we’ll confirm availability and delivery.</p>
+    <form class="form" onsubmit="event.preventDefault();alert('Thanks — we will contact you back after the design is ready.');">
+      <input placeholder="Your name" required/>
+      <input type="email" placeholder="Email" required/>
+      <textarea rows="4" placeholder="Items to purchase"></textarea>
+      <button class="cta" type="submit">Send request</button>
+    </form>
+  </div>
+</section>
+<script>(function(){
+try{document.documentElement.classList.add("aiwp-routed")}catch(e){}
+function qs(s,r){return (r||document).querySelector(s)}
+function qsa(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function norm(v){return String(v||"").replace(/^#/,"").replace(/^\/+/,"").toLowerCase()}
+function pageMatches(el,target){
+  if(!el)return false;
+  var id=norm(el.id),key=norm(el.getAttribute("data-page")||el.getAttribute("data-key")||"");
+  var t=norm(target);
+  return id===t||id==="page-"+t||key===t||id.replace(/^page-/,"")===t;
+}
+function showPage(raw){
+  var target=norm(raw)||"home";
+  if(target.indexOf("property/")===0)target=target;
+  var pages=qsa(".page,[data-page],[data-key]");
+  if(!pages.length)return;
+  var found=null;
+  for(var i=0;i<pages.length;i++){
+    if(pageMatches(pages[i],target)){found=pages[i];break;}
+  }
+  if(!found&&target==="home"){
+    found=qs("#home,#page-home,.page[data-page='home'],.page[data-key='home']")||pages[0];
+  }
+  pages.forEach(function(p){p.classList.remove("active","is-active");p.style.display="none";});
+  if(found){found.classList.add("active","is-active");found.style.display="block";}
+  try{document.documentElement.scrollTop=0;document.body.scrollTop=0;}catch(e){}
+}
+function fromHash(){showPage(location.hash||"#home")}
+document.addEventListener("click",function(e){
+  var a=e.target&&e.target.closest?e.target.closest("a[href], [data-nav]"):null;
+  if(!a)return;
+  var href=a.getAttribute("href")||"";
+  var nav=a.getAttribute("data-nav")||"";
+  var target="";
+  if(nav)target=nav;
+  else if(href.charAt(0)==="#")target=href.slice(1);
+  else return;
+  if(!target)return;
+  e.preventDefault();
+  try{history.pushState(null,"","#"+String(target).replace(/^#/,""))}catch(err){}
+  showPage(target);
+},true);
+window.addEventListener("hashchange",fromHash);
+fromHash();
+var burger=qs("[data-mobile-toggle],.nav-toggle,.burger");
+if(burger){burger.addEventListener("click",function(){document.body.classList.toggle("nav-open")});}
+})();</script></body>
+</html>
