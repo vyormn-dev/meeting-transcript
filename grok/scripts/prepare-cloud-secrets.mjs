@@ -42,15 +42,8 @@ const keep = [
   "GOOGLE_REFRESH_TOKEN",
   "AIWP_AI_BACKEND",
   "AIWP_DESIGN_MODE",
-  "AIWP_CLAUDE_API_DESIGN",
-  "ANTHROPIC_API_KEY",
-  "ANTHROPIC_MODEL",
   "AGENCY_EMAIL_DOMAINS",
   "GOOGLE_DRIVE_ROOT_FOLDER_ID",
-  "TO_DESIGN_API_KEY",
-  "FIGMA_FILE_KEY",
-  "FIGMA_ACCESS_TOKEN",
-  "FIGMA_CLIP_MODE",
 ];
 
 const out = [];
@@ -65,13 +58,7 @@ out.push("AIWP_AI_BACKEND=cursor");
 out.push("AIWP_DESIGN_MODE=cursor-agent");
 
 const unique = [...new Set(out)];
-if (!unique.some((l) => l.startsWith("AIWP_CLAUDE_API_DESIGN="))) {
-  unique.push("AIWP_CLAUDE_API_DESIGN=true");
-}
 fs.mkdirSync(path.dirname(outPath), { recursive: true });
 fs.writeFileSync(outPath, unique.join("\n") + "\n");
 console.log(`lines=${unique.length}`);
 console.log(`has_refresh=${unique.some((l) => l.startsWith("GOOGLE_REFRESH_TOKEN="))}`);
-console.log(
-  `has_anthropic=${unique.some((l) => l.startsWith("ANTHROPIC_API_KEY="))}`,
-);

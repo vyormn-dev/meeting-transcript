@@ -296,8 +296,7 @@ async function generateDesign(cfg, ctx, analysis) {
   );
 
   const result = await callProvider(cfg, provider, system, user, {
-    // Headroom for full multi-page HTML (Sonnet 5.5 thinking also counts if enabled).
-    maxTokens: 64000,
+    maxTokens: 16000,
     temperature: isSurgical ? 0.1 : 0.3,
   });
 
@@ -317,19 +316,6 @@ async function generateDesign(cfg, ctx, analysis) {
       html = finalizePrototypeHtml(ctx.previousPrototypeHtml);
     }
     liveAi = true;
-  }
-
-  // Reject near-empty prototypes (banner/router only) so Design Review never shows a blank card.
-  const bodyText = String(html || "")
-    .replace(/<script[\s\S]*?<\/script>/gi, "")
-    .replace(/<style[\s\S]*?<\/style>/gi, "")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-  if (liveAi && (html.length < 4000 || bodyText.length < 200)) {
-    throw new Error(
-      `Provider ${provider} returned unusable prototype HTML (chars=${html.length}, text=${bodyText.length}). Retry generation.`,
-    );
   }
 
   return {
@@ -741,42 +727,32 @@ async function runSingleProvider(
     designProvider: validated.designProvider || "anthropic",
   };
 
-  // Dedupe against design_concepts when available. Intake Supabase often lacks this
-  // table (it lives on AIwebsite); HMAC callback still creates the dashboard row.
-  let active = null;
-  try {
-    const existing = await sb.get(
-      "design_concepts",
-      `drive_transcript_file_id=eq.${encodeURIComponent(ctx.transcriptFileId)}&provider=eq.${encodeURIComponent(ctx.designProvider)}&select=id,status,provider,model,design_spec&limit=10`,
-    );
-    const rows = Array.isArray(existing) ? existing : [];
-    active = rows.find((r) => {
-      if (
-        !["generating", "rendering", "awaiting_approval", "approved", "ready"].includes(
-          r.status,
-        )
-      ) {
-        return false;
-      }
-      const rowBackend = designAiBackendOf({
-        model: r.model,
-        ai_backend:
-          r.design_spec &&
-          typeof r.design_spec === "object" &&
-          r.design_spec.phase1 &&
-          typeof r.design_spec.phase1 === "object"
-            ? r.design_spec.phase1.ai_backend
-            : r.design_spec?.ai_backend,
-      });
-      // Cursor-Claude and Anthropic-key Claude both use provider=anthropic — keep them distinct.
-      return rowBackend === wantAiBackend;
+  const existing = await sb.get(
+    "design_concepts",
+    `drive_transcript_file_id=eq.${encodeURIComponent(ctx.transcriptFileId)}&provider=eq.${encodeURIComponent(ctx.designProvider)}&select=id,status,provider,model,design_spec&limit=10`,
+  );
+  const rows = Array.isArray(existing) ? existing : [];
+  const active = rows.find((r) => {
+    if (
+      !["generating", "rendering", "awaiting_approval", "approved", "ready"].includes(
+        r.status,
+      )
+    ) {
+      return false;
+    }
+    const rowBackend = designAiBackendOf({
+      model: r.model,
+      ai_backend:
+        r.design_spec &&
+        typeof r.design_spec === "object" &&
+        r.design_spec.phase1 &&
+        typeof r.design_spec.phase1 === "object"
+          ? r.design_spec.phase1.ai_backend
+          : r.design_spec?.ai_backend,
     });
-  } catch (e) {
-    console.warn(
-      "[design] design_concepts dedupe skipped (table may be on AIwebsite only):",
-      String(e?.message || e),
-    );
-  }
+    // Cursor-Claude and Anthropic-key Claude both use provider=anthropic — keep them distinct.
+    return rowBackend === wantAiBackend;
+  });
   if (active && !ctx.regenerate && !ctx.approveExisting) {
     return {
       ok: true,

@@ -1,7 +1,4 @@
 async function callAnthropic(apiKey, model, system, user, maxTokens = 4096) {
-  // Sonnet 5.5+: adaptive thinking defaults to effort=high and counts toward
-  // max_tokens. Without lowering effort / skipping up-front thinking, HTML
-  // generation often returns empty text (blank Design Review preview).
   const resp = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: {
@@ -12,9 +9,7 @@ async function callAnthropic(apiKey, model, system, user, maxTokens = 4096) {
     body: JSON.stringify({
       model,
       max_tokens: maxTokens,
-      // Sonnet 5.5+ rejects temperature / top_p / top_k.
-      thinking: { type: "between_tools" },
-      output_config: { effort: "medium" },
+      temperature: 0.2,
       system,
       messages: [{ role: "user", content: user }],
     }),
@@ -94,7 +89,7 @@ export async function callProvider(cfg, provider, system, user, { maxTokens, tem
     };
   }
   const apiKey = String(cfg.anthropicApiKey || "").trim();
-  const model = String(cfg.anthropicModel || "claude-sonnet-5-5").trim();
+  const model = String(cfg.anthropicModel || "claude-sonnet-4-5").trim();
   if (!apiKey) return { text: "", model, liveAi: false, missing: "ANTHROPIC_API_KEY" };
   return {
     text: await callAnthropic(apiKey, model, system, user, maxTokens || 4096),

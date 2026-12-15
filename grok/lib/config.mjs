@@ -84,7 +84,7 @@ export function loadRuntimeConfig() {
     anthropicApiKey: env("ANTHROPIC_API_KEY", ""),
     openaiApiKey: env("OPENAI_API_KEY", ""),
     geminiApiKey: env("GEMINI_API_KEY", ""),
-    anthropicModel: env("ANTHROPIC_MODEL", "claude-sonnet-5-5"),
+    anthropicModel: env("ANTHROPIC_MODEL", "claude-sonnet-4-5"),
     openaiModel: env("OPENAI_MODEL", "gpt-4.1"),
     geminiModel: env("GEMINI_MODEL", "gemini-2.0-flash"),
 
