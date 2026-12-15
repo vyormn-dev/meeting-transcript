@@ -296,7 +296,8 @@ async function generateDesign(cfg, ctx, analysis) {
   );
 
   const result = await callProvider(cfg, provider, system, user, {
-    maxTokens: 16000,
+    // Headroom for full multi-page HTML (Sonnet 5.5 thinking also counts if enabled).
+    maxTokens: 64000,
     temperature: isSurgical ? 0.1 : 0.3,
   });
 
@@ -316,6 +317,19 @@ async function generateDesign(cfg, ctx, analysis) {
       html = finalizePrototypeHtml(ctx.previousPrototypeHtml);
     }
     liveAi = true;
+  }
+
+  // Reject near-empty prototypes (banner/router only) so Design Review never shows a blank card.
+  const bodyText = String(html || "")
+    .replace(/<script[\s\S]*?<\/script>/gi, "")
+    .replace(/<style[\s\S]*?<\/style>/gi, "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (liveAi && (html.length < 4000 || bodyText.length < 200)) {
+    throw new Error(
+      `Provider ${provider} returned unusable prototype HTML (chars=${html.length}, text=${bodyText.length}). Retry generation.`,
+    );
   }
 
   return {
