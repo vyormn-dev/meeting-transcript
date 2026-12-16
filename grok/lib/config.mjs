@@ -38,16 +38,21 @@ export function loadRuntimeConfig() {
     designMode: String(env("AIWP_DESIGN_MODE", "cursor-agent")).trim().toLowerCase() || "cursor-agent",
     /**
      * Who generates HTML:
-     * - cursor: Cursor/Grok subscription models via Automation (no personal AI API keys)
+     * - cursor: Cursor/Grok subscription models via Automation (Grok Designs tab)
      * - api: personal ANTHROPIC/OPENAI/GEMINI keys in .env
      *
      * Hybrid: keep AIWP_AI_BACKEND=cursor for the 3 Grok Designs, and set
-     * ANTHROPIC_API_KEY so --claude-api can add one real Anthropic Claude design.
+     * personal keys so --personal-api / --claude-api fill the Claude Design tab.
      */
     aiBackend: String(env("AIWP_AI_BACKEND", "cursor")).trim().toLowerCase() || "cursor",
     /** When true (default if key present), automation may run Anthropic-key Claude design. */
     claudeApiDesignEnabled:
       String(env("AIWP_CLAUDE_API_DESIGN", "true")).trim().toLowerCase() !== "false",
+    /** When true (default), --personal-api may also run OpenAI/Gemini if keys are set. */
+    openaiApiDesignEnabled:
+      String(env("AIWP_OPENAI_API_DESIGN", "true")).trim().toLowerCase() !== "false",
+    geminiApiDesignEnabled:
+      String(env("AIWP_GEMINI_API_DESIGN", "true")).trim().toLowerCase() !== "false",
     designWebhookUrl: (
       env("AIWP_DESIGN_WEBHOOK_URL") ||
       env("GROK_DESIGN_WEBHOOK_URL") ||
@@ -133,12 +138,62 @@ export function resolveDesignWebhookUrl(cfg) {
   return "";
 }
 
-/** Claude Design tab runs inside Grok Automation when key + flag are set. */
+/** Claude Design tab — Anthropic personal key (legacy --claude-api). */
 export function shouldRunClaudeApiDesign(cfg) {
   return (
     Boolean(cfg.claudeApiDesignEnabled) &&
     Boolean(String(cfg.anthropicApiKey || "").trim())
   );
+}
+
+/** Personal API key present + enabled for a provider (Claude Design tab). */
+export function hasPersonalApiKey(cfg, provider) {
+  const p = String(provider || "")
+    .trim()
+    .toLowerCase();
+  if (p === "anthropic" || p === "claude") {
+    return shouldRunClaudeApiDesign(cfg);
+  }
+  if (p === "openai" || p === "chatgpt" || p === "gpt") {
+    return (
+      Boolean(cfg.openaiApiDesignEnabled) &&
+      Boolean(String(cfg.openaiApiKey || "").trim())
+    );
+  }
+  if (p === "gemini" || p === "google" || p === "google_gemini") {
+    return (
+      Boolean(cfg.geminiApiDesignEnabled) &&
+      Boolean(String(cfg.geminiApiKey || "").trim())
+    );
+  }
+  return false;
+}
+
+/**
+ * Providers to run for Claude Design tab via --personal-api.
+ * Order matches Design Review boxes: ChatGPT, Claude, Gemini → openai, anthropic, gemini
+ * (script order: anthropic, openai, gemini to keep Anthropic first for legacy).
+ */
+export function personalApiProviders(cfg) {
+  const out = [];
+  if (hasPersonalApiKey(cfg, "anthropic")) out.push("anthropic");
+  if (hasPersonalApiKey(cfg, "openai")) out.push("openai");
+  if (hasPersonalApiKey(cfg, "gemini")) out.push("gemini");
+  return out;
+}
+
+/** True when any personal-key Claude Design provider can run. */
+export function shouldRunPersonalApiDesign(cfg) {
+  return personalApiProviders(cfg).length > 0;
+}
+
+export function personalApiKeyEnvName(provider) {
+  const p = String(provider || "")
+    .trim()
+    .toLowerCase();
+  if (p === "openai" || p === "chatgpt" || p === "gpt") return "OPENAI_API_KEY";
+  if (p === "gemini" || p === "google" || p === "google_gemini") return "GEMINI_API_KEY";
+  return "ANTHROPIC_API_KEY";
 }
 
 export function useInlineDesign(cfg) {

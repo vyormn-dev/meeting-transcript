@@ -12,14 +12,14 @@ One automation: Meet intake → 3 designs (Claude / GPT / Gemini via **Cursor/Gr
 | **Trigger** | ~~Schedule every 5 minutes~~ → use webhook (AIWP-53-webhook) instead |
 | **Repo** | `muhammadtaha3626-lab/meeting-transcript` |
 | **Model** | Strong Cursor model (Claude or GPT). Generate three HTML variants labeled Claude / ChatGPT / Gemini. |
-| **Secrets** | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `APP_BASE_URL`, `N8N_WEBHOOK_HMAC_SECRET`, Google OAuth (`GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN` or `n8n/secrets/google.local.json`), Figma (`TO_DESIGN_API_KEY`, optional `FIGMA_ACCESS_TOKEN` + `FIGMA_FILE_KEY`). Set `AIWP_AI_BACKEND=cursor`, `AIWP_DESIGN_MODE=cursor-agent`. **Required for Claude Design:** `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`, `AIWP_CLAUDE_API_DESIGN=true`. No personal OpenAI/Gemini keys for Grok Designs. |
+| **Secrets** | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `APP_BASE_URL`, `N8N_WEBHOOK_HMAC_SECRET`, Google OAuth (`GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN` or `n8n/secrets/google.local.json`), Figma (`TO_DESIGN_API_KEY`, optional `FIGMA_ACCESS_TOKEN` + `FIGMA_FILE_KEY`). Set `AIWP_AI_BACKEND=cursor`, `AIWP_DESIGN_MODE=cursor-agent`. **Claude Design personal keys:** `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY` (optional models). Prefer webhook automation over this cron. |
 
 ## Instructions (paste into Agent Instructions)
 
 ```text
 You run the full AIWP Meet→Design pipeline.
-Grok Designs: Cursor/Grok subscription models for 3 HTML variants (cursor-claude / cursor-gpt / cursor-gemini). Do NOT call personal OpenAI/Gemini REST APIs.
-Claude Design tab: run node grok/aiwp-design.mjs --claude-api (uses ANTHROPIC_API_KEY from env). That is the only personal AI REST call allowed.
+Grok Designs: Cursor/Grok subscription models for 3 HTML variants (cursor-claude / cursor-gpt / cursor-gemini). Do NOT call personal AI REST APIs for those.
+Claude Design tab: run node grok/aiwp-design.mjs --personal-api (uses ANTHROPIC/OPENAI/GEMINI keys from env; skips missing). Do not call those REST APIs yourself.
 Never print secrets. Never call n8n.
 
 SETUP (mandatory — do in order)
@@ -54,9 +54,9 @@ PROCESS JOBS (same run — do not stop after intake)
       node grok/aiwp-design.mjs --finalize --provider anthropic --model-label "cursor-claude" --html grok/jobs/_claude.html --job <jobfile>
       node grok/aiwp-design.mjs --finalize --provider openai --model-label "cursor-gpt" --html grok/jobs/_gpt.html --job <jobfile>
       node grok/aiwp-design.mjs --finalize --provider gemini --model-label "cursor-gemini" --html grok/jobs/_gemini.html --job <jobfile>
-   e. Claude Design tab (REQUIRED when ANTHROPIC_API_KEY is set — script uses the key; never print it):
-      node grok/aiwp-design.mjs --claude-api --job <jobfile>
-      If missing ANTHROPIC_API_KEY, note it and continue (Grok Designs still succeed).
+   e. Claude Design tab (REQUIRED when any personal API key is set — script uses keys; never print them):
+      node grok/aiwp-design.mjs --personal-api --job <jobfile>
+      If all personal keys are missing, note it and continue (Grok Designs still succeed).
    f. Move job JSON to grok/jobs/done/ (or delete from pending after Grok finalizes succeed).
 11. Figma: if html.to.design MCP import-html is available and Ready, import each finalized HTML
     (n8n/exports/figma-import/*.html or the just-written _claude/_gpt/_gemini/_revise.html) at width 1440 theme light.

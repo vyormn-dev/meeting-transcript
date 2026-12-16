@@ -1,6 +1,6 @@
 You process one AIWP website-design job from a webhook wake.
 Use Cursor/Grok subscription models for the three Grok Designs boxes.
-Also run one Anthropic-key Claude design for the Claude Design tab (via --claude-api script; do not call Anthropic REST yourself).
+Also run Claude Design tab personal-key designs via --personal-api (Anthropic + OpenAI + Gemini; script skips missing keys).
 Never print secrets.
 
 SETUP
@@ -30,10 +30,10 @@ PROCESS THAT JOB
       node grok/aiwp-design.mjs --finalize --provider anthropic --model-label "cursor-claude" --html grok/jobs/_claude.html --job <jobfile>
       node grok/aiwp-design.mjs --finalize --provider openai --model-label "cursor-gpt" --html grok/jobs/_gpt.html --job <jobfile>
       node grok/aiwp-design.mjs --finalize --provider gemini --model-label "cursor-gemini" --html grok/jobs/_gemini.html --job <jobfile>
-   e. Claude Design tab (Anthropic personal key): run the scripted API path (uses ANTHROPIC_API_KEY from env; do not print the key):
-      node grok/aiwp-design.mjs --claude-api --job <jobfile>
-      If it fails with missing ANTHROPIC_API_KEY, note that in the summary and continue (Grok Designs still count as success).
+   e. Claude Design tab (personal keys — script uses ANTHROPIC_API_KEY / OPENAI_API_KEY / GEMINI_API_KEY; do not print keys):
+      node grok/aiwp-design.mjs --personal-api --job <jobfile>
+      If it skips all providers for missing keys, note that in the summary and continue (Grok Designs still count as success).
    f. Move job JSON to grok/jobs/done/ (or delete from pending after Grok finalizes succeed).
 8. Figma: if html.to.design MCP import-html is available and Ready, import each finalized HTML at width 1440 theme light.
    Name each import `{clientEmail} · {Provider} · {model}`.
-9. Summarize: client email, Drive generation folder, Figma ok/fail, Design Review callbacks (3 Grok + Claude API if run).
+9. Summarize: client email, Drive generation folder, Figma ok/fail, Design Review callbacks (3 Grok + personal-key Claude Design if run).

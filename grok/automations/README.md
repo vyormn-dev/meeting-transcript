@@ -7,15 +7,15 @@
 | Design Review tab | Who generates | How |
 | --- | --- | --- |
 | **Grok Designs** | Cursor/Grok subscription models | 3× `--finalize` with `cursor-claude` / `cursor-gpt` / `cursor-gemini` |
-| **Claude Design** | Personal Anthropic API | `node grok/aiwp-design.mjs --claude-api --job <job>` |
+| **Claude Design** | Personal Anthropic + OpenAI + Gemini keys | `node grok/aiwp-design.mjs --personal-api --job <job>` |
 
 n8n is retired. Do not leave AIWP-53 active on `n8n.bestechvision.com`.
 
 ## Recommended architecture
 
 1. **Local (cheap, always-on):** install once with `npm run aiwp:autostart:install` — Windows starts intake at login and re-checks every 5 minutes. Or run `npm run aiwp:server` manually.
-2. **When a transcript is found:** intake queues `grok/jobs/pending/*.json` (includes `runClaudeApi`) and POSTs `CURSOR_AUTOMATION_WEBHOOK_URL` (Bearer `CURSOR_AUTOMATION_WEBHOOK_KEY`). Soft-waits (does not hard-fail) while Meet publishes the Doc.
-3. **Cloud Agent (paid only then):** webhook automation [AIWP-53-webhook.md](AIWP-53-webhook.md) materializes the job, generates 3 Grok Designs, then runs Claude Design `--claude-api`.
+2. **When a transcript is found:** intake queues `grok/jobs/pending/*.json` (includes `runPersonalApi` + provider list) and POSTs `CURSOR_AUTOMATION_WEBHOOK_URL` (Bearer `CURSOR_AUTOMATION_WEBHOOK_KEY`). Soft-waits (does not hard-fail) while Meet publishes the Doc.
+3. **Cloud Agent (paid only then):** webhook automation [AIWP-53-webhook.md](AIWP-53-webhook.md) materializes the job, generates 3 Grok Designs, then runs Claude Design `--personal-api`.
 4. **Review designs:** Design Review (`APP_BASE_URL`) + Drive `prototype.html`. Editable Figma layers need to.design credits (MCP/API). Auto PNG→Figma paste is disabled.
 
 ## Create the webhook automation
@@ -33,8 +33,8 @@ Use [AIWP-53-webhook.md](AIWP-53-webhook.md) in **Agents Window → Automations*
 - [ ] Webhook automation created + Active (instructions from AIWP-53-webhook.md)
 - [ ] `CURSOR_AUTOMATION_WEBHOOK_URL` + `CURSOR_AUTOMATION_WEBHOOK_KEY` in `.env`
 - [ ] Cloud Agent secrets: Supabase, Google OAuth, `APP_BASE_URL`, `N8N_WEBHOOK_HMAC_SECRET`, optional Figma
-- [ ] Cloud Agent secrets for Claude Design: `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`, `AIWP_CLAUDE_API_DESIGN=true`
-- [ ] No personal OpenAI/Gemini keys (Grok Designs use Cursor models)
+- [ ] Cloud Agent secrets for Claude Design: `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY` (+ optional model envs)
+- [ ] Grok Designs still use Cursor models only (`--finalize` + `cursor-*`); personal keys are for `--personal-api` only
 - [ ] Old every-5-min Cloud cron **disabled**
 - [ ] Legacy n8n AIWP-53 **deactivated**
 - [ ] `npm run aiwp:autostart:install` once (keeps intake alive without opening chat)
@@ -57,5 +57,5 @@ Until Automations exist, run locally:
 npm run aiwp:server
 # or
 npm run aiwp:intake
-# then process pending jobs with the same finalize + --claude-api steps
+# then process pending jobs with the same finalize + --personal-api steps
 ```

@@ -25,3 +25,7 @@ n8n_data/
 .venv/
 __MACOSX/
 .cursor/
+
+.vercel/
+.vercel
+.env*

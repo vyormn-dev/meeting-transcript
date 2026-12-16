@@ -69,8 +69,23 @@ async function main() {
   const runClaudeApi = Boolean(
     body.runClaudeApi ?? jobFromWake?.runClaudeApi ?? false,
   );
+  const runPersonalApi = Boolean(
+    body.runPersonalApi ??
+      jobFromWake?.runPersonalApi ??
+      runClaudeApi ??
+      false,
+  );
+  const personalApiProviders =
+    body.personalApiProviders ||
+    jobFromWake?.personalApiProviders ||
+    (runClaudeApi && !body.personalApiProviders ? ["anthropic"] : []);
 
-  const queued = writeDesignJob(payload, { providers, runClaudeApi });
+  const queued = writeDesignJob(payload, {
+    providers,
+    runClaudeApi,
+    runPersonalApi,
+    personalApiProviders,
+  });
   console.log(
     JSON.stringify(
       {
@@ -79,6 +94,8 @@ async function main() {
         jobPath: queued.filePath,
         providers,
         runClaudeApi,
+        runPersonalApi,
+        personalApiProviders: queued.job.personalApiProviders,
         clientEmail: payload.clientEmail || null,
         transcriptFileId: payload.transcriptFileId,
       },

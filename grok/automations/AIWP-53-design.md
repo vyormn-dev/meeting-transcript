@@ -6,6 +6,6 @@
 Current hybrid flow (one Grok Automation):
 
 1. **Grok Designs tab** — 3 Cursor/Grok HTML variants (`--finalize` + `cursor-*` model labels)
-2. **Claude Design tab** — personal Anthropic key via `node grok/aiwp-design.mjs --claude-api --job <jobfile>`
+2. **Claude Design tab** — personal Anthropic/OpenAI/Gemini via `node grok/aiwp-design.mjs --personal-api --job <jobfile>`
 
 n8n AIWP-53 is retired. Do not point intake or Design Review at `n8n.bestechvision.com`.

@@ -21,6 +21,7 @@
     "aiwp:figma-png": "node grok/scripts/run-figma-png-place.mjs"
   },
   "dependencies": {
+    "@vercel/functions": "^4.0.1",
     "googleapis": "^144.0.0"
   }
 }

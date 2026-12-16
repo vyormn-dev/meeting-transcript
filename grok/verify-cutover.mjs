@@ -7,7 +7,12 @@
  *
  * Usage: node grok/verify-cutover.mjs
  */
-import { loadRuntimeConfig, resolveDesignWebhookUrl } from "./lib/config.mjs";
+import {
+  loadRuntimeConfig,
+  personalApiProviders,
+  resolveDesignWebhookUrl,
+  shouldRunPersonalApiDesign,
+} from "./lib/config.mjs";
 // resolveDesignWebhookUrl used for webhook-mode reporting
 import { getGoogleAuth, googleClients } from "./lib/google-auth.mjs";
 import { listRecentCalendarEvents } from "./lib/google-apis.mjs";
@@ -42,9 +47,8 @@ async function main() {
     ),
   );
   const cursorAi = String(cfg.aiBackend || "").toLowerCase() === "cursor";
-  const claudeApiReady =
-    Boolean(cfg.claudeApiDesignEnabled) &&
-    Boolean(String(cfg.anthropicApiKey || "").trim());
+  const personalProviders = personalApiProviders(cfg);
+  const personalReady = shouldRunPersonalApiDesign(cfg);
   checks.push(
     check(
       "AI backend (Grok Designs)",
@@ -62,30 +66,19 @@ async function main() {
   );
   checks.push(
     check(
-      "Claude Design (--claude-api)",
-      claudeApiReady || !cfg.claudeApiDesignEnabled,
-      claudeApiReady
-        ? `enabled (${cfg.anthropicModel || "anthropic model"})`
-        : cfg.claudeApiDesignEnabled
-          ? "AIWP_CLAUDE_API_DESIGN=true but ANTHROPIC_API_KEY missing"
-          : "disabled (AIWP_CLAUDE_API_DESIGN=false)",
+      "Claude Design (--personal-api)",
+      personalReady,
+      personalReady
+        ? `enabled (${personalProviders.join(",")})`
+        : "no personal keys (set ANTHROPIC_API_KEY / OPENAI_API_KEY / GEMINI_API_KEY for Claude Design tab)",
     ),
   );
-  if (cursorAi && cfg.openaiApiKey) {
+  if (cursorAi && (cfg.openaiApiKey || cfg.geminiApiKey || cfg.anthropicApiKey)) {
     checks.push(
       check(
-        "No personal OpenAI for Grok Designs",
-        false,
-        "OPENAI_API_KEY is set — Grok Designs should use Cursor models only; leave OpenAI unset",
-      ),
-    );
-  }
-  if (cursorAi && cfg.geminiApiKey) {
-    checks.push(
-      check(
-        "No personal Gemini for Grok Designs",
-        false,
-        "GEMINI_API_KEY is set — Grok Designs should use Cursor models only; leave Gemini unset",
+        "Personal keys scoped to Claude Design",
+        true,
+        "OK — personal keys feed --personal-api only; Grok Designs still use --finalize cursor-*",
       ),
     );
   }
@@ -176,7 +169,7 @@ async function main() {
     cutoverNotes: [
       "Runtime is Grok scripts only (npm run aiwp:server / aiwp:intake).",
       "Grok Designs: AIWP_AI_BACKEND=cursor + finalize with cursor-* model labels.",
-      "Claude Design: same Grok Automation runs --claude-api (ANTHROPIC_API_KEY).",
+      "Claude Design: same Grok Automation runs --personal-api (ANTHROPIC/OPENAI/GEMINI keys).",
       "Pending jobs: wake Automations AIWP-53-webhook (not n8n).",
       "Deactivate legacy n8n AIWP-53 on n8n.bestechvision.com so stubs stop posting.",
     ],

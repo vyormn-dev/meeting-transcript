@@ -2,15 +2,15 @@
 
 > Prefer **[AIWP-53-webhook.md](AIWP-53-webhook.md)** (webhook wake). This file is the cron-style variant.
 
-**Grok Designs:** Cursor/Grok subscription models (no personal OpenAI/Gemini keys).  
-**Claude Design:** personal `ANTHROPIC_API_KEY` via `--claude-api` in the same automation.
+**Grok Designs:** Cursor/Grok subscription models (finalize with `cursor-*` only).  
+**Claude Design:** personal `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` / `GEMINI_API_KEY` via `--personal-api` in the same automation.
 
 Create this in **Agents Window → Automations**.
 
 | Field | Value |
 | --- | --- |
 | **Name** | AIWP 53 Design (Cursor models) |
-| **Description** | Process pending design jobs: 3 Cursor HTML variants (Grok Designs) + Anthropic-key Claude Design → Drive + Design Review. |
+| **Description** | Process pending design jobs: 3 Cursor HTML variants (Grok Designs) + personal-key Claude/ChatGPT/Gemini Design → Drive + Design Review. |
 | **Trigger** | ~~Schedule every 5 minutes~~ → prefer webhook ([AIWP-53-webhook.md](AIWP-53-webhook.md)) |
 | **Repo** | This meeting-transcript project |
 | **Model** | Prefer a strong coding/design-capable Cursor model (Claude or GPT). Generate three stylistic variants labeled Claude / ChatGPT / Gemini for the dashboard. |
@@ -19,8 +19,8 @@ Create this in **Agents Window → Automations**.
 
 ```text
 You process AIWP website-design jobs for Design Review.
-Grok Designs: Cursor/Grok subscription models only (cursor-claude / cursor-gpt / cursor-gemini). Do NOT call personal OpenAI/Gemini REST APIs.
-Claude Design: AFTER finalize, run --claude-api (script uses ANTHROPIC_API_KEY). That is the only personal AI REST call allowed.
+Grok Designs: Cursor/Grok subscription models only (cursor-claude / cursor-gpt / cursor-gemini). Do NOT call personal AI REST APIs for those.
+Claude Design: AFTER finalize, run --personal-api (script uses ANTHROPIC/OPENAI/GEMINI keys; skips missing). Do not call those REST APIs yourself.
 Never print secrets. Never call n8n.
 
 1. List pending jobs:
@@ -43,17 +43,17 @@ Never print secrets. Never call n8n.
    node grok/aiwp-design.mjs --finalize --provider openai --model-label "cursor-gpt" --html <b.html> --job <jobfile>
    node grok/aiwp-design.mjs --finalize --provider gemini --model-label "cursor-gemini" --html <c.html> --job <jobfile>
 
-5. Claude Design tab (Anthropic personal key — script uses ANTHROPIC_API_KEY; never print it):
-   node grok/aiwp-design.mjs --claude-api --job <jobfile>
-   If the key is missing, note it and continue.
+5. Claude Design tab (personal keys — script uses ANTHROPIC/OPENAI/GEMINI; never print keys):
+   node grok/aiwp-design.mjs --personal-api --job <jobfile>
+   If all keys are missing, note it and continue.
 
 6. Move the job file to grok/jobs/done/ (or delete from pending after Grok finalizes succeed).
 
-7. Summarize Drive folder IDs and Design Review callbacks (3 Grok + Claude API if run).
+7. Summarize Drive folder IDs and Design Review callbacks (3 Grok + personal-key Claude Design if run).
 ```
 
 ## To finish in editor
 
-- Attach this repo + Cloud Agent secrets for Google (`n8n/secrets/google.local.json` contents or env), Supabase, `N8N_WEBHOOK_HMAC_SECRET`, `APP_BASE_URL`, optional Figma `TO_DESIGN_API_KEY`, and `ANTHROPIC_API_KEY` for the Claude Design tab.
-- Grok Designs do **not** need OpenAI/Gemini personal keys.
+- Attach this repo + Cloud Agent secrets for Google (`n8n/secrets/google.local.json` contents or env), Supabase, `N8N_WEBHOOK_HMAC_SECRET`, `APP_BASE_URL`, optional Figma `TO_DESIGN_API_KEY`, and personal keys for Claude Design (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`).
+- Personal OpenAI/Gemini keys are for `--personal-api` only — not for Grok Designs `--finalize`.
 - Prefer webhook wake over cron (see AIWP-53-webhook.md).

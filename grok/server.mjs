@@ -13,13 +13,16 @@
  */
 import http from "node:http";
 import { loadRuntimeConfig } from "./lib/config.mjs";
+import { handleAiwpRequest } from "./http-handler.mjs";
+import { runIntake } from "./aiwp-intake.mjs";
 import { spawn } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { runIntake } from "./aiwp-intake.mjs";
-import { runDesign } from "./aiwp-design.mjs";
-import { runManualUpload } from "./aiwp-manual-upload.mjs";
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const cfg = loadRuntimeConfig();
+const port = cfg.serverPort;
+const host = cfg.serverHost;
 
 function runPullRevisions() {
   return new Promise((resolve) => {
@@ -41,103 +44,14 @@ function runPullRevisions() {
   });
 }
 
-const cfg = loadRuntimeConfig();
-const port = cfg.serverPort;
-const host = cfg.serverHost;
-
-function readJson(req) {
-  return new Promise((resolve, reject) => {
-    const chunks = [];
-    req.on("data", (c) => chunks.push(c));
-    req.on("end", () => {
-      const raw = Buffer.concat(chunks).toString("utf8").trim();
-      if (!raw) return resolve({});
-      try {
-        resolve(JSON.parse(raw));
-      } catch (e) {
-        reject(e);
-      }
-    });
-    req.on("error", reject);
-  });
-}
-
-function send(res, status, body) {
-  const json = JSON.stringify(body, null, 2);
-  res.writeHead(status, {
-    "Content-Type": "application/json",
-    "Access-Control-Allow-Origin": "*",
-  });
-  res.end(json);
-}
-
-const server = http.createServer(async (req, res) => {
-  const url = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
-  const path = url.pathname.replace(/\/$/, "") || "/";
-
-  if (req.method === "OPTIONS") {
-    res.writeHead(204, {
-      "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type",
-    });
-    res.end();
-    return;
-  }
-
-  try {
-    if (req.method === "GET" && (path === "/" || path === "/health")) {
-      send(res, 200, {
-        ok: true,
-        runtime: "grok-aiwp",
-        designMode: cfg.designMode,
-        aiBackend: cfg.aiBackend,
-        intakeIntervalMs: cfg.intakeCronMs,
-        endpoints: {
-          health: "GET /health",
-          intake: "POST /run/intake",
-          design: "POST /webhook/aiwp/transcript-to-website-design",
-          manual: "POST /webhook/manual-transcript-upload",
-        },
-      });
-      return;
-    }
-
-    if (req.method === "POST" && path === "/webhook/aiwp/transcript-to-website-design") {
-      const body = await readJson(req);
-      send(res, 202, {
-        accepted: true,
-        transcriptFileId: body.transcriptFileId || null,
-        clientEmail: body.clientEmail || null,
-        designProvider: body.designProvider || null,
-      });
-      // Continue async after accept (202 Accepted)
-      setImmediate(() => {
-        runDesign(body)
-          .then((out) => console.log("[design]", JSON.stringify({ ok: out.ok, mode: out.mode })))
-          .catch((e) => console.error("[design]", e));
-      });
-      return;
-    }
-
-    if (req.method === "POST" && path === "/webhook/manual-transcript-upload") {
-      const body = await readJson(req);
-      const out = await runManualUpload(body, { skipDesignTrigger: false });
-      send(res, 200, out);
-      return;
-    }
-
-    if (req.method === "POST" && path === "/run/intake") {
-      const out = await runIntake({ skipDesignTrigger: false });
-      send(res, 200, out);
-      return;
-    }
-
-    send(res, 404, { ok: false, error: "not_found", path });
-  } catch (e) {
+const server = http.createServer((req, res) => {
+  handleAiwpRequest(req, res).catch((e) => {
     console.error(e);
-    send(res, 500, { ok: false, error: String(e?.message || e) });
-  }
+    if (!res.headersSent) {
+      res.writeHead(500, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ ok: false, error: String(e?.message || e) }));
+    }
+  });
 });
 
 server.on("error", (err) => {
@@ -204,7 +118,6 @@ async function tickIntake() {
 }
 
 if (cfg.intakeCronMs > 0) {
-  // First poll quickly after boot, then every AIWP_INTAKE_INTERVAL_MS.
   setTimeout(tickIntake, 3000);
   setInterval(tickIntake, cfg.intakeCronMs);
 }

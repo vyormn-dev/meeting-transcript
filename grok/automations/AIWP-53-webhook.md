@@ -6,7 +6,7 @@ Do **not** use a `*/5` cron for this — that bills every empty poll.
 | Field | Value |
 | --- | --- |
 | **Name** | AIWP 53 Design (on transcript) |
-| **Description** | Webhook: Grok Designs (3 Cursor models) + Claude Design (personal Anthropic API) → Drive + Figma + Design Review. |
+| **Description** | Webhook: Grok Designs (3 Cursor models) + Claude Design (personal Anthropic/OpenAI/Gemini APIs) → Drive + Figma + Design Review. |
 | **Trigger** | Incoming HTTP webhook (only) |
 | **Repo** | `muhammadtaha3626-lab/meeting-transcript` |
 | **Model** | Strong Cursor model (Claude or GPT). Generate three HTML variants labeled Claude / ChatGPT / Gemini for Grok Designs. |
@@ -17,10 +17,10 @@ Do **not** use a `*/5` cron for this — that bills every empty poll.
 You process one AIWP website-design job from a webhook wake.
 
 Two Design Review tabs from this ONE automation:
-- Grok Designs: THREE HTML variants via Cursor/Grok subscription models only (model-labels cursor-claude / cursor-gpt / cursor-gemini). Do NOT call personal OpenAI/Gemini REST APIs for these.
-- Claude Design: AFTER the three finalize steps, run node grok/aiwp-design.mjs --claude-api --job <jobfile> (script uses ANTHROPIC_API_KEY from env). That is the only personal AI REST call allowed.
+- Grok Designs: THREE HTML variants via Cursor/Grok subscription models only (model-labels cursor-claude / cursor-gpt / cursor-gemini). Do NOT call personal OpenAI/Gemini/Anthropic REST APIs for these.
+- Claude Design: AFTER the three finalize steps, run node grok/aiwp-design.mjs --personal-api --job <jobfile> (script uses ANTHROPIC_API_KEY / OPENAI_API_KEY / GEMINI_API_KEY from env and skips missing keys). Do not call those REST APIs yourself.
 
-Never print secrets. Never call n8n. Never invent OpenAI/Gemini personal-key calls.
+Never print secrets. Never call n8n.
 
 SETUP
 1. git fetch origin main && git reset --hard origin/main
@@ -33,7 +33,7 @@ MATERIALIZE JOB FROM WEBHOOK
 6. Run: node grok/aiwp-accept-webhook-job.mjs --file grok/jobs/_wake.json
    - Note the printed jobPath (under grok/jobs/pending/)
    - If materialize fails with missing transcriptFileId, stop and report the webhook body shape.
-   - Note job.runClaudeApi (true when ANTHROPIC_API_KEY + AIWP_CLAUDE_API_DESIGN are set).
+   - Note job.runPersonalApi / personalApiProviders (true when any personal key is configured).
 
 PROCESS THAT JOB
 7. For the jobPath from step 6:
@@ -50,13 +50,14 @@ PROCESS THAT JOB
       node grok/aiwp-design.mjs --finalize --provider anthropic --model-label "cursor-claude" --html grok/jobs/_claude.html --job <jobfile>
       node grok/aiwp-design.mjs --finalize --provider openai --model-label "cursor-gpt" --html grok/jobs/_gpt.html --job <jobfile>
       node grok/aiwp-design.mjs --finalize --provider gemini --model-label "cursor-gemini" --html grok/jobs/_gemini.html --job <jobfile>
-   e. Claude Design tab (REQUIRED when job.runClaudeApi is true, or when ANTHROPIC_API_KEY is set):
-      node grok/aiwp-design.mjs --claude-api --job <jobfile>
-      If missing ANTHROPIC_API_KEY / AIWP_CLAUDE_API_DESIGN=false, note it and continue (Grok Designs still succeed).
+   e. Claude Design tab (REQUIRED when job.runPersonalApi is true, or when any personal API key is set):
+      node grok/aiwp-design.mjs --personal-api --job <jobfile>
+      (Legacy fallback only: node grok/aiwp-design.mjs --claude-api --job <jobfile> for Anthropic alone.)
+      If all personal keys are missing, note it and continue (Grok Designs still succeed).
    f. Move job JSON to grok/jobs/done/ (or delete from pending after Grok finalizes succeed).
 8. Figma: if html.to.design MCP import-html is available and Ready, import each finalized HTML at width 1440 theme light.
    Name each import `{clientEmail} · {Provider} · {model}`.
-9. Summarize: client email, Drive generation folder, Figma ok/fail, Design Review callbacks (3 Grok Designs + Claude Design API if run).
+9. Summarize: client email, Drive generation folder, Figma ok/fail, Design Review callbacks (3 Grok Designs + personal-key Claude Design providers if run).
 ```
 
 ## After save (required)
@@ -65,12 +66,12 @@ PROCESS THAT JOB
 2. In local `.env` set:
    - `CURSOR_AUTOMATION_WEBHOOK_URL=<url>`
    - `CURSOR_AUTOMATION_WEBHOOK_KEY=crsr_…`
-3. Cloud Agent secrets: Google, Supabase, `N8N_WEBHOOK_HMAC_SECRET`, `APP_BASE_URL`, optional Figma, **and `ANTHROPIC_API_KEY` + `ANTHROPIC_MODEL` + `AIWP_CLAUDE_API_DESIGN=true`** for Claude Design.
-4. Do **not** attach personal OpenAI/Gemini keys (Grok Designs use Cursor models).
+3. Cloud Agent secrets: Google, Supabase, `N8N_WEBHOOK_HMAC_SECRET`, `APP_BASE_URL`, optional Figma, **and personal keys for Claude Design:** `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY` (plus optional `ANTHROPIC_MODEL` / `OPENAI_MODEL` / `GEMINI_MODEL`).
+4. Personal keys are **only** for `--personal-api` (Claude Design tab). Grok Designs still use Cursor models via `--finalize`.
 5. **Disable / delete** the old `*/5 * * * *` “AIWP Full Pipeline” cron automation so empty polls stop billing.
 6. **Deactivate** legacy n8n AIWP-53 on `n8n.bestechvision.com` so it cannot post stub designs to Design Review.
 7. Run cheap intake locally: `npm run aiwp:server` (`AIWP_INTAKE_INTERVAL_MS=300000`).
 
 ## Local side
 
-`npm run aiwp:intake` / `aiwp:server` queues `grok/jobs/pending/*.json` (with `runClaudeApi`) and POSTs the wake payload to this webhook when a transcript is found.
+`npm run aiwp:intake` / `aiwp:server` queues `grok/jobs/pending/*.json` (with `runPersonalApi`) and POSTs the wake payload to this webhook when a transcript is found.

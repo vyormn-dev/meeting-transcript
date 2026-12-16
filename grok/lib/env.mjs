@@ -60,6 +60,7 @@ export function parseArgs(argv = process.argv.slice(2)) {
     else if (a === "--skip-design-trigger") flags.add("skip-design-trigger");
     else if (a === "--finalize") flags.add("finalize");
     else if (a === "--claude-api") flags.add("claude-api");
+    else if (a === "--personal-api") flags.add("personal-api");
     else if (a === "--queue-only") flags.add("queue-only");
     else if (a === "--help" || a === "-h") flags.add("help");
     else if (a === "--payload" || a === "-p") {

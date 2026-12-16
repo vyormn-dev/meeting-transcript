@@ -18,10 +18,18 @@ function ensureDirs() {
 
 export function writeDesignJob(
   payload,
-  { providers = ["anthropic", "openai", "gemini"], runClaudeApi = false } = {},
+  {
+    providers = ["anthropic", "openai", "gemini"],
+    runClaudeApi = false,
+    runPersonalApi = false,
+    personalApiProviders = [],
+  } = {},
 ) {
   ensureDirs();
   const id = uuidv4();
+  const personalProviders = Array.isArray(personalApiProviders)
+    ? personalApiProviders.filter(Boolean)
+    : [];
   const job = {
     id,
     createdAt: new Date().toISOString(),
@@ -30,10 +38,20 @@ export function writeDesignJob(
     /** Grok Designs: 3 Cursor model variants (claude/gpt/gemini labels). */
     providers,
     /**
-     * Claude Design tab: Grok Automation should also run
-     * `node grok/aiwp-design.mjs --claude-api --job <this file>` when true.
+     * Legacy: Anthropic-only Claude Design via
+     * `node grok/aiwp-design.mjs --claude-api --job <this file>`.
      */
     runClaudeApi: Boolean(runClaudeApi),
+    /**
+     * Claude Design tab (preferred): personal Anthropic + OpenAI + Gemini via
+     * `node grok/aiwp-design.mjs --personal-api --job <this file>`.
+     */
+    runPersonalApi: Boolean(runPersonalApi) || Boolean(runClaudeApi),
+    personalApiProviders: personalProviders.length
+      ? personalProviders
+      : runClaudeApi
+        ? ["anthropic"]
+        : [],
     payload,
   };
   const filePath = path.join(PENDING_DIR, `${id}.json`);
