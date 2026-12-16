@@ -4,10 +4,15 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-TOKEN = "REDACTED_FIGMA_ACCESS_TOKEN"
+TOKEN = os.environ.get("FIGMA_ACCESS_TOKEN", "").strip()
+if not TOKEN:
+    raise SystemExit(
+        "Set FIGMA_ACCESS_TOKEN in the environment before running this script."
+    )
 
 PATHS = [
     ROOT / "n8n" / "workflows" / "AIWP-53-transcript-to-website-design.json",

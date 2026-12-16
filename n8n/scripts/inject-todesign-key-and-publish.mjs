@@ -8,7 +8,11 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "../..");
-const TO_DESIGN_KEY = "REDACTED_TO_DESIGN_API_KEY";
+const TO_DESIGN_KEY = String(process.env.TO_DESIGN_API_KEY || "").trim();
+if (!TO_DESIGN_KEY) {
+  console.error("Set TO_DESIGN_API_KEY in the environment before running this script.");
+  process.exit(1);
+}
 
 const LOCAL_WF = path.join(ROOT, "n8n/workflows/AIWP-53-transcript-to-website-design.json");
 const EXPORT_WF = path.join(
