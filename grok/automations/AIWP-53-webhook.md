@@ -18,7 +18,7 @@ You process one AIWP website-design job from a webhook wake.
 
 Two Design Review tabs from this ONE automation:
 - Grok Designs: THREE HTML variants via Cursor/Grok subscription models only (model-labels cursor-claude / cursor-gpt / cursor-gemini). Do NOT call personal OpenAI/Gemini/Anthropic REST APIs for these.
-- Claude Design: AFTER the three finalize steps, run node grok/aiwp-design.mjs --personal-api --job <jobfile> (script uses ANTHROPIC_API_KEY / OPENAI_API_KEY / GEMINI_API_KEY from env and skips missing keys). Do not call those REST APIs yourself.
+- Claude Design is started on the machine that queued the job (local .env keys) via --personal-api. Do not call personal AI REST APIs yourself. If that local step already started, skip --personal-api here. If it did not, run node grok/aiwp-design.mjs --personal-api --job <jobfile> only when ANTHROPIC_API_KEY / OPENAI_API_KEY / GEMINI_API_KEY are in this agent's env (skip missing keys).
 
 Never print secrets. Never call n8n.
 
@@ -50,10 +50,10 @@ PROCESS THAT JOB
       node grok/aiwp-design.mjs --finalize --provider anthropic --model-label "cursor-claude" --html grok/jobs/_claude.html --job <jobfile>
       node grok/aiwp-design.mjs --finalize --provider openai --model-label "cursor-gpt" --html grok/jobs/_gpt.html --job <jobfile>
       node grok/aiwp-design.mjs --finalize --provider gemini --model-label "cursor-gemini" --html grok/jobs/_gemini.html --job <jobfile>
-   e. Claude Design tab (REQUIRED when job.runPersonalApi is true, or when any personal API key is set):
+   e. Claude Design tab: the machine that queued the job already starts
       node grok/aiwp-design.mjs --personal-api --job <jobfile>
-      (Legacy fallback only: node grok/aiwp-design.mjs --claude-api --job <jobfile> for Anthropic alone.)
-      If all personal keys are missing, note it and continue (Grok Designs still succeed).
+      with the local .env keys. Do not run it again on this agent (that would post a second set).
+      Grok Designs --finalize steps are unchanged. If personal keys are missing locally, note it and continue.
    f. Move job JSON to grok/jobs/done/ (or delete from pending after Grok finalizes succeed).
 8. Figma: if html.to.design MCP import-html is available and Ready, import each finalized HTML at width 1440 theme light.
    Name each import `{clientEmail} · {Provider} · {model}`.

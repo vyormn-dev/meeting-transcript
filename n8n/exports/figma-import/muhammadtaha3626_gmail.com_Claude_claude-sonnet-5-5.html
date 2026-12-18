@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[Client Name] Departmental Store | Fashion, Home & Groceries</title>
+<meta name="description" content="[Client Name] Departmental Store: women's, men's, kids, home & living and groceries under one roof. Explore departments, current offers, store hours and directions.">
+<meta name="theme-color" content="#1F5A3D">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"DepartmentStore","name":"[Client Name] Departmental Store","description":"Placeholder listing. Address, hours and phone to be confirmed.","openingHours":["Mo-Sa 09:00-21:00","Su 10:00-19:00"]}</script>
+<style>
+:root{--green:#1F5A3D;--green-d:#163f2b;--red:#B3202A;--red-d:#8f1a22;--bg:#FAF7F2;--ink:#1E1E1E;--mid:#E8E3DA;--muted:#55524c;--white:#fff;--r:14px;--sh:0 10px 30px rgba(30,30,30,.08)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:'Inter',system-ui,sans-serif;font-size:16px;line-height:1.65;color:var(--ink);background:var(--bg);overflow-x:hidden;padding-bottom:72px}
+img{display:block;max-width:100%;width:100%;height:100%;object-fit:cover;background:var(--mid)}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,h4{font-family:'Playfair Display',Georgia,serif;line-height:1.2;font-weight:600;color:var(--green)}
+h1{font-size:clamp(2.2rem,7vw,4rem)}
+h2{font-size:clamp(1.7rem,4.5vw,2.6rem)}
+h3{font-size:1.25rem}
+p{max-width:65ch}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.wrap{width:100%;max-width:1200px;margin:0 auto;padding:0 20px}
+.sec{padding:56px 0}
+.sec.alt{background:var(--white)}
+.sec.green{background:var(--green);color:#fff}
+.sec.green h2,.sec.green h3{color:#fff}
+.eyebrow{display:inline-block;font-size:.78rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--red);margin-bottom:10px}
+.green .eyebrow{color:#ffb9bd}
+.head{margin-bottom:32px}
+.head p{color:var(--muted);margin-top:10px}
+.green .head p{color:#d8e6dd}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 26px;border-radius:999px;font-weight:600;font-size:.95rem;border:2px solid transparent;cursor:pointer;transition:.25s;font-family:inherit;text-align:center}
+.btn-red{background:var(--red);color:#fff}.btn-red:hover{background:var(--red-d);transform:translateY(-2px)}
+.btn-green{background:var(--green);color:#fff}.btn-green:hover{background:var(--green-d)}
+.btn-line{border-color:#fff;color:#fff}.btn-line:hover{background:#fff;color:var(--green)}
+.btn-line-g{border-color:var(--green);color:var(--green)}.btn-line-g:hover{background:var(--green);color:#fff}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+/* header */
+header.top{position:sticky;top:0;z-index:50;background:rgba(250,247,242,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--mid)}
+.bar{display:flex;align-items:center;justify-content:space-between;height:68px}
+.logo{display:flex;flex-direction:column;line-height:1.05}
+.logo b{font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--green);letter-spacing:.01em}
+.logo b i{color:var(--red);font-style:normal}
+.logo small{font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+nav.main{display:none;position:fixed;top:68px;left:0;right:0;bottom:0;background:var(--bg);padding:20px;flex-direction:column;gap:0;overflow:auto}
+nav.main.open{display:flex}
+nav.main a{padding:16px 4px;border-bottom:1px solid var(--mid);font-weight:500;font-size:1.1rem;min-height:48px}
+nav.main a[aria-current="page"]{color:var(--red)}
+nav.main .btn{margin-top:20px;border:0}
+.burger{width:48px;height:48px;border:0;background:none;cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px}
+.burger span{width:24px;height:2px;background:var(--green);transition:.25s}
+.burger[aria-expanded="true"] span:nth-child(1){transform:translateY(8px) rotate(45deg)}
+.burger[aria-expanded="true"] span:nth-child(2){opacity:0}
+.burger[aria-expanded="true"] span:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
+/* hero */
+.hero{position:relative;color:#fff;min-height:560px;display:flex;align-items:center;overflow:hidden}
+.hero>img,.phero>img{position:absolute;inset:0;z-index:0}
+.hero::after,.phero::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(15,52,34,.92) 0%,rgba(15,52,34,.7) 55%,rgba(15,52,34,.25) 100%);z-index:1}
+.hero .wrap,.phero .wrap{position:relative;z-index:2}
+.hero h1{color:#fff;max-width:14ch}
+.hero h1 em{font-style:italic;color:#ffc9cc}
+.hero p{margin-top:18px;font-size:1.1rem;color:#eef5f0}
+.hero .tag{display:inline-block;background:var(--red);padding:6px 14px;border-radius:999px;font-size:.78rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;margin-bottom:18px}
+.phero{position:relative;color:#fff;padding:72px 0 56px;overflow:hidden}
+.phero h1{color:#fff;font-size:clamp(2rem,6vw,3.3rem)}
+.phero p{margin-top:12px;color:#eef5f0}
+.crumbs{font-size:.85rem;margin-bottom:16px;color:#d8e6dd;display:flex;flex-wrap:wrap;gap:6px}
+.crumbs a{text-decoration:underline;text-underline-offset:3px}
+/* grids */
+.grid{display:grid;gap:20px;grid-template-columns:1fr}
+.g2,.g3,.g4{grid-template-columns:1fr}
+.dgrid{display:grid;gap:16px;grid-template-columns:repeat(2,1fr)}
+.dcard{position:relative;display:block;border-radius:var(--r);overflow:hidden;aspect-ratio:4/5;color:#fff;box-shadow:var(--sh)}
+.dcard img{transition:transform .6s}
+.dcard:hover img{transform:scale(1.06)}
+.dcard::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(10,40,26,.9),rgba(10,40,26,0) 60%)}
+.dcard div{position:absolute;left:0;right:0;bottom:0;padding:16px;z-index:2}
+.dcard h3{color:#fff;font-size:1.1rem}
+.dcard span{font-size:.82rem;color:#ffc9cc;font-weight:600}
+.dcard.cta{background:var(--red);display:flex;align-items:center;aspect-ratio:auto}
+.dcard.cta::after{display:none}
+.dcard.cta div{position:static}
+.dcard.cta h3{font-size:1.2rem;margin-bottom:8px}
+.dcard.cta span{color:#fff;text-decoration:underline}
+.card{background:#fff;border-radius:var(--r);overflow:hidden;box-shadow:var(--sh);border:1px solid var(--mid)}
+.card .im{aspect-ratio:1/1;overflow:hidden;position:relative}
+.card .im img{transition:transform .6s}
+.card:hover .im img{transform:scale(1.05)}
+.card .tx{padding:16px 18px 20px}
+.card .tx p{color:var(--muted);font-size:.92rem;margin-top:4px}
+.badge{position:absolute;top:12px;left:12px;background:var(--red);color:#fff;font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:5px 12px;border-radius:999px;z-index:2}
+/* offers */
+.offer{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);border-radius:var(--r);padding:26px}
+.offer b{font-family:'Playfair Display',serif;font-size:2.4rem;color:#fff;display:block;line-height:1}
+.offer b i{color:#ffb9bd;font-style:normal}
+.offer p{color:#d8e6dd;margin-top:8px;font-size:.95rem}
+.ocard{background:#fff;border-radius:var(--r);overflow:hidden;border:1px solid var(--mid);box-shadow:var(--sh);display:flex;flex-direction:column}
+.ocard .im{aspect-ratio:16/10;position:relative}
+.ocard .tx{padding:20px;display:flex;flex-direction:column;gap:6px;flex:1}
+.ocard .big{font-family:'Playfair Display',serif;font-size:1.9rem;color:var(--red);font-weight:700}
+.valid{font-size:.82rem;color:var(--muted);border-top:1px dashed var(--mid);padding-top:10px;margin-top:auto}
+.mini{background:#fff;border:1px solid var(--mid);border-left:5px solid var(--red);border-radius:10px;padding:18px 20px}
+.mini b{color:var(--red);font-family:'Playfair Display',serif;font-size:1.4rem;display:block}
+/* why */
+.why{padding:24px;border-radius:var(--r);background:var(--bg);border:1px solid var(--mid)}
+.why .n{font-family:'Playfair Display',serif;font-size:2.2rem;color:var(--red);line-height:1}
+.why h3{margin:10px 0 6px}
+.why p{color:var(--muted);font-size:.95rem}
+/* info band */
+.info{display:grid;gap:24px}
+.info h3{font-size:1rem;font-family:'Inter';letter-spacing:.14em;text-transform:uppercase;color:#ffb9bd;margin-bottom:8px}
+.info p,.info li{color:#eef5f0}
+.hours{list-style:none}
+.hours li{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.18)}
+.sec:not(.green) .hours li{border-color:var(--mid)}
+.sec:not(.green) .hours li{color:var(--ink)}
+/* split */
+.split{display:grid;gap:32px;align-items:center}
+.split .pic{border-radius:var(--r);overflow:hidden;aspect-ratio:4/3;box-shadow:var(--sh)}
+.split p+p{margin-top:14px}
+.quote{background:#fff;border:1px solid var(--mid);border-radius:var(--r);padding:26px;box-shadow:var(--sh)}
+.quote .st{color:var(--red);letter-spacing:3px}
+.quote p{margin:12px 0 16px;font-family:'Playfair Display',serif;font-size:1.1rem}
+.quote small{color:var(--muted)}
+.note{font-size:.8rem;color:var(--muted);margin-top:16px;font-style:italic}
+/* newsletter */
+.news{background:var(--red);color:#fff;border-radius:22px;padding:36px 24px;display:grid;gap:22px}
+.news h2{color:#fff}
+.news p{color:#ffe6e8}
+form.inline{display:flex;flex-direction:column;gap:12px}
+input,textarea,select{font:inherit;width:100%;min-height:48px;padding:12px 16px;border:1.5px solid #cfc8bb;border-radius:10px;background:#fff;color:var(--ink)}
+textarea{min-height:130px;resize:vertical}
+.news input{border:0;border-radius:999px}
+.news .btn{background:var(--green);color:#fff}
+.news .btn:hover{background:var(--green-d)}
+.ok{margin-top:10px;font-weight:600}
+label{display:block;font-weight:600;font-size:.9rem;margin-bottom:6px}
+.fld{margin-bottom:16px}
+/* gallery */
+.gal{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.gal div{border-radius:12px;overflow:hidden;aspect-ratio:1/1}
+.gal div.w{grid-column:span 2;aspect-ratio:16/9}
+/* map */
+.map{border-radius:var(--r);overflow:hidden;border:1px solid var(--mid);box-shadow:var(--sh);aspect-ratio:4/3;background:var(--mid)}
+.map iframe{width:100%;height:100%;border:0}
+/* faq */
+details{background:#fff;border:1px solid var(--mid);border-radius:12px;padding:16px 20px;margin-bottom:12px}
+summary{cursor:pointer;font-weight:600;color:var(--green);min-height:28px}
+details p{margin-top:10px;color:var(--muted)}
+.cbox{display:flex;gap:14px;align-items:flex-start;padding:18px;background:#fff;border:1px solid var(--mid);border-radius:12px;margin-bottom:12px}
+.cbox .ic{flex:0 0 44px;height:44px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:600}
+.cbox small{color:var(--muted);display:block}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chips span{background:#fff;border:1px solid var(--mid);padding:10px 18px;border-radius:999px;font-weight:500;color:var(--green)}
+.rel a{display:block;position:relative;border-radius:var(--r);overflow:hidden;aspect-ratio:16/9;color:#fff}
+.rel a::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(10,40,26,.85),transparent 70%)}
+.rel a b{position:absolute;left:16px;bottom:14px;z-index:2;font-family:'Playfair Display',serif;font-size:1.2rem}
+.cta-band{background:var(--green);color:#fff;text-align:center;padding:60px 0}
+.cta-band h2{color:#fff}
+.cta-band p{margin:12px auto 0;color:#d8e6dd}
+.cta-band .btns{justify-content:center}
+/* footer */
+footer{background:#14392a;color:#cfe0d6;padding:56px 0 24px;font-size:.95rem}
+footer h4{color:#fff;font-family:'Inter';font-size:.8rem;letter-spacing:.16em;text-transform:uppercase;margin-bottom:14px}
+footer a{display:block;padding:5px 0}
+footer a:hover{color:#fff}
+footer .logo b{color:#fff}
+footer .logo small{color:#a9c3b5}
+.fgrid{display:grid;gap:32px;grid-template-columns:1fr}
+.soc{display:flex;gap:10px;margin-top:16px}
+.soc a{width:44px;height:44px;border:1px solid rgba(255,255,255,.3);border-radius:50%;display:grid;place-items:center;padding:0;font-weight:600;font-size:.8rem}
+.soc a:hover{background:var(--red);border-color:var(--red)}
+.legal{border-top:1px solid rgba(255,255,255,.15);margin-top:36px;padding-top:20px;font-size:.82rem;color:#a9c3b5}
+/* mobile bar */
+.mbar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--mid);box-shadow:0 -6px 20px rgba(0,0,0,.08)}
+.mbar .btn{min-height:50px}
+/* page anim */
+.page[hidden]{display:none}
+.page{animation:fade .5s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(min-width:640px){
+ .sec{padding:76px 0}
+ .wrap{padding:0 32px}
+ .g2,.g3{grid-template-columns:repeat(2,1fr)}
+ .g4{grid-template-columns:repeat(2,1fr)}
+ .dgrid{grid-template-columns:repeat(3,1fr);gap:20px}
+ .gal{grid-template-columns:repeat(3,1fr)}
+ .gal div.w{grid-column:span 2;aspect-ratio:auto}
+ form.inline{flex-direction:row}
+ .info{grid-template-columns:repeat(2,1fr)}
+ .fgrid{grid-template-columns:1fr 1fr}
+ .news{padding:48px 40px}
+ .hero{min-height:640px}
+}
+@media(min-width:960px){
+ body{padding-bottom:0}
+ .mbar{display:none}
+ .burger{display:none}
+ nav.main{display:flex;position:static;flex-direction:row;align-items:center;gap:6px;padding:0;background:none;overflow:visible}
+ nav.main a{border:0;padding:8px 12px;font-size:.95rem;min-height:0;border-radius:8px}
+ nav.main a:hover{color:var(--red)}
+ nav.main .btn{margin:0 0 0 10px;padding:10px 22px;min-height:44px;color:#fff}
+ nav.main .btn:hover{color:#fff}
+ .bar{height:80px}
+ .g3{grid-template-columns:repeat(3,1fr)}
+ .g4{grid-template-columns:repeat(4,1fr)}
+ .dgrid{grid-template-columns:repeat(3,1fr)}
+ .split{grid-template-columns:1fr 1fr;gap:64px}
+ .split.rev .pic{order:2}
+ .info{grid-template-columns:repeat(3,1fr)}
+ .news{grid-template-columns:1.1fr 1fr;align-items:center;padding:56px}
+ .fgrid{grid-template-columns:1.6fr 1fr 1fr 1.2fr}
+ .hero{min-height:720px}
+ .phero{padding:110px 0 80px}
+ .cols{display:grid;grid-template-columns:1.2fr 1fr;gap:48px;align-items:start}
+}
+</style>
+<style id="aiwp-page-fallback">.page{display:none!important}.page.active,.page.is-active{display:block!important}html:not(.aiwp-routed) #home,html:not(.aiwp-routed) #page-home{display:block!important}</style></head>
+<body><div data-aiwp-figma-title="muhammadtaha3626@gmail.com · Claude · claude-sonnet-5-5" style="font:600 14px/1.4 system-ui,sans-serif;padding:10px 16px;background:#111827;color:#f8fafc;border-bottom:3px solid #38bdf8">muhammadtaha3626@gmail.com · Claude · claude-sonnet-5-5</div>
+<a href="#main" style="position:absolute;left:-999px" onfocus="this.style.left='8px'" onblur="this.style.left='-999px'">Skip to content</a>
+<header class="top">
+ <div class="wrap bar">
+  <a class="logo" href="#/" aria-label="[Client Name] Departmental Store, home"><b>[Client Name]<i>.</i></b><small>Departmental Store</small></a>
+  <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
+  <nav class="main" id="nav" aria-label="Main">
+   <a href="#/" data-nav="/">Home</a>
+   <a href="#/departments" data-nav="/departments">Departments</a>
+   <a href="#/offers" data-nav="/offers">Offers</a>
+   <a href="#/about" data-nav="/about">About</a>
+   <a href="#/store-locator" data-nav="/store-locator">Store &amp; Hours</a>
+   <a href="#/contact" data-nav="/contact">Contact</a>
+   <a class="btn btn-red" href="#/store-locator">Visit Our Store</a>
+  </nav>
+ </div>
+</header>
+
+<main id="main">
+
+<!-- HOME -->
+<section class="page" data-route="/" data-title="Home" hidden>
+ <div class="hero">
+  <img src="https://images.unsplash.com/photo-1441984904996-e0b6ba687e04?auto=format&fit=crop&w=1800&q=80" alt="Bright, well-merchandised department store interior with clothing displays">
+  <div class="wrap">
+   <span class="tag">New season in store</span>
+   <h1>Everything your home <em>and family</em> needs, under one roof.</h1>
+   <p>Fashion, home, kids and everyday essentials, curated with care and priced fairly. Discover our departments in store.</p>
+   <div class="btns"><a class="btn btn-red" href="#/departments">Shop Departments</a><a class="btn btn-line" href="#/offers">Explore Offers</a></div>
+  </div>
+ </div>
+
+ <section class="sec">
+  <div class="wrap">
+   <div class="head"><span class="eyebrow">Shop by Department</span><h2>Find your way around the store</h2><p>Five curated departments, each with a distinct range and a dedicated team to help you.</p></div>
+   <div class="dgrid">
+    <a class="dcard" href="#/departments/womens"><img loading="lazy" src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=800&q=80" alt="Women's fashion on display"><div><h3>Women's</h3><span>Explore →</span></div></a>
+    <a class="dcard" href="#/departments/mens"><img loading="lazy" src="https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=800&q=80" alt="Men in tailored clothing"><div><h3>Men's</h3><span>Explore →</span></div></a>
+    <a class="dcard" href="#/departments/kids"><img loading="lazy" src="https://images.unsplash.com/photo-1503919545889-aef636e10ad4?auto=format&fit=crop&w=800&q=80" alt="Child in colourful clothing"><div><h3>Kids</h3><span>Explore →</span></div></a>
+    <a class="dcard" href="#/departments/home-living"><img loading="lazy" src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=800&q=80" alt="Stylish living room furniture"><div><h3>Home &amp; Living</h3><span>Explore →</span></div></a>
+    <a class="dcard" href="#/departments/groceries"><img loading="lazy" src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=800&q=80" alt="Fresh groceries and produce"><div><h3>Groceries &amp; Essentials</h3><span>Explore →</span></div></a>
+    <a class="dcard cta" href="#/departments"><div><h3>All departments</h3><span>View the full list →</span></div></a>
+   </div>
+  </div>
+ </section>
+
+ <section class="sec green">
+  <div class="wrap">
+   <div class="head"><span class="eyebrow">Featured Offers</span><h2>Savings worth the visit</h2></div>
+   <div class="grid g3">
+    <div class="offer"><b>Up to 30<i>%</i></b><p>Seasonal fashion event across Women's and Men's. Placeholder offer.</p></div>
+    <div class="offer"><b>Buy 2 <i>Get 1</i></b><p>On selected kids' essentials. Placeholder offer.</p></div>
+    <div class="offer"><b>Weekly <i>Fresh</i></b><p>Midweek grocery savings on produce and pantry. Placeholder offer.</p></div>
+   </div>
+   <div class="btns"><a class="btn btn-red" href="#/offers">Explore Offers</a></div>
+  </div>
+ </section>
+
+ <section class="sec">
+  <div class="wrap">
+   <div class="head"><span class="eyebrow">Why Choose Us</span><h2>A store built around you</h2></div>
+   <div class="grid g4">
+    <div class="why"><div class="n">01</div><h3>Quality</h3><p>Every range is selected for craftsmanship and durability.</p></div>
+    <div class="why"><div class="n">02</div><h3>Variety</h3><p>From wardrobe to pantry, find it all in a single trip.</p></div>
+    <div class="why"><div class="n">03</div><h3>Value</h3><p>Honest pricing and regular offers across every department.</p></div>
+    <div class="why"><div class="n">04</div><h3>Service</h3><p>Friendly, knowledgeable staff on every floor.</p></div>
+   </div>
+  </div>
+ </section>
+
+ <section class="sec alt">
+  <div class="wrap">
+   <div class="head"><span class="eyebrow">New Arrivals</span><h2>Fresh on the shelves</h2><p>A taste of what has just landed in store. Product details are placeholders.</p></div>
+   <div class="grid g4">
+    <article class="card"><div class="im"><span class="badge">New</span><img loading="lazy" src="https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=700&q=80" alt="Women's spring collection on a rail"></div><div class="tx"><h3>Spring Collection</h3><p>Women's</p></div></article>
+    <article class="card"><div class="im"><span class="badge">New</span><img loading="lazy" src="https://images.unsplash.com/photo-1617137968427-85924c800a22?auto=format&fit=crop&w=700&q=80" alt="Men's tailored jackets"></div><div class="tx"><h3>Tailored Essentials</h3><p>Men's</p></div></article>
+    <article class="card"><div class="im"><span class="badge">New</span><img loading="lazy" src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=700&q=80" alt="Modern sofa in a styled room"></div><div class="tx"><h3>Living Room Edit</h3><p>Home &amp; Living</p></div></article>
+    <article class="card"><div class="im"><span class="badge">New</span><img loading="lazy" src="https://images.unsplash.com/photo-1578916171728-46686eac8d58?auto=format&fit=crop&w=700&q=80" alt="Well-stocked supermarket aisle"></div><div class="tx"><h3>Pantry Favourites</h3><p>Groceries</p></div></article>
+   </div>
+  </div>
+ </section>
+
+ <section class="sec green">
+  <div class="wrap info">
+   <div><h3>Address</h3><p>[Street Address]<br>[City, Postcode]<br><small>Placeholder, to be confirmed</small></p><div class="btns"><a class="btn btn-red" href="https://www.google.com/maps" target="_self" rel="noopener">Get Directions</a></div></div>
+   <div><h3>Opening Hours</h3><ul class="hours"><li><span>Mon – Sat</span><span>9:00 – 21:00</span></li><li><span>Sunday</span><span>10:00 – 19:00</span></li></ul></div>
+   <div><h3>Call Us</h3><p><a href="tel:+0000000000" style="font-size:1.4rem;font-family:'Playfair Display',serif">+00 000 000 0000</a></p><p style="margin-top:8px">Questions about stock or services? Our team is happy to help.</p></div>
+  </div>
+ </section>
+
+ <section class="sec">
+  <div class="wrap">
+   <div class="head"><span class="eyebrow">Testimonials</span><h2>Loved by local families</h2></div>
+   <div class="grid g3">
+    <div class="quote"><div class="st">★★★★★</div><p>“Placeholder review about the wide range and helpful staff.”</p><small>Customer name, City</small></div>
+    <div class="quote"><div class="st">★★★★★</div><p>“Placeholder review about great value and quality.”</p><small>Customer name, City</small></div>
+    <div class="quote"><div class="st">★★★★★</div><p>“Placeholder review about a pleasant shopping experience.”</p><small>Customer name, City</small></div>
+   </div>
+   <p class="note">Placeholder testimonials. Replace with real customer feedback once supplied.</p>
+  </div>
+ </section>
+
+ <section class="sec" style="padding-top:0">
+  <div class="wrap"><div class="news">
+   <div><h2>Never miss an offer</h2><p>Join our list for new arrivals, seasonal events and in-store savings.</p></div>
+   <div><form class="inline" onsubmit="event.preventDefault();this.nextElementSibling.hidden=false;this.reset()"><input type="email" required placeholder="Your email address" aria-label="Email address"><button class="btn" type="submit">Subscribe for Offers</button></form><p class="ok" hidden>Thank you, you're on the list (prototype).</p></div>
+  </div></div>
+ </section>
+</section>
+
+<!-- DEPARTMENTS -->
+<section class="page" data-route="/departments" data-title="Departments" hidden>
+ <div class="phero"><img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1800&q=80" alt="Spacious retail store with merchandise displays">
+  <div class="wrap"><div class="crumbs"><a href="#/">Home</a> / <span>Departments</span></div><h1>Our Departments</h1><p>Browse every corner of the store.</p></div></div>
+ <section class="sec"><div class="wrap">
+  <div class="head"><h2>One store, every need</h2><p>From wardrobe updates to weekly groceries, each department is staffed by specialists and stocked with trusted brands. The department list is a placeholder pending client confirmation.</p></div>
+  <div class="dgrid">
+   <a class="dcard" href="#/departments/womens"><img loading="lazy" src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=800&q=80" alt="Woman shopping with bags"><div><h3>Women's</h3><span>Explore →</span></div></a>
+   <a class="dcard" href="#/departments/mens"><img loading="lazy" src="https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=800&q=80" alt="Men's clothing on a rail"><div><h3>Men's</h3><span>Explore →</span></div></a>
+   <a class="dcard" href="#/departments/kids"><img loading="lazy" src="https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?auto=format&fit=crop&w=800&q=80" alt="Children playing outdoors"><div><h3>Kids</h3><span>Explore →</span></div></a>
+   <a class="dcard" href="#/departments/home-living"><img loading="lazy" src="https://images.unsplash.com/photo-1556228453-efd6c1ff04f6?auto=format&fit=crop&w=800&q=80" alt="Modern kitchen and home interior"><div><h3>Home &amp; Living</h3><span>Explore →</span></div></a>
+   <a class="dcard" href="#/departments/groceries"><img loading="lazy" src="https://images.unsplash.com/photo-1604719312566-8912e9227c6a?auto=format&fit=crop&w=800&q=80" alt="Grocery shelves stocked with goods"><div><h3>Groceries &amp; Essentials</h3><span>Explore →</span></div></a>
+   <a class="dcard cta" href="#/contact"><div><h3>Looking for something else?</h3><span>Ask our team →</span></div></a>
+  </div>
+ </div></section>
+ <section class="cta-band"><div class="wrap"><h2>Come and see it in person</h2><p>Our teams are ready to help you find exactly what you need.</p><div class="btns"><a class="btn btn-red" href="#/store-locator">Visit Our Store</a><a class="btn btn-line" href="#/contact">Contact Us</a></div></div></section>
+</section>
+
+<!-- WOMEN'S -->
+<section class="page" data-route="/departments/womens" data-title="Women's Department" hidden>
+ <div class="phero"><img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1800&q=80" alt="Women's fashion collection">
+  <div class="wrap"><div class="crumbs"><a href="#/">Home</a> / <a href="#/departments">Departments</a> / <span>Women's</span></div><h1>Women's Department</h1><p>Considered style for every day and every occasion.</p></div></div>
+ <section class="sec"><div class="wrap"><div class="head"><span class="eyebrow">Category Highlights</span><h2>Dress the way you feel</h2></div>
+  <div class="chips"><span>Everyday Wear</span><span>Occasion &amp; Formal</span><span>Modest Fashion</span><span>Accessories</span><span>Footwear</span></div></div></section>
+ <section class="sec alt"><div class="wrap"><div class="head"><span class="eyebrow">Featured Products &amp; Brands</span><h2>Curated looks</h2></div>
+  <div class="grid g4"><article class="card"><div class="im"><img loading="lazy" src="https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&w=700&q=80" alt="Woman wearing a tailored outfit"></div><div class="tx"><h3>Tailored Essentials</h3><p>Everyday Wear</p></div></article>
+    <article class="card"><div class="im"><span class="badge">New</span><img loading="lazy" src="https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=700&q=80" alt="Woman in an elegant dress"></div><div class="tx"><h3>Occasion Dresses</h3><p>Occasion &amp; Formal</p></div></article>
+    <article class="card"><div class="im"><img loading="lazy" src="https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=700&q=80" alt="Clothing rail with women's garments"></div><div class="tx"><h3>Seasonal Collection</h3><p>New Season</p></div></article>
+    <article class="card"><div class="im"><img loading="lazy" src="https://images.unsplash.com/photo-1434389677669-e08b4cac3105?auto=format&fit=crop&w=700&q=80" alt="Neatly folded knitwear"></div><div class="tx"><h3>Knitwear &amp; Layers</h3><p>Everyday Wear</p></div></article>
+   </div>
+   <p class="note">Product names and brands are placeholders pending the client's confirmed range.</p>
+  </div></section>
+ <section class="cta-band"><div class="wrap"><h2>Try it on in store</h2><p>Our stylists are on hand to help you find the perfect fit.</p><div class="btns"><a class="btn btn-red" href="#/store-locator">Visit Our Store</a><a class="btn btn-line" href="#/departments">All Departments</a></div></div></section>
+</section>
+
+<!-- MEN'S -->
+<section class="page" data-route="/departments/mens" data-title="Men's Department" hidden>
+ <div class="phero"><img src="https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=1800&q=80" alt="Man in a tailored suit">
+  <div class="wrap"><div class="crumbs"><a href="#/">Home</a> / <a href="#/departments">Departments</a> / <span>Men's</span></div><h1>Men's Department</h1><p>Smart, relaxed and everything in between.</p></div></div>
+ <section class="sec"><div class="wrap"><div class="head"><span class="eyebrow">Category Highlights</span><h2>Built for every day</h2></div>
+  <div class="chips"><span>Casual Wear</span><span>Formal &amp; Suits</span><span>Traditional Wear</span><span>Footwear</span><span>Accessories</span></div></div></section>
+ <section class="sec alt"><div class="wrap"><div class="head"><span class="eyebrow">Featured Products &amp; Brands</span><h2>Sharp picks</h2></div>
+  <div class="grid g4">
+   <article class="card"><div class="im"><img loading="lazy" src="https://images.unsplash.com/photo-1552374196-1ab2a1c593e8?auto=format&fit=crop&w=700&q=80" alt="Man in smart casual clothing"></div><div class="tx"><h3>Smart Casual</h3><p>Casual Wear</p></div></article>
+   <article class="card"><div class="im"><span class="badge">New</span><img loading="lazy" src="https://images.unsplash.com/photo-1617137968427-85924c800a22?auto=format&fit=crop&w=700&q=80" alt="Men's formal jacket and shirt"></div><div class="tx"><h3>Formal Tailoring</h3><p>Formal &amp; Suits</p></div></article>
+   <article class="card"><div class="im"><img loading="lazy" src="https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?auto=format&fit=crop&w=700&q=80" alt="Men's shirts on a clothing rail"></div><div class="tx"><h3>Shirts &amp; Knitwear</h3><p>Everyday Wear</p></div></article>
+   <article class="card"><div class="im"><img loading="lazy" src="https://images.unsplash.com/photo-1491553895911-0055eca6402d?auto=format&fit=crop&w=700&q=80" alt="Pair of sneakers"></div><div class="tx"><h3>Footwear</h3><p>Shoes &amp; Trainers</p></div></article>
+  </div>
+  <p class="note">Product names and brands are placeholders pending the client's confirmed range.</p>
+ </div></section>
+ <section class="cta-band"><div class="wrap"><h2>Find your fit</h2><p>Drop in and let our team help you put together the right look.</p><div class="btns"><a class="btn btn-red" href="#/store-locator">Visit Our Store</a><a class="btn btn-line" href="#/contact">Contact Us</a></div></div></section>
+</section>
+
+<!-- KIDS -->
+<section class="page" data-route="/departments/kids" data-title="Kids Department" hidden>
+ <div class="phero"><img src="https://images.unsplash.com/photo-1471286174890-9c112ffca5b4?auto=format&fit=crop&w=1800&q=80" alt="Happy children outdoors">
+  <div class="wrap"><div class="crumbs"><a href="#/">Home</a> / <a href="#/departments">Departments</a> / <span>Kids</span></div><h1>Kids Department</h1><p>Comfortable, durable and made for play.</p></div></div>
+ <section class="sec"><div class="wrap"><div class="head"><span class="eyebrow">Category Highlights</span><h2>Ready for adventure</h2></div>
+  <div class="chips"><span>Baby &amp; Toddler</span><span>School Wear</span><span>Playwear</span><span>Footwear</span><span>Toys &amp; Gifts</span></div></div></section>
+ <section class="sec alt"><div class="wrap"><div class="head"><span class="eyebrow">Featured Products &amp; Brands</span><h2>Little favourites</h2></div>
+  <div class="grid g4">
+   <article class="card"><div class="im"><img loading="lazy" src="https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=700&q=80" alt="Child wearing a colourful jacket"></div><div class="tx"><h3>Playwear</h3><p>Ages 2–10</p></div></article>
+   <article class="card"><div class="im"><span class="badge">New</span><img loading="lazy" src="https://images.unsplash.com/photo-1515488042361-ee00e0ddd4e4?auto=format&fit=crop&w=700&q=80" alt="Baby in soft clothing"></div><div class="tx"><h3>Baby Essentials</h3><p>Baby &amp; Toddler</p></div></article>
+   <article class="card"><div class="im"><img loading="lazy" src="https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?auto=format&fit=crop&w=700&q=80" alt="Children walking together"></div><div class="tx"><h3>Back to School</h3><p>School Wear</p></div></article>
+   <article class="card"><div class="im"><img loading="lazy" src="https://images.unsplash.com/photo-1514090458221-65bb69cf63e6?auto=format&fit=crop&w=700&q=80" alt="Children's shoes"></div><div class="tx"><h3>Kids' Footwear</h3><p>Shoes &amp; Boots</p></div></article>
+  </div>
+  <p class="note">Product names and brands are placeholders pending the client's confirmed range.</p>
+ </div></section>
+ <section class="cta-band"><div class="wrap"><h2>Families welcome</h2><p>Bring the little ones along for sizing and fittings in store.</p><div class="btns"><a class="btn btn-red" href="#/store-locator">Visit Our Store</a><a class="btn btn-line" href="#/departments">All Departments</a></div></div></section>
+</section>
+
+<!-- HOME & LIVING -->
+<section class="page" data-route="/departments/home-living" data-title="Home &amp; Living" hidden>
+ <div class="phero"><img src="https://images.unsplash.com/photo-1484101403633-562f891dc89a?auto=format&fit=crop&w=1800&q=80" alt="Bright, stylish living room">
+  <div class="wrap"><div class="crumbs"><a href="#/">Home</a> / <a href="#/departments">Departments</a> / <span>Home &amp; Living</span></div><h1>Home &amp; Living</h1><p>Make every room feel like yours.</p></div></div>
+ <section class="sec"><div class="wrap"><div class="head"><span class="eyebrow">Category Highlights</span><h2>For every room</h2></div>
+  <div class="chips"><span>Kitchen &amp; Dining</span><span>Bedding &amp; Bath</span><span>Decor</span><span>Storage</span><span>Small Appliances</span></div></div></section>
+ <section class="sec alt"><div class="wrap"><div class="head"><span class="eyebrow">Featured Products &amp; Brands</span><h2>Home picks</h2></div>
+  <div class="grid g4">
+   <article class="card"><div class="im"><img loading="lazy" src="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?auto=format&fit=crop&w=700&q=80" alt="Modern kitchen with cookware"></div><div class="tx"><h3>Kitchen &amp; Dining</h3><p>Cookware &amp; Tableware</p></div></article>
+   <article class="card"><div class="im"><span class="badge">New</span><img loading="lazy" src="https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=700&q=80" alt="Neatly made bed with linens"></div><div class="tx"><h3>Bedding &amp; Bath</h3><p>Linens &amp; Towels</p></div></article>
+   <article class="card"><div class="im"><img loading="lazy" src="https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=700&q=80" alt="Stylish home interior with decor"></div><div class="tx"><h3>Decor Accents</h3><p>Decor</p></div></article>
+   <article class="card"><div class="im"><img loading="lazy" src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=700&q=80" alt="Living room with sofa and plants"></div><div class="tx"><h3>Living Room Comforts</h3><p>Cushions &amp; Throws</p></div></article>
+  </div>
+  <p class="note">Product names and brands are placeholders pending the client's confirmed range.</p>
+ </div></section>
+ <section class="cta-band"><div class="wrap"><h2>Bring your ideas in store</h2><p>Browse the full home range and get inspired in person.</p><div class="btns"><a class="btn btn-red" href="#/store-locator">Visit Our Store</a><a class="btn btn-line" href="#/contact">Contact Us</a></div></div></section>
+</section>
+
+<!-- GROCERIES -->
+<section class="page" data-route="/departments/groceries" data-title="Groceries &amp; Essentials" hidden>
+ <div class="phero"><img src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1800&q=80" alt="Fresh produce and groceries on shelves">
+  <div class="wrap"><div class="crumbs"><a href="#/">Home</a> / <a href="#/departments">Departments</a> / <span>Groceries</span></div><h1>Groceries &amp; Essentials</h1><p>Quality staples and everyday favourites.</p></div></div>
+ <section class="sec"><div class="wrap"><div class="head"><span class="eyebrow">Category Highlights</span><h2>Stock up with confidence</h2></div>
+  <div class="chips"><span>Fresh Produce</span><span>Pantry Staples</span><span>Snacks &amp; Drinks</span><span>Household</span><span>Health &amp; Beauty</span></div></div></section>
+ <section class="sec alt"><div class="wrap"><div class="head"><span class="eyebrow">Featured Products &amp; Brands</span><h2>Weekly favourites</h2></div>
+  <div class="grid g4">
+   <article class="card"><div class="im"><img loading="lazy" src="https://images.unsplash.com/photo-1488459716781-31db52582fe9?auto=format&fit=crop&w=700&q=80" alt="Fresh vegetables at a market stall"></div><div class="tx"><h3>Fresh Produce</h3><p>Fruit &amp; Vegetables</p></div></article>
+   <article class="card"><div class="im"><span class="badge">New</span><img loading="lazy" src="https://images.unsplash.com/photo-1506617420156-8e4536971650?auto=format&fit=crop&w=700&q=80" alt="Pantry jars with dry goods"></div><div class="tx"><h3>Pantry Staples</h3><p>Rice, Grains &amp; Spices</p></div></article>
+   <article class="card"><div class="im"><img loading="lazy" src="https://images.unsplash.com/photo-1578916171728-46686eac8d58?auto=format&fit=crop&w=700&q=80" alt="Supermarket aisle with packaged goods"></div><div class="tx"><h3>Everyday Essentials</h3><p>Household</p></div></article>
+   <article class="card"><div class="im"><img loading="lazy" src="https://images.unsplash.com/photo-1604719312566-8912e9227c6a?auto=format&fit=crop&w=700&q=80" alt="Shelves stocked with groceries"></div><div class="tx"><h3>Snacks &amp; Drinks</h3><p>Treats</p></div></article>
+  </div>
+  <p class="note">Product names and brands are placeholders pending the client's confirmed range.</p>
+ </div></section>
+ <section class="cta-band"><div class="wrap"><h2>Fresh stock, every week</h2><p>Pop in for your essentials and discover something new.</p><div class="btns"><a class="btn btn-red" href="#/store-locator">Visit Our Store</a><a class="btn btn-line" href="#/contact">Contact Us</a></div></div></section>
+</section>
+
+<!-- STORE LOCATOR -->
+<section class="page" data-route="/store-locator" data-title="Store Locator" hidden>
+ <div class="phero"><img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1800&q=80" alt="Modern retail building exterior">
+  <div class="wrap"><div class="crumbs"><a href="#/">Home</a> / <span>Store Locator</span></div><h1>Find Our Store</h1><p>Everything under one roof, waiting for you.</p></div></div>
+ <section class="sec"><div class="wrap">
+  <div class="ft-two">
+   <div class="ft-panel">
+    <span class="eyebrow">Store Details</span>
+    <h2>Visit us</h2>
+    <p><strong>Address</strong><br>[Street Address]<br>[City, Postcode]<br><small>Placeholder, to be confirmed</small></p>
+    <p><strong>Phone</strong><br><a href="tel:+0000000000">+00 000 000 0000</a></p>
+    <h3 style="margin-top:18px">Opening Hours</h3>
+    <ul class="hours"><li><span>Mon – Sat</span><span>9:00 – 21:00</span></li><li><span>Sunday</span><span>10:00 – 19:00</span></li></ul>
+    <div class="btns" style="margin-top:20px"><a class="btn btn-red" href="https://www.google.com/maps" target="_self" rel="noopener">Get Directions</a><a class="btn btn-line ft-dark" href="tel:+0000000000">Call Us</a></div>
+   </div>
+   <div class="ft-map"><img loading="lazy" src="https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&w=1200&q=80" alt="Map view of a city neighbourhood"><a class="btn btn-red" href="https://www.google.com/maps" target="_self" rel="noopener">Open in Maps</a></div>
+  </div>
+ </div></section>
+ <section class="sec alt"><div class="wrap">
+  <div class="head"><span class="eyebrow">Before You Visit</span><h2>Good to know</h2></div>
+  <div class="grid g3">
+   <div class="quote"><h3>Parking</h3><p>Parking information to be confirmed by the client.</p></div>
+   <div class="quote"><h3>Accessibility</h3><p>Accessibility details to be confirmed by the client.</p></div>
+   <div class="quote"><h3>Services</h3><p>In-store services to be confirmed by the client.</p></div>
+  </div>
+ </div></section>
+ <section class="cta-band"><div class="wrap"><h2>We look forward to seeing you</h2><p>Questions before you visit? Get in touch.</p><div class="btns"><a class="btn btn-red" href="#/contact">Contact Us</a><a class="btn btn-line" href="#/departments">Browse Departments</a></div></div></section>
+</section>
+
+<!-- CONTACT -->
+<section class="page" data-route="/contact" data-title="Contact" hidden>
+ <div class="phero"><img src="https://images.unsplash.com/photo-1556745757-8d76bdb6984b?auto=format&fit=crop&w=1800&q=80" alt="Friendly customer service team member">
+  <div class="wrap"><div class="crumbs"><a href="#/">Home</a> / <span>Contact</span></div><h1>Contact Us</h1><p>We'd love to hear from you.</p></div></div>
+ <section class="sec"><div class="wrap">
+  <div class="ft-two">
+   <div class="ft-panel">
+    <span class="eyebrow">Get in Touch</span>
+    <h2>Send us a message</h2>
+    <form class="ft-form" onsubmit="event.preventDefault();this.nextElementSibling.hidden=false;this.reset()">
+     <label>Full name<input type="text" required placeholder="Your name"></label>
+     <label>Email<input type="email" required placeholder="you@example.com"></label>
+     <label>Phone<input type="tel" placeholder="Optional"></label>
+     <label>Message<textarea rows="5" required placeholder="How can we help?"></textarea></label>
+     <button class="btn btn-red" type="submit">Send Message</button>
+    </form>
+    <p class="ok" hidden>Thank you, your message has been received (prototype).</p>
+   </div>
+   <div class="ft-panel">
+    <span class="eyebrow">Store Information</span>
+    <h2>Talk to our team</h2>
+    <p><strong>Address</strong><br>[Street Address]<br>[City, Postcode]</p>
+    <p><strong>Phone</strong><br><a href="tel:+0000000000">+00 000 000 0000</a></p>
+    <p><strong>Email</strong><br><a href="mailto:hello@example.com">hello@example.com</a></p>
+    <h3 style="margin-top:18px">Opening Hours</h3>
+    <ul class="hours"><li><span>Mon – Sat</span><span>9:00 – 21:00</span></li><li><span>Sunday</span><span>10:00 – 19:00</span></li></ul>
+    <div class="btns" style="margin-top:20px"><a class="btn btn-red" href="#/store-locator">Get Directions</a></div>
+   </div>
+  </div>
+  <p class="note">Contact details are placeholders pending client confirmation.</p>
+ </div></section>
+</section>
+
+<div class="page" id="page-about" data-page="about" data-key="about"><section style="padding:48px"><h1>About</h1><p>About content.</p></section></div>
+<div class="page" id="page-contact" data-page="contact" data-key="contact"><section style="padding:48px"><h1>Contact</h1><p>Contact form placeholder.</p></section></div><footerclass="ft-foot">
+ <div class="ft-in">
+  <div><h3>Our Store</h3><p>One store for fashion, home and everyday essentials.</p></div>
+  <div><h4>Explore</h4><a href="#/">Home</a><a href="#/departments">Departments</a><a href="#/store-locator">Store Locator</a><a href="#/contact">Contact</a></div>
+  <div><h4>Departments</h4><a href="#/departments/womens">Women's</a><a href="#/departments/mens">Men's</a><a href="#/departments/kids">Kids</a><a href="#/departments/home-living">Home &amp; Living</a><a href="#/departments/groceries">Groceries</a></div>
+  <div><h4>Visit</h4><p>[Street Address]<br>[City, Postcode]</p><p>Mon – Sat 9:00 – 21:00<br>Sun 10:00 – 19:00</p></div>
+ </div>
+ <p class="ft-copy">© 2025 Our Store. Prototype with placeholder content.</p>
+</footer>
+
+<style>
+ .ft-two{display:grid;gap:24px}
+ .ft-panel{background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:14px;padding:24px}
+ .ft-panel h2{margin:6px 0 14px}
+ .ft-panel p{margin:0 0 12px;line-height:1.6}
+ .ft-map{position:relative;border-radius:14px;overflow:hidden;min-height:280px}
+ .ft-map img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+ .ft-map .btn{position:absolute;left:50%;bottom:20px;transform:translateX(-50%)}
+ .ft-form{display:grid;gap:14px}
+ .ft-form label{display:grid;gap:6px;font-weight:600;font-size:.9rem}
+ .ft-form input,.ft-form textarea{width:100%;padding:12px 14px;border:1px solid rgba(0,0,0,.2);border-radius:8px;font:inherit;background:#fff}
+ .ft-dark{color:inherit;border-color:currentColor}
+ .ft-foot{background:#14281d;color:#e8efe9;padding:48px 20px 24px}
+ .ft-in{max-width:1180px;margin:0 auto;display:grid;gap:28px;grid-template-columns:1fr}
+ .ft-foot h3,.ft-foot h4{margin:0 0 12px;color:#fff}
+ .ft-foot a{display:block;color:#cdd9d0;text-decoration:none;padding:4px 0}
+ .ft-foot a:hover{color:#fff}
+ .ft-foot p{margin:0 0 10px;line-height:1.6;color:#cdd9d0}
+ .ft-copy{max-width:1180px;margin:32px auto 0!important;padding-top:18px;border-top:1px solid rgba(255,255,255,.15);font-size:.85rem}
+ @media(min-width:640px){.ft-in{grid-template-columns:1fr 1fr}}
+ @media(min-width:960px){.ft-two{grid-template-columns:1fr 1fr}.ft-in{grid-template-columns:1.3fr 1fr 1fr 1.2fr}}
+</style>
+
+
+<script>(function(){
+try{document.documentElement.classList.add("aiwp-routed")}catch(e){}
+function qs(s,r){return (r||document).querySelector(s)}
+function qsa(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function norm(v){return String(v||"").replace(/^#/,"").replace(/^\/+/,"").toLowerCase()}
+function pageMatches(el,target){
+  if(!el)return false;
+  var id=norm(el.id),key=norm(el.getAttribute("data-page")||el.getAttribute("data-key")||"");
+  var t=norm(target);
+  return id===t||id==="page-"+t||key===t||id.replace(/^page-/,"")===t;
+}
+function showPage(raw){
+  var target=norm(raw)||"home";
+  if(target.indexOf("property/")===0)target=target;
+  var pages=qsa(".page,[data-page],[data-key]");
+  if(!pages.length)return;
+  var found=null;
+  for(var i=0;i<pages.length;i++){
+    if(pageMatches(pages[i],target)){found=pages[i];break;}
+  }
+  if(!found&&target==="home"){
+    found=qs("#home,#page-home,.page[data-page='home'],.page[data-key='home']")||pages[0];
+  }
+  pages.forEach(function(p){p.classList.remove("active","is-active");p.style.display="none";});
+  if(found){found.classList.add("active","is-active");found.style.display="block";}
+  try{document.documentElement.scrollTop=0;document.body.scrollTop=0;}catch(e){}
+}
+function fromHash(){showPage(location.hash||"#home")}
+document.addEventListener("click",function(e){
+  var a=e.target&&e.target.closest?e.target.closest("a[href], [data-nav]"):null;
+  if(!a)return;
+  var href=a.getAttribute("href")||"";
+  var nav=a.getAttribute("data-nav")||"";
+  var target="";
+  if(nav)target=nav;
+  else if(href.charAt(0)==="#")target=href.slice(1);
+  else return;
+  if(!target)return;
+  e.preventDefault();
+  try{history.pushState(null,"","#"+String(target).replace(/^#/,""))}catch(err){}
+  showPage(target);
+},true);
+window.addEventListener("hashchange",fromHash);
+fromHash();
+var burger=qs("[data-mobile-toggle],.nav-toggle,.burger");
+if(burger){burger.addEventListener("click",function(){document.body.classList.toggle("nav-open")});}
+})();</script></body>
+</html>

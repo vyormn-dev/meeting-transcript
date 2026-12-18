@@ -95,7 +95,7 @@ const payload = {
   testimonialsFolderId: client.testimonials_folder_id,
   imagesFolderId: client.images_folder_id,
   contentFolderId: client.content_folder_id,
-  appBaseUrl: "https://aiwebsite-jet.vercel.app",
+  appBaseUrl: "https://aiwebsite-five.vercel.app",
   designProvider: "anthropic",
   skipParallelFanout: true,
 };

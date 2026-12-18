@@ -22,7 +22,7 @@
     "testimonialsFolderId": "1pJFviic4Jx9jLChgn83oT1F1uk7gRrx3",
     "imagesFolderId": "1eGC9ezDuGxO_RAzsPTtd_lhVli36MPG6",
     "contentFolderId": "1BxdlnpBUroWN0o2uIu9KXQn5DRbi2HAe",
-    "appBaseUrl": "https://aiwebsite-jet.vercel.app",
+    "appBaseUrl": "https://aiwebsite-five.vercel.app",
     "designProvider": null,
     "skipParallelFanout": false,
     "regenerate": false,
@@ -49,7 +49,7 @@
       "testimonialsFolderId": "1pJFviic4Jx9jLChgn83oT1F1uk7gRrx3",
       "imagesFolderId": "1eGC9ezDuGxO_RAzsPTtd_lhVli36MPG6",
       "contentFolderId": "1BxdlnpBUroWN0o2uIu9KXQn5DRbi2HAe",
-      "appBaseUrl": "https://aiwebsite-jet.vercel.app"
+      "appBaseUrl": "https://aiwebsite-five.vercel.app"
     }
   }
 }

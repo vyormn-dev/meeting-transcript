@@ -32,7 +32,7 @@ const headers = {
   "X-N8N-API-KEY": apiKey,
 };
 const id = "McrZ5MO59AboCcB2";
-const target = "https://aiwebsite-jet.vercel.app";
+const target = "https://aiwebsite-five.vercel.app";
 
 async function api(method, pathname, body) {
   const res = await fetch(`${baseUrl}${pathname}`, {

@@ -1,0 +1,145 @@
+[design] design_concepts lookup skipped: Supabase GET design_concepts?drive_transcript_file_id=eq.1QgbKzHnDmIYKW3effX7qllnPk9iXFDCYEpi8EOZxFm8&provider=eq.anthropic&select=id,status,provider,model,design_spec&limit=10 → 404: {"code":"PGRST205","details":null,"hint":null,"message":
+[design] anthropic HTML truncated; continuing (1)
+[design] anthropic HTML truncated; continuing (2)
+[design] design_concepts lookup skipped: Supabase GET design_concepts?drive_transcript_file_id=eq.1QgbKzHnDmIYKW3effX7qllnPk9iXFDCYEpi8EOZxFm8&provider=eq.openai&select=id,status,provider,model,design_spec&limit=10 → 404: {"code":"PGRST205","details":null,"hint":null,"message":"Co
+[design] design_concepts lookup skipped: Supabase GET design_concepts?drive_transcript_file_id=eq.1QgbKzHnDmIYKW3effX7qllnPk9iXFDCYEpi8EOZxFm8&provider=eq.gemini&select=id,status,provider,model,design_spec&limit=10 → 404: {"code":"PGRST205","details":null,"hint":null,"message":"Co
+[design] gemini HTML truncated; continuing (1)
+{
+  "ok": true,
+  "mode": "personal_api",
+  "aiBackend": "api",
+  "providers": [
+    "anthropic",
+    "openai",
+    "gemini"
+  ],
+  "skipped": [],
+  "results": [
+    {
+      "provider": "anthropic",
+      "ok": true,
+      "workflowStatus": "Awaiting Approval",
+      "clientEmail": "mtahasheikh750@gmail.com",
+      "designProvider": "anthropic",
+      "designVersionLabel": "Design_V001",
+      "transcriptFileId": "1QgbKzHnDmIYKW3effX7qllnPk9iXFDCYEpi8EOZxFm8",
+      "driveDesignFolderId": "1wdE_wPAqxaCZYENaUG5OTLanE5kqj-Ru",
+      "figmaExport": {
+        "enabled": true,
+        "title": "mtahasheikh750@gmail.com · Claude · claude-sonnet-5-5",
+        "toDesign": {
+          "ok": false,
+          "status": 402,
+          "bytes": 29,
+          "mode": "plugin"
+        },
+        "figmaComment": {
+          "ok": true
+        },
+        "exportPath": "D:\\Projects\\meeting transcript\\n8n\\exports\\figma-import\\mtahasheikh750_gmail.com_Claude_claude-sonnet-5-5.html",
+        "note": null
+      },
+      "aiBackend": "api",
+      "callback": {
+        "ok": true,
+        "status": 200,
+        "eventId": "f16747aa-b75e-492e-bcdf-473ac179d5a9"
+      }
+    },
+    {
+      "provider": "openai",
+      "ok": true,
+      "workflowStatus": "Awaiting Approval",
+      "clientEmail": "mtahasheikh750@gmail.com",
+      "designProvider": "openai",
+      "designVersionLabel": "Design_V002",
+      "transcriptFileId": "1QgbKzHnDmIYKW3effX7qllnPk9iXFDCYEpi8EOZxFm8",
+      "driveDesignFolderId": "1q1-D2grUUuov2-guXSm2bSBLmgh7UG-8",
+      "figmaExport": {
+        "enabled": true,
+        "title": "mtahasheikh750@gmail.com · ChatGPT · gpt-4.1",
+        "toDesign": {
+          "ok": false,
+          "status": 402,
+          "bytes": 29,
+          "mode": "plugin"
+        },
+        "figmaComment": {
+          "ok": true
+        },
+        "exportPath": "D:\\Projects\\meeting transcript\\n8n\\exports\\figma-import\\mtahasheikh750_gmail.com_ChatGPT_gpt-4.1.html",
+        "note": null
+      },
+      "aiBackend": "api",
+      "callback": {
+        "ok": true,
+        "status": 200,
+        "eventId": "79a706a6-a81d-4130-b682-dcac9ccf27ed"
+      }
+    },
+    {
+      "provider": "gemini",
+      "ok": true,
+      "workflowStatus": "Awaiting Approval",
+      "clientEmail": "mtahasheikh750@gmail.com",
+      "designProvider": "gemini",
+      "designVersionLabel": "Design_V003",
+      "transcriptFileId": "1QgbKzHnDmIYKW3effX7qllnPk9iXFDCYEpi8EOZxFm8",
+      "driveDesignFolderId": "1ld7pLx4yocERxm4hOmkVuPw4wkBqIhL4",
+      "figmaExport": {
+        "enabled": true,
+        "title": "mtahasheikh750@gmail.com · Gemini · gemini-3.5-flash",
+        "toDesign": {
+          "ok": false,
+          "status": 402,
+          "bytes": 29,
+          "mode": "plugin"
+        },
+        "figmaComment": {
+          "ok": true
+        },
+        "exportPath": "D:\\Projects\\meeting transcript\\n8n\\exports\\figma-import\\mtahasheikh750_gmail.com_Gemini_gemini-3.5-flash.html",
+        "note": null
+      },
+      "aiBackend": "api",
+      "callback": {
+        "ok": true,
+        "status": 200,
+        "eventId": "a804a6f7-9e94-4469-ba62-78673c13889e"
+      }
+    }
+  ]
+}
+[design] design_concepts lookup skipped: Supabase GET design_concepts?drive_transcript_file_id=eq.1PY-GtKn-iUNUKrGkMm_HH4Kg60NhmTYgnoL3OyjvbM0&provider=eq.anthropic&select=id,status,provider,model,design_spec&limit=10 → 404: {"code":"PGRST205","details":null,"hint":null,"message":
+[design] anthropic HTML truncated; continuing (1)
+[design] design_concepts lookup skipped: Supabase GET design_concepts?drive_transcript_file_id=eq.1PY-GtKn-iUNUKrGkMm_HH4Kg60NhmTYgnoL3OyjvbM0&provider=eq.openai&select=id,status,provider,model,design_spec&limit=10 → 404: {"code":"PGRST205","details":null,"hint":null,"message":"Co
+[design] design_concepts lookup skipped: Supabase GET design_concepts?drive_transcript_file_id=eq.1PY-GtKn-iUNUKrGkMm_HH4Kg60NhmTYgnoL3OyjvbM0&provider=eq.gemini&select=id,status,provider,model,design_spec&limit=10 → 404: {"code":"PGRST205","details":null,"hint":null,"message":"Co
+[design] gemini HTML truncated; continuing (1)
+{
+  "ok": false,
+  "mode": "personal_api",
+  "aiBackend": "api",
+  "providers": [
+    "anthropic",
+    "openai",
+    "gemini"
+  ],
+  "skipped": [],
+  "results": [
+    {
+      "provider": "anthropic",
+      "ok": false,
+      "error": "Dashboard callback 503: {\"error\":{\"code\":\"NOT_CONFIGURED\",\"message\":\"n8n integration is not_configured.\"}}"
+    },
+    {
+      "provider": "openai",
+      "ok": false,
+      "error": "Dashboard callback 503: {\"error\":{\"code\":\"NOT_CONFIGURED\",\"message\":\"n8n integration is not_configured.\"}}"
+    },
+    {
+      "provider": "gemini",
+      "ok": false,
+      "error": "Dashboard callback 503: {\"error\":{\"code\":\"NOT_CONFIGURED\",\"message\":\"n8n integration is not_configured.\"}}"
+    }
+  ]
+}

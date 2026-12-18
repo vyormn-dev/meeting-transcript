@@ -9,7 +9,6 @@ async function callAnthropic(apiKey, model, system, user, maxTokens = 4096) {
     body: JSON.stringify({
       model,
       max_tokens: maxTokens,
-      temperature: 0.2,
       system,
       messages: [{ role: "user", content: user }],
     }),

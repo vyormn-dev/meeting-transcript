@@ -271,7 +271,7 @@ const appBaseUrl = (
   app.NEXT_PUBLIC_APP_URL ||
   app.APP_BASE_URL ||
   local.APP_BASE_URL ||
-  "https://aiwebsite-jet.vercel.app"
+  "https://aiwebsite-five.vercel.app"
 ).replace(/\/$/, "");
 
 const shared = {

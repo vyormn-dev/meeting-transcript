@@ -11,6 +11,9 @@
  *   node grok/aiwp-design.mjs --personal-api --job path/to/job.json
  */
 import fs from "node:fs";
+import path from "node:path";
+import { spawn } from "node:child_process";
+import { REPO_ROOT } from "./lib/env.mjs";
 import {
   hasPersonalApiKey,
   loadRuntimeConfig,
@@ -42,6 +45,31 @@ import {
   svgDataUrl,
   wrapFigmaBanner,
 } from "./lib/design-html.mjs";
+
+/**
+ * Claude Design uses the keys in this machine's .env. The Cloud Agent that
+ * writes Grok Designs does not see that file, so start --personal-api here
+ * and leave the queued Grok job untouched.
+ */
+function startLocalPersonalApi(jobPath) {
+  const logFile = path.join(REPO_ROOT, "grok", "jobs", "personal-api.log");
+  fs.mkdirSync(path.dirname(logFile), { recursive: true });
+  const logFd = fs.openSync(logFile, "a");
+  const child = spawn(
+    process.execPath,
+    [path.join(REPO_ROOT, "grok", "aiwp-design.mjs"), "--personal-api", "--job", jobPath],
+    {
+      detached: true,
+      stdio: ["ignore", logFd, logFd],
+      cwd: REPO_ROOT,
+      windowsHide: true,
+      env: process.env,
+    },
+  );
+  child.unref();
+  fs.closeSync(logFd);
+  return { started: true, pid: child.pid, logPath: logFile };
+}
 
 function validatePayload(body, cfg) {
   const clientEmail = String(body.clientEmail || body.client_email || "")
@@ -268,6 +296,31 @@ async function analyzeRequirements(cfg, ctx) {
   };
 }
 
+/** Keep asking for the rest of the document when the model stops before </html>. */
+async function completeHtmlDocument(cfg, provider, system, text) {
+  let html = String(text || "");
+  for (let attempt = 0; attempt < 2 && !/<\/html>/i.test(html); attempt++) {
+    console.warn(`[design] ${provider} HTML truncated; continuing (${attempt + 1})`);
+    const cont = await callProvider(
+      cfg,
+      provider,
+      system,
+      "The HTML document was cut off. Continue from the exact cutoff. Output only the remaining HTML, with no repetition and no markdown, through the closing </html> tag.\n\nEND OF OUTPUT SO FAR:\n" +
+        html.slice(-6000),
+      { maxTokens: 16000, temperature: 0.2 },
+    );
+    const more = String(cont.text || "").trim();
+    if (!more) break;
+    const restarted = more.match(/<!doctype html|<html[\s>]/i);
+    if (restarted && /<\/html>/i.test(more) && more.length > html.length * 0.5) {
+      html = more.slice(restarted.index);
+      break;
+    }
+    html += more;
+  }
+  return html;
+}
+
 async function generateDesign(cfg, ctx, analysis) {
   const provider = analysis.provider;
   const isSurgical = analysis.revisionMode === "surgical" && ctx.previousPrototypeHtml;
@@ -314,7 +367,8 @@ async function generateDesign(cfg, ctx, analysis) {
     );
     liveAi = false;
   } else {
-    html = finalizePrototypeHtml(result.text);
+    const complete = await completeHtmlDocument(cfg, provider, system, result.text);
+    html = finalizePrototypeHtml(complete);
     if (
       isSurgical &&
       html.length < String(ctx.previousPrototypeHtml).length * 0.35
@@ -733,11 +787,18 @@ async function runSingleProvider(
     designProvider: validated.designProvider || "anthropic",
   };
 
-  const existing = await sb.get(
-    "design_concepts",
-    `drive_transcript_file_id=eq.${encodeURIComponent(ctx.transcriptFileId)}&provider=eq.${encodeURIComponent(ctx.designProvider)}&select=id,status,provider,model,design_spec&limit=10`,
-  );
-  const rows = Array.isArray(existing) ? existing : [];
+  let rows = [];
+  try {
+    const existing = await sb.get(
+      "design_concepts",
+      `drive_transcript_file_id=eq.${encodeURIComponent(ctx.transcriptFileId)}&provider=eq.${encodeURIComponent(ctx.designProvider)}&select=id,status,provider,model,design_spec&limit=10`,
+    );
+    rows = Array.isArray(existing) ? existing : [];
+  } catch (err) {
+    // design_concepts lives on the AIwebsite project. Intake Supabase often
+    // does not have it. Skip dedupe and still generate + callback.
+    console.warn("[design] design_concepts lookup skipped:", String(err?.message || err).slice(0, 240));
+  }
   const active = rows.find((r) => {
     if (
       !["generating", "rendering", "awaiting_approval", "approved", "ready"].includes(
@@ -1012,11 +1073,20 @@ export async function runDesign(body, options = {}) {
     const wake = await wakeDesignAutomation(cfg, wakeBody, {
       dryRun: options.dryRun,
     });
+    let localPersonalApi = { started: false };
+    if (runPersonalApi) {
+      try {
+        localPersonalApi = startLocalPersonalApi(queued.filePath);
+      } catch (err) {
+        localPersonalApi = {
+          started: false,
+          error: err instanceof Error ? err.message : String(err),
+        };
+      }
+    }
     const personalNote = runPersonalApi
-      ? ` + Claude Design personal API (${personalProviders.join(",")})`
-      : runClaudeApi
-        ? " + Claude Design API"
-        : "";
+      ? ` + Claude Design personal API on this machine (${personalProviders.join(",")})`
+      : "";
     return {
       ok: true,
       mode: "cursor_queue",
@@ -1027,12 +1097,13 @@ export async function runDesign(body, options = {}) {
       runClaudeApi,
       runPersonalApi,
       personalApiProviders: personalProviders,
+      localPersonalApi,
       wake,
       message: wake.ok
         ? `Design job queued and Cursor Automation woken (Grok Designs${personalNote}).`
         : wake.skipped
-          ? "Design job queued. Set CURSOR_AUTOMATION_WEBHOOK_URL (+ KEY) to wake Cloud Agent only when work exists."
-          : `Design job queued but webhook wake failed: ${wake.error || "unknown"}`,
+          ? `Design job queued. Set CURSOR_AUTOMATION_WEBHOOK_URL (+ KEY) to wake Cloud Agent only when work exists.${personalNote}`
+          : `Design job queued but webhook wake failed: ${wake.error || "unknown"}${personalNote}`,
     };
   }
 

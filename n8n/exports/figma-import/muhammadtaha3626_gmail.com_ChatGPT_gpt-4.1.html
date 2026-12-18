@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Departmental Website (Name TBD)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary-red: #C62828;
+      --primary-green: #2E7D32;
+      --secondary-white: #fff;
+      --secondary-dark: #23272F;
+      --gray-100: #F7F8FA;
+      --gray-200: #E5E7EB;
+      --gray-300: #D1D5DB;
+      --font-main: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+      --radius: 12px;
+      --transition: 0.18s cubic-bezier(.4,0,.2,1);
+      --shadow: 0 4px 24px rgba(44,62,80,0.08);
+    }
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-main);
+      background: var(--gray-100);
+      color: var(--secondary-dark);
+      min-height: 100vh;
+      scroll-behavior: smooth;
+    }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    #app {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    /* NAVIGATION */
+    .navbar {
+      width: 100%;
+      background: var(--secondary-white);
+      box-shadow: 0 2px 8px rgba(44,62,80,0.06);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 64px;
+    }
+    .navbar-inner {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+    }
+    .navbar-logo {
+      display: flex;
+      align-items: center;
+      font-weight: 700;
+      font-size: 1.3rem;
+      letter-spacing: 0.03em;
+      color: var(--primary-red);
+      text-decoration: none;
+      gap: 10px;
+    }
+    .navbar-logo-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary-red) 60%, var(--primary-green) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--secondary-white);
+      font-size: 1.2rem;
+    }
+    .navbar-links {
+      display: flex;
+      gap: 28px;
+      align-items: center;
+    }
+    .navbar-link {
+      color: var(--secondary-dark);
+      font-weight: 500;
+      text-decoration: none;
+      font-size: 1rem;
+      padding: 8px 0;
+      border-bottom: 2px solid transparent;
+      transition: color var(--transition), border-color var(--transition);
+    }
+    .navbar-link.active,
+    .navbar-link:hover {
+      color: var(--primary-green);
+      border-bottom: 2px solid var(--primary-green);
+    }
+    .navbar-cta {
+      margin-left: 24px;
+      background: linear-gradient(90deg, var(--primary-red) 60%, var(--primary-green) 100%);
+      color: var(--secondary-white);
+      border: none;
+      border-radius: var(--radius);
+      padding: 10px 22px;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background var(--transition), box-shadow var(--transition);
+      box-shadow: 0 2px 8px rgba(44,62,80,0.07);
+      text-decoration: none;
+      display: inline-block;
+    }
+    .navbar-cta:hover {
+      background: linear-gradient(90deg, var(--primary-green) 60%, var(--primary-red) 100%);
+      box-shadow: 0 4px 16px rgba(44,62,80,0.12);
+    }
+    .navbar-mobile-toggle {
+      display: none;
+      background: none;
+      border: none;
+      font-size: 2rem;
+      color: var(--primary-green);
+      cursor: pointer;
+      margin-left: 12px;
+    }
+    @media (max-width: 960px) {
+      .navbar-inner {
+        max-width: 100%;
+        padding: 0 12px;
+      }
+    }
+    @media (max-width: 640px) {
+      .navbar-links {
+        display: none;
+        position: absolute;
+        top: 64px;
+        left: 0;
+        width: 100%;
+        background: var(--secondary-white);
+        flex-direction: column;
+        gap: 0;
+        box-shadow: 0 4px 16px rgba(44,62,80,0.07);
+        z-index: 100;
+      }
+      .navbar-links.mobile-open {
+        display: flex;
+      }
+      .navbar-link {
+        padding: 16px 24px;
+        border-bottom: 1px solid var(--gray-200);
+        font-size: 1.1rem;
+      }
+      .navbar-cta {
+        margin: 12px 24px 16px 24px;
+        width: calc(100% - 48px);
+      }
+      .navbar-mobile-toggle {
+        display: block;
+      }
+    }
+    /* HERO */
+    .hero {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-end;
+      min-height: 56vw;
+      max-height: 540px;
+      background: linear-gradient(120deg, rgba(198,40,40,0.14) 0%, rgba(46,125,50,0.13) 100%);
+      border-radius: 0 0 var(--radius) var(--radius);
+      overflow: hidden;
+      position: relative;
+      margin-bottom: 36px;
+    }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+      filter: brightness(0.82) saturate(1.1) blur(0.5px);
+      pointer-events: none;
+    }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      padding: 48px 32px 48px 32px;
+      max-width: 600px;
+      background: rgba(255,255,255,0.83);
+      border-radius: var(--radius);
+      margin: 48px 0 48px 48px;
+      box-shadow: 0 6px 32px rgba(44,62,80,0.08);
+      backdrop-filter: blur(1px);
+    }
+    .hero-title {
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--primary-red);
+      margin-bottom: 14px;
+      letter-spacing: -0.01em;
+    }
+    .hero-desc {
+      font-size: 1.15rem;
+      color: var(--secondary-dark);
+      margin-bottom: 28px;
+      line-height: 1.5;
+    }
+    .hero-cta-row {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    @media (max-width: 960px) {
+      .hero-content {
+        margin: 36px 0 36px 24px;
+        padding: 36px 20px 36px 20px;
+        max-width: 90vw;
+      }
+      .hero {
+        min-height: 60vw;
+        max-height: 420px;
+      }
+    }
+    @media (max-width: 640px) {
+      .hero {
+        min-height: 320px;
+        max-height: none;
+      }
+      .hero-content {
+        margin: 24px 0 24px 0;
+        padding: 24px 12px 24px 12px;
+        max-width: 100vw;
+      }
+    }
+    /* HIGHLIGHTS */
+    .highlights {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 32px;
+      margin: 0 auto 48px auto;
+      max-width: 1100px;
+      padding: 0 24px;
+      justify-content: center;
+    }
+    .highlight-card {
+      background: var(--secondary-white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      flex: 1 1 260px;
+      min-width: 260px;
+      max-width: 340px;
+      padding: 28px 24px 24px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+      border-left: 5px solid var(--primary-green);
+      transition: box-shadow var(--transition), border-color var(--transition);
+    }
+    .highlight-card:hover {
+      box-shadow: 0 8px 32px rgba(44,62,80,0.14);
+      border-left: 5px solid var(--primary-red);
+    }
+    .highlight-title {
+      font-size: 1.13rem;
+      font-weight: 600;
+      color: var(--primary-green);
+      margin-bottom: 4px;
+    }
+    .highlight-desc {
+      color: var(--secondary-dark);
+      font-size: 1rem;
+      line-height: 1.45;
+    }
+    /* QUICK LINKS */
+    .quick-links {
+      display: flex;
+      gap: 24px;
+      justify-content: center;
+      margin: 0 auto 56px auto;
+      max-width: 900px;
+      flex-wrap: wrap;
+      padding: 0 24px;
+    }
+    .quick-link {
+      background: linear-gradient(90deg, var(--primary-red) 60%, var(--primary-green) 100%);
+      color: var(--secondary-white);
+      border-radius: var(--radius);
+      padding: 18px 38px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: 0 2px 12px rgba(44,62,80,0.08);
+      transition: background var(--transition), box-shadow var(--transition);
+      margin-bottom: 8px;
+      display: inline-block;
+    }
+    .quick-link:hover {
+      background: linear-gradient(90deg, var(--primary-green) 60%, var(--primary-red) 100%);
+      box-shadow: 0 4px 24px rgba(44,62,80,0.13);
+    }
+    @media (max-width: 640px) {
+      .highlights {
+        gap: 16px;
+        padding: 0 8px;
+      }
+      .highlight-card {
+        min-width: 90vw;
+        max-width: 100vw;
+        padding: 20px 12px 20px 12px;
+      }
+      .quick-links {
+        gap: 12px;
+        padding: 0 8px;
+      }
+      .quick-link {
+        padding: 14px 18px;
+        font-size: 1rem;
+      }
+    }
+    /* PAGE WRAPPER */
+    .page {
+      display: none;
+      animation: fadein 0.4s;
+      min-height: 60vh;
+    }
+    .page.active {
+      display: block;
+    }
+    @keyframes fadein {
+      from { opacity: 0; transform: translateY(16px);}
+      to { opacity: 1; transform: none;}
+    }
+    /* ABOUT US */
+    .about-section {
+      max-width: 1100px;
+      margin: 0 auto 48px auto;
+      padding: 0 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 48px;
+      align-items: center;
+    }
+    .about-text {
+      flex: 1 1 340px;
+      min-width: 260px;
+    }
+    .about-title {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--primary-green);
+      margin-bottom: 18px;
+    }
+    .about-mission {
+      font-size: 1.1rem;
+      color: var(--secondary-dark);
+      margin-bottom: 16px;
+      line-height: 1.6;
+    }
+    .about-vision {
+      font-size: 1.1rem;
+      color: var(--primary-red);
+      margin-bottom: 20px;
+      line-height: 1.6;
+    }
+    .about-img-wrap {
+      flex: 1 1 320px;
+      min-width: 240px;
+      max-width: 420px;
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      background: var(--gray-200);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .about-img {
+      width: 100%;
+      height: 320px;
+      object-fit: cover;
+      display: block;
+    }
+    @media (max-width: 960px) {
+      .about-section {
+        flex-direction: column;
+        gap: 24px;
+        padding: 0 12px;
+      }
+      .about-img {
+        height: 220px;
+      }
+    }
+    @media (max-width: 640px) {
+      .about-title {
+        font-size: 1.3rem;
+      }
+      .about-img {
+        height: 140px;
+      }
+    }
+    /* TEAM */
+    .team-section {
+      max-width: 1100px;
+      margin: 0 auto 64px auto;
+      padding: 0 24px;
+    }
+    .team-title {
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: var(--primary-red);
+      margin-bottom: 22px;
+      letter-spacing: 0.01em;
+    }
+    .team-list {
+      display: flex;
+      gap: 32px;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+    }
+    .team-card {
+      background: var(--secondary-white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px 18px 16px 18px;
+      min-width: 180px;
+      max-width: 220px;
+      flex: 1 1 180px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .team-img {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin-bottom: 8px;
+      border: 3px solid var(--primary-green);
+      background: var(--gray-200);
+    }
+    .team-name {
+      font-weight: 600;
+      color: var(--secondary-dark);
+      font-size: 1.05rem;
+      margin-bottom: 2px;
+    }
+    .team-role {
+      color: var(--primary-green);
+      font-size: 0.97rem;
+      font-weight: 500;
+      margin-bottom: 2px;
+    }
+    .team-desc {
+      color: var(--gray-300);
+      font-size: 0.93rem;
+      text-align: center;
+    }
+    @media (max-width: 640px) {
+      .team-list {
+        gap: 12px;
+      }
+      .team-card {
+        min-width: 120px;
+        max-width: 160px;
+        padding: 14px 8px 10px 8px;
+      }
+      .team-img {
+        width: 44px;
+        height: 44px;
+      }
+    }
+    /* SERVICES */
+    .services-section {
+      max-width: 1100px;
+      margin: 0 auto 48px auto;
+      padding: 0 24px;
+    }
+    .services-title {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--primary-green);
+      margin-bottom: 18px;
+    }
+    .services-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 32px;
+      justify-content: flex-start;
+    }
+    .service-card {
+      background: var(--secondary-white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      flex: 1 1 260px;
+      min-width: 260px;
+      max-width: 340px;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: box-shadow var(--transition), transform var(--transition);
+      cursor: pointer;
+      border-bottom: 4px solid var(--primary-red);
+    }
+    .service-card:hover {
+      box-shadow: 0 8px 32px rgba(44,62,80,0.14);
+      transform: translateY(-3px) scale(1.02);
+      border-bottom: 4px solid var(--primary-green);
+    }
+    .service-img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      background: var(--gray-200);
+    }
+    .service-content {
+      padding: 22px 18px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .service-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--primary-red);
+      margin-bottom: 2px;
+    }
+    .service-desc {
+      color: var(--secondary-dark);
+      font-size: 1rem;
+      line-height: 1.4;
+      margin-bottom: 8px;
+    }
+    .service-learn {
+      color: var(--primary-green);
+      font-weight: 600;
+      text-decoration: none;
+      font-size: 1rem;
+      margin-top: 6px;
+      transition: color var(--transition);
+      display: inline-block;
+    }
+    .service-learn:hover {
+      color: var(--primary-red);
+      text-decoration: underline;
+    }
+    @media (max-width: 640px) {
+      .services-list {
+        gap: 12px;
+      }
+      .service-card {
+        min-width: 90vw;
+        max-width: 100vw;
+      }
+      .service-img {
+        height: 100px;
+      }
+    }
+    /* SERVICE DETAIL */
+    .service-detail-section {
+      max-width: 900px;
+      margin: 0 auto 48px auto;
+      padding: 0 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 36px;
+      align-items: flex-start;
+    }
+    .service-detail-img-wrap {
+      flex: 1 1 280px;
+      min-width: 220px;
+      max-width: 340px;
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--gray-200);
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .service-detail-img {
+      width: 100%;
+      height: 240px;
+      object-fit: cover;
+      display: block;
+    }
+    .service-detail-content {
+      flex: 2 1 360px;
+      min-width: 240px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .service-detail-title {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--primary-green);
+      margin-bottom: 8px;
+    }
+    .service-detail-desc {
+      font-size: 1.08rem;
+      color: var(--secondary-dark);
+      line-height: 1.6;
+      margin-bottom: 8px;
+    }
+    .service-detail-benefits {
+      margin-bottom: 8px;
+    }
+    .service-detail-benefits-title {
+      font-weight: 600;
+      color: var(--primary-red);
+      margin-bottom: 4px;
+      font-size: 1.05rem;
+    }
+    .service-detail-benefits-list {
+      margin: 0 0 0 18px;
+      padding: 0;
+      color: var(--secondary-dark);
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+    .service-detail-process-title {
+      font-weight: 600;
+      color: var(--primary-green);
+      margin-bottom: 4px;
+      font-size: 1.05rem;
+    }
+    .service-detail-process-list {
+      margin: 0 0 0 18px;
+      padding: 0;
+      color: var(--secondary-dark);
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+    .service-detail-back {
+      margin-top: 18px;
+      color: var(--primary-red);
+      font-weight: 600;
+      text-decoration: none;
+      font-size: 1rem;
+      transition: color var(--transition);
+      display: inline-block;
+    }
+    .service-detail-back:hover {
+      color: var(--primary-green);
+      text-decoration: underline;
+    }
+    @media (max-width: 960px) {
+      .service-detail-section {
+        flex-direction: column;
+        gap: 18px;
+        padding: 0 12px;
+      }
+      .service-detail-img {
+        height: 140px;
+      }
+    }
+    /* CONTACT */
+    .contact-section {
+      max-width: 900px;
+      margin: 0 auto 48px auto;
+      padding: 0 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 40px;
+      align-items: flex-start;
+    }
+    .contact-form-wrap {
+      flex: 2 1 340px;
+      min-width: 240px;
+      background: var(--secondary-white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 32px 28px 28px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .contact-title {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--primary-green);
+      margin-bottom: 8px;
+    }
+    .contact-form label {
+      font-weight: 500;
+      color: var(--secondary-dark);
+      margin-bottom: 5px;
+      display: block;
+      font-size: 1rem;
+    }
+    .contact-form input,
+    .contact-form textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--gray-200);
+      font-size: 1rem;
+      margin-bottom: 14px;
+      background: var(--gray-100);
+      transition: border-color var(--transition);
+      font-family: var(--font-main);
+      resize: none;
+    }
+    .contact-form input:focus,
+    .contact-form textarea:focus {
+      border-color: var(--primary-red);
+      outline: none;
+    }
+    .contact-form button {
+      background: linear-gradient(90deg, var(--primary-red) 60%, var(--primary-green) 100%);
+      color: var(--secondary-white);
+      border: none;
+      border-radius: var(--radius);
+      padding: 12px 28px;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background var(--transition), box-shadow var(--transition);
+      box-shadow: 0 2px 8px rgba(44,62,80,0.07);
+    }
+    .contact-form button:hover {
+      background: linear-gradient(90deg, var(--primary-green) 60%, var(--primary-red) 100%);
+      box-shadow: 0 4px 16px rgba(44,62,80,0.12);
+    }
+    .contact-info {
+      flex: 1 1 220px;
+      min-width: 180px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .contact-info-block {
+      background: var(--secondary-white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px 16px;
+      margin-bottom: 8px;
+    }
+    .contact-info-title {
+      font-weight: 600;
+      color: var(--primary-red);
+      margin-bottom: 4px;
+      font-size: 1.05rem;
+    }
+    .contact-info-content {
+      color: var(--secondary-dark);
+      font-size: 1rem;
+      margin-bottom: 2px;
+    }
+    .contact-map {
+      width: 100%;
+      height: 180px;
+      border: none;
+      border-radius: var(--radius);
+      margin-top: 8px;
+      box-shadow: var(--shadow);
+    }
+    @media (max-width: 960px) {
+      .contact-section {
+        flex-direction: column;
+        gap: 18px;
+        padding: 0 12px;
+      }
+      .contact-form-wrap {
+        padding: 20px 10px 16px 10px;
+      }
+    }
+    /* FOOTER */
+    .footer {
+      width: 100%;
+      background: var(--secondary-dark);
+      color: var(--secondary-white);
+      padding: 32px 0 18px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 1rem;
+      letter-spacing: 0.01em;
+      margin-top: auto;
+    }
+    .footer-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--primary-red);
+      margin-bottom: 8px;
+      text-decoration: none;
+    }
+    .footer-logo-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary-red) 60%, var(--primary-green) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--secondary-white);
+      font-size: 1rem;
+    }
+    .footer-links {
+      display: flex;
+      gap: 22px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .footer-link {
+      color: var(--secondary-white);
+      text-decoration: none;
+      font-weight: 500;
+      opacity: 0.93;
+      transition: color var(--transition), opacity var(--transition);
+      font-size: 1rem;
+    }
+    .footer-link:hover {
+      color: var(--primary-green);
+      opacity: 1;
+      text-decoration: underline;
+    }
+    .footer-copy {
+      font-size: 0.97rem;
+      color: var(--gray-300);
+      margin-top: 10px;
+      text-align: center;
+      opacity: 0.8;
+    }
+    @media (max-width: 640px) {
+      .footer {
+        font-size: 0.92rem;
+        padding: 20px 0 10px 0;
+      }
+      .footer-links {
+        gap: 10px;
+      }
+    }
+  </style>
+<style id="aiwp-page-fallback">.page{display:none!important}.page.active,.page.is-active{display:block!important}html:not(.aiwp-routed) #home,html:not(.aiwp-routed) #page-home{display:block!important}</style></head>
+<body><div data-aiwp-figma-title="muhammadtaha3626@gmail.com · ChatGPT · gpt-4.1" style="font:600 14px/1.4 system-ui,sans-serif;padding:10px 16px;background:#111827;color:#f8fafc;border-bottom:3px solid #38bdf8">muhammadtaha3626@gmail.com · ChatGPT · gpt-4.1</div>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="#home" class="navbar-logo" onclick="routeTo('home');return false;">
+        <span class="navbar-logo-icon">D</span>
+        Departmental Website
+      </a>
+      <button class="navbar-mobile-toggle" aria-label="Open menu" onclick="toggleMobileMenu()">
+        &#9776;
+      </button>
+      <div class="navbar-links" id="navbarLinks">
+        <a href="#home" class="navbar-link" data-page="home" onclick="routeTo('home');return false;">Home</a>
+        <a href="#about" class="navbar-link" data-page="about" onclick="routeTo('about');return false;">About Us</a>
+        <a href="#services" class="navbar-link" data-page="services" onclick="routeTo('services');return false;">Services</a>
+        <a href="#contact" class="navbar-link" data-page="contact" onclick="routeTo('contact');return false;">Contact</a>
+        <a href="#contact" class="navbar-cta" onclick="routeTo('contact');return false;">Contact Us</a>
+      </div>
+    </div>
+  </nav>
+  <div id="app">
+    <!-- HOME PAGE -->
+    <div class="page" id="page-home">
+      <section class="hero">
+        <img class="hero-bg" src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80" alt="Professional Office Banner">
+        <div class="hero-content">
+          <div class="hero-title">Welcome to the Department</div>
+          <div class="hero-desc">
+            We are committed to delivering excellence in departmental services, supporting our stakeholders, and driving organizational success. Explore our functions, meet our team, and discover how we can help you.
+          </div>
+          <div class="hero-cta-row">
+            <a href="#services" class="navbar-cta" onclick="routeTo('services');return false;">View Services</a>
+            <a href="#about" class="navbar-cta" style="background:linear-gradient(90deg, var(--primary-green) 60%, var(--primary-red) 100%);" onclick="routeTo('about');return false;">Learn More</a>
+          </div>
+        </div>
+      </section>
+      <section class="highlights">
+        <div class="highlight-card">
+          <div class="highlight-title">Comprehensive Services</div>
+          <div class="highlight-desc">Our department offers a wide array of professional services tailored to organizational needs, ensuring efficiency and quality at every step.</div>
+        </div>
+        <div class="highlight-card">
+          <div class="highlight-title">Expert Team</div>
+          <div class="highlight-desc">Led by experienced professionals, our team is dedicated to delivering results and fostering a collaborative environment.</div>
+        </div>
+        <div class="highlight-card">
+          <div class="highlight-title">Stakeholder Focus</div>
+          <div class="highlight-desc">We prioritize the needs of our partners and stakeholders, ensuring transparent communication and reliable support.</div>
+        </div>
+      </section>
+      <section class="quick-links">
+        <a href="#about" class="quick-link" onclick="routeTo('about');return false;">About Us</a>
+        <a href="#services" class="quick-link" onclick="routeTo('services');return false;">Our Services</a>
+        <a href="#contact" class="quick-link" onclick="routeTo('contact');return false;">Contact</a>
+      </section>
+    </div>
+    <!-- ABOUT US PAGE -->
+    <div class="page" id="page-about">
+      <section class="about-section">
+        <div class="about-text">
+          <div class="about-title">Our Mission &amp; Vision</div>
+          <div class="about-mission">
+            <strong>Mission:</strong> To provide outstanding departmental services that empower our organization and stakeholders to achieve their goals efficiently and effectively.
+          </div>
+          <div class="about-vision">
+            <strong>Vision:</strong> To be recognized as a leader in departmental excellence, innovation, and stakeholder satisfaction.
+          </div>
+        </div>
+        <div class="about-img-wrap">
+          <img class="about-img" src="https://images.unsplash.com/photo-1461749280684-dccba630e2f6?auto=format&fit=crop&w=700&q=80" alt="Teamwork Office">
+        </div>
+      </section>
+      <section class="team-section">
+        <div class="team-title">Leadership &amp; Team</div>
+        <div class="team-list">
+          <div class="team-card">
+            <img class="team-img" src="https://images.unsplash.com/photo-1511367461989-f85a21fda167?auto=format&fit=crop&w=200&q=80" alt="Leader 1">
+            <div class="team-name">Alex Morgan</div>
+            <div class="team-role">Department Head</div>
+            <div class="team-desc">Oversees strategic direction and ensures operational excellence.</div>
+          </div>
+          <div class="team-card">
+            <img class="team-img" src="https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?auto=format&fit=crop&w=200&q=80" alt="Leader 2">
+            <div class="team-name">Jamie Lee</div>
+            <div class="team-role">Operations Manager</div>
+            <div class="team-desc">Manages daily operations and team coordination.</div>
+          </div>
+          <div class="team-card">
+            <img class="team-img" src="https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&w=200&q=80" alt="Leader 3">
+            <div class="team-name">Taylor Kim</div>
+            <div class="team-role">Stakeholder Relations</div>
+            <div class="team-desc">Facilitates communication and engagement with partners.</div>
+          </div>
+          <div class="team-card">
+            <img class="team-img" src="https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=200&q=80" alt="Leader 4">
+            <div class="team-name">Morgan Patel</div>
+            <div class="team-role">Service Coordinator</div>
+            <div class="team-desc">Ensures timely delivery and quality of departmental services.</div>
+          </div>
+        </div>
+      </section>
+    </div>
+    <!-- SERVICES PAGE -->
+    <div class="page" id="page-services">
+      <section class="services-section">
+        <div class="services-title">Our Services</div>
+        <div class="services-list">
+          <div class="service-card" onclick="routeTo('service1')">
+            <img class="service-img" src="https://images.unsplash.com/photo-1515378791036-0648a3ef77b2?auto=format&fit=crop&w=400&q=80" alt="Service 1">
+            <div class="service-content">
+              <div class="service-title">Consultation &amp; Advisory</div>
+              <div class="service-desc">Expert guidance for organizational strategy, process improvement, and stakeholder engagement.</div>
+              <a href="#service1" class="service-learn" onclick="routeTo('service1');event.stopPropagation();return false;">Learn More</a>
+            </div>
+          </div>
+          <div class="service-card" onclick="routeTo('service2')">
+            <img class="service-img" src="https://images.unsplash.com/photo-1465101046530-73398c7f28ca?auto=format&fit=crop&w=400&q=80" alt="Service 2">
+            <div class="service-content">
+              <div class="service-title">Project Management</div>
+              <div class="service-desc">Comprehensive project planning, execution, and monitoring for successful outcomes.</div>
+              <a href="#service2" class="service-learn" onclick="routeTo('service2');event.stopPropagation();return false;">Learn More</a>
+            </div>
+          </div>
+          <div class="service-card" onclick="routeTo('service3')">
+            <img class="service-img" src="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=400&q=80" alt="Service 3">
+            <div class="service-content">
+              <div class="service-title">Training &amp; Development</div>
+              <div class="service-desc">Workshops and training programs to enhance staff skills and organizational capacity.</div>
+              <a href="#service3" class="service-learn" onclick="routeTo('service3');event.stopPropagation();return false;">Learn More</a>
+            </div>
+          </div>
+          <div class="service-card" onclick="routeTo('service4')">
+            <img class="service-img" src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=400&q=80" alt="Service 4">
+            <div class="service-content">
+              <div class="service-title">Compliance &amp; Reporting</div>
+              <div class="service-desc">Ensuring regulatory compliance and providing transparent reporting for all stakeholders.</div>
+              <a href="#service4" class="service-learn" onclick="routeTo('service4');event.stopPropagation();return false;">Learn More</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+    <!-- SERVICE DETAIL 1 -->
+    <div class="page" id="page-service1">
+      <section class="service-detail-section">
+        <div class="service-detail-img-wrap">
+          <img class="service-detail-img" src="https://images.unsplash.com/photo-1515378791036-0648a3ef77b2?auto=format&fit=crop&w=600&q=80" alt="Consultation & Advisory">
+        </div>
+        <div class="service-detail-content">
+          <div class="service-detail-title">Consultation &amp; Advisory</div>
+          <div class="service-detail-desc">
+            Our expert consultants provide tailored advice to help your organization navigate complex challenges, optimize processes, and achieve strategic objectives.
+          </div>
+          <div class="service-detail-benefits">
+            <div class="service-detail-benefits-title">Benefits:</div>
+            <ul class="service-detail-benefits-list">
+              <li>Access to industry-leading expertise</li>
+              <li>Customized solutions for your needs</li>
+              <li>Improved decision-making and efficiency</li>
+            </ul>
+          </div>
+          <div>
+            <div class="service-detail-process-title">Process:</div>
+            <ol class="service-detail-process-list">
+              <li>Initial assessment and needs analysis</li>
+              <li>Strategy development and recommendations</li>
+              <li>Implementation support and follow-up</li>
+            </ol>
+          </div>
+          <a href="#services" class="service-detail-back" onclick="routeTo('services');return false;">&#8592; Back to Services</a>
+        </div>
+      </section>
+    </div>
+    <!-- SERVICE DETAIL 2 -->
+    <div class="page" id="page-service2">
+      <section class="service-detail-section">
+        <div class="service-detail-img-wrap">
+          <img class="service-detail-img" src="https://images.unsplash.com/photo-1465101046530-73398c7f28ca?auto=format&fit=crop&w=600&q=80" alt="Project Management">
+        </div>
+        <div class="service-detail-content">
+          <div class="service-detail-title">Project Management</div>
+          <div class="service-detail-desc">
+            We manage projects from conception to completion, ensuring timely delivery, budget adherence, and quality outcomes for all stakeholders.
+          </div>
+          <div class="service-detail-benefits">
+            <div class="service-detail-benefits-title">Benefits:</div>
+            <ul class="service-detail-benefits-list">
+              <li>Structured project planning and execution</li>
+              <li>Risk mitigation and resource optimization</li>
+              <li>Clear communication and reporting</li>
+            </ul>
+          </div>
+          <div>
+            <div class="service-detail-process-title">Process:</div>
+            <ol class="service-detail-process-list">
+              <li>Project scoping and planning</li>
+              <li>Execution and monitoring</li>
+              <li>Completion and post-project review</li>
+            </ol>
+          </div>
+          <a href="#services" class="service-detail-back" onclick="routeTo('services');return false;">&#8592; Back to Services</a>
+        </div>
+      </section>
+    </div>
+    <!-- SERVICE DETAIL 3 -->
+    <div class="page" id="page-service3">
+      <section class="service-detail-section">
+        <div class="service-detail-img-wrap">
+          <img class="service-detail-img" src="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=600&q=80" alt="Training & Development">
+        </div>
+        <div class="service-detail-content">
+          <div class="service-detail-title">Training &amp; Development</div>
+          <div class="service-detail-desc">
+            We offer customized training programs and workshops designed to enhance staff skills and foster a culture of continuous improvement.
+          </div>
+          <div class="service-detail-benefits">
+            <div class="service-detail-benefits-title">Benefits:</div>
+            <ul class="service-detail-benefits-list">
+              <li>Increased staff competency</li>
+              <li>Improved organizational performance</li>
+              <li>Engaging and interactive learning experiences</li>
+            </ul>
+          </div>
+          <div>
+            <div class="service-detail-process-title">Process:</div>
+            <ol class="service-detail-process-list">
+              <li>Needs assessment and program design</li>
+              <li>Workshop delivery and facilitation</li>
+              <li>Feedback and continuous support</li>
+            </ol>
+          </div>
+          <a href="#services" class="service-detail-back" onclick="routeTo('services');return false;">&#8592; Back to Services</a>
+        </div>
+      </section>
+    </div>
+    <!-- SERVICE DETAIL 4 -->
+    <div class="page" id="page-service4">
+      <section class="service-detail-section">
+        <div class="service-detail-img-wrap">
+          <img class="service-detail-img" src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=600&q=80" alt="Compliance & Reporting">
+        </div>
+        <div class="service-detail-content">
+          <div class="service-detail-title">Compliance &amp; Reporting</div>
+          <div class="service-detail-desc">
+            We ensure your organization meets all regulatory requirements and provide transparent, timely reporting to all relevant stakeholders.
+          </div>
+          <div class="service-detail-benefits">
+            <div class="service-detail-benefits-title">Benefits:</div>
+            <ul class="service-detail-benefits-list">
+              <li>Reduced risk of non-compliance</li>
+              <li>Accurate and timely reporting</li>
+              <li>Peace of mind for stakeholders</li>
+            </ul>
+          </div>
+          <div>
+            <div class="service-detail-process-title">Process:</div>
+            <ol class="service-detail-process-list">
+              <li>Compliance assessment</li>
+              <li>Implementation of controls</li>
+              <li>Ongoing monitoring and reporting</li>
+            </ol>
+          </div>
+          <a href="#services" class="service-detail-back" onclick="routeTo('services');return false;">&#8592; Back to Services</a>
+        </div>
+      </section>
+    </div>
+    <!-- CONTACT PAGE -->
+    <div class="page" id="page-contact">
+      <section class="contact-section">
+        <div class="contact-form-wrap">
+          <div class="contact-title">Contact Us</div>
+          <form class="contact-form" autocomplete="off" onsubmit="event.preventDefault();alert('Thank you for contacting us!');this.reset();">
+            <label for="contact-name">Name</label>
+            <input type="text" id="contact-name" name="name" required placeholder="Your Name">
+            <label for="contact-email">Email</label>
+            <input type="email" id="contact-email" name="email" required placeholder="you@email.com">
+            <label for="contact-message">Message</label>
+            <textarea id="contact-message" name="message" rows="4" required placeholder="How can we help you?"></textarea>
+            <button type="submit">Send Message</button>
+          </form>
+        </div>
+        <div class="contact-info">
+          <div class="contact-info-block">
+            <div class="contact-info-title">Address</div>
+            <div class="contact-info-content">123 Department Ave,<br>Business District,<br>City, Country</div>
+          </div>
+          <div class="contact-info-block">
+            <div class="contact-info-title">Phone</div>
+            <div class="contact-info-content">+1 (555) 123-4567</div>
+            <div class="contact-info-title" style="margin-top:8px;">Email</div>
+            <div class="contact-info-content">info@department.com</div>
+          </div>
+          <iframe class="contact-map" title="Department Location" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3151.835434509374!2d144.95373631531674!3d-37.81627917975179!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x6ad65d43f1f2c3e3%3A0x2b0f7c1a7d1b2f1a!2s123%20Department%20Ave%2C%20Melbourne%20VIC%203000%2C%20Australia!5e0!3m2!1sen!2sau!4v1680000000000!5m2!1sen!2sau" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        </div>
+      </section>
+    </div>
+  </div>
+  <footer class="footer">
+    <a href="#home" class="footer-logo" onclick="routeTo('home');return false;">
+      <span class="footer-logo-icon">D</span>
+      Departmental Website
+    </a>
+    <div class="footer-links">
+      <a href="#home" class="footer-link" onclick="routeTo('home');return false;">Home</a>
+      <a href="#about" class="footer-link" onclick="routeTo('about');return false;">About Us</a>
+      <a href="#services" class="footer-link" onclick="routeTo('services');return false;">Services</a>
+      <a href="#contact" class="footer-link" onclick="routeTo('contact');return false;">Contact</a>
+    </div>
+    <div class="footer-copy">
+      &copy; 2024 Departmental Website. All rights reserved.
+    </div>
+  </footer>
+  
+<script>(function(){
+try{document.documentElement.classList.add("aiwp-routed")}catch(e){}
+function qs(s,r){return (r||document).querySelector(s)}
+function qsa(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function norm(v){return String(v||"").replace(/^#/,"").replace(/^\/+/,"").toLowerCase()}
+function pageMatches(el,target){
+  if(!el)return false;
+  var id=norm(el.id),key=norm(el.getAttribute("data-page")||el.getAttribute("data-key")||"");
+  var t=norm(target);
+  return id===t||id==="page-"+t||key===t||id.replace(/^page-/,"")===t;
+}
+function showPage(raw){
+  var target=norm(raw)||"home";
+  if(target.indexOf("property/")===0)target=target;
+  var pages=qsa(".page,[data-page],[data-key]");
+  if(!pages.length)return;
+  var found=null;
+  for(var i=0;i<pages.length;i++){
+    if(pageMatches(pages[i],target)){found=pages[i];break;}
+  }
+  if(!found&&target==="home"){
+    found=qs("#home,#page-home,.page[data-page='home'],.page[data-key='home']")||pages[0];
+  }
+  pages.forEach(function(p){p.classList.remove("active","is-active");p.style.display="none";});
+  if(found){found.classList.add("active","is-active");found.style.display="block";}
+  try{document.documentElement.scrollTop=0;document.body.scrollTop=0;}catch(e){}
+}
+function fromHash(){showPage(location.hash||"#home")}
+document.addEventListener("click",function(e){
+  var a=e.target&&e.target.closest?e.target.closest("a[href], [data-nav]"):null;
+  if(!a)return;
+  var href=a.getAttribute("href")||"";
+  var nav=a.getAttribute("data-nav")||"";
+  var target="";
+  if(nav)target=nav;
+  else if(href.charAt(0)==="#")target=href.slice(1);
+  else return;
+  if(!target)return;
+  e.preventDefault();
+  try{history.pushState(null,"","#"+String(target).replace(/^#/,""))}catch(err){}
+  showPage(target);
+},true);
+window.addEventListener("hashchange",fromHash);
+fromHash();
+var burger=qs("[data-mobile-toggle],.nav-toggle,.burger");
+if(burger){burger.addEventListener("click",function(){document.body.classList.toggle("nav-open")});}
+})();</script></body>
+</html>

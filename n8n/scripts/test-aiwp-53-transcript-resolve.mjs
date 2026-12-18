@@ -61,7 +61,7 @@ const payload = {
   imagesFolderId: client.images_folder_id,
   contentFolderId: client.content_folder_id,
   transcriptsFolderId: file.drive_folder_id || client.transcripts_folder_id,
-  appBaseUrl: "https://aiwebsite-jet.vercel.app",
+  appBaseUrl: "https://aiwebsite-five.vercel.app",
   designProvider: "anthropic",
   skipParallelFanout: true,
 };
