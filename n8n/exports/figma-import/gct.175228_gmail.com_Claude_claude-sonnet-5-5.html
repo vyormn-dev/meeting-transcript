@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<!-- NOTE: The original brief and the partial output were not supplied. This is a complete document built on an assumed brief (luxury residential real estate agency). Swap in the real meeting content as needed. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halden & Moore — Luxury Residential Real Estate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#101418;--stone:#f5f1ea;--sand:#e8e0d2;--brass:#b08d57;--mute:#6b6f74;--white:#fff;--max:1200px}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;color:var(--ink);background:var(--white);line-height:1.6;font-size:16px;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block;object-fit:cover}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,h4{font-family:'Cormorant Garamond',serif;font-weight:500;line-height:1.1;letter-spacing:-.01em}
+h1{font-size:clamp(2.6rem,9vw,5.2rem)}
+h2{font-size:clamp(2rem,6vw,3.2rem)}
+h3{font-size:1.6rem}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 20px}
+.eyebrow{font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--brass);font-weight:600;margin-bottom:14px;display:block}
+.btn{display:inline-block;padding:15px 28px;background:var(--brass);color:var(--white);font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;font-weight:600;border:1px solid var(--brass);cursor:pointer;transition:.25s;font-family:inherit}
+.btn:hover{background:var(--ink);border-color:var(--ink)}
+.btn.ghost{background:transparent;border-color:rgba(255,255,255,.7)}
+.btn.ghost:hover{background:var(--white);color:var(--ink)}
+.btn.dark{background:var(--ink);border-color:var(--ink)}
+.btn.dark:hover{background:var(--brass);border-color:var(--brass)}
+section.block{padding:72px 0}
+.alt{background:var(--stone)}
+.lead{color:var(--mute);max-width:620px;margin-top:16px}
+
+/* nav */
+header{position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(16,20,24,.94);backdrop-filter:blur(8px)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:68px}
+.logo{font-family:'Cormorant Garamond',serif;font-size:1.5rem;color:var(--white);letter-spacing:.04em}
+.logo span{color:var(--brass)}
+.menu{position:fixed;top:68px;left:0;right:0;background:var(--ink);display:none;flex-direction:column;padding:12px 20px 28px}
+.menu.open{display:flex}
+.menu a{color:#d9d6cf;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:.82rem;letter-spacing:.14em;text-transform:uppercase}
+.menu a.active,.menu a:hover{color:var(--brass)}
+.burger{background:none;border:0;width:40px;height:40px;cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:6px;align-items:flex-end}
+.burger i{display:block;width:24px;height:1.5px;background:var(--white)}
+.nav .btn{display:none}
+
+/* pages */
+.page{display:none;padding-top:68px}
+.page.active{display:block;animation:fade .5s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+/* hero */
+.hero{position:relative;min-height:88vh;display:flex;align-items:flex-end;color:var(--white);margin-top:-68px;padding-top:68px}
+.hero>img{position:absolute;inset:0;width:100%;height:100%}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,20,24,.45),rgba(16,20,24,.8))}
+.hero .wrap{position:relative;z-index:2;padding-bottom:64px;padding-top:120px}
+.hero p{max-width:540px;margin:20px 0 32px;color:#e6e2da;font-weight:300;font-size:1.1rem}
+.hero .actions{display:flex;flex-wrap:wrap;gap:12px}
+.pagehead{position:relative;color:var(--white);padding:130px 0 70px;margin-top:-68px;background:var(--ink);overflow:hidden}
+.pagehead>img{position:absolute;inset:0;width:100%;height:100%;opacity:.4}
+.pagehead .wrap{position:relative;z-index:2}
+.pagehead p{max-width:560px;margin-top:16px;color:#d9d6cf;font-weight:300}
+
+/* stats */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--sand);border:1px solid var(--sand)}
+.stats div{background:var(--white);padding:28px 18px;text-align:center}
+.stats b{font-family:'Cormorant Garamond',serif;font-size:2.4rem;font-weight:500;display:block;color:var(--brass)}
+.stats span{font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+
+/* cards */
+.grid{display:grid;gap:28px;margin-top:40px}
+.card{background:var(--white);display:block;transition:.3s}
+.card .ph{overflow:hidden;aspect-ratio:4/3}
+.card .ph img{width:100%;height:100%;transition:transform .6s}
+.card:hover .ph img{transform:scale(1.05)}
+.card .body{padding:20px 4px 4px}
+.tag{font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--brass);font-weight:600}
+.card h3{margin:6px 0}
+.price{font-family:'Cormorant Garamond',serif;font-size:1.5rem}
+.specs{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;color:var(--mute);font-size:.85rem}
+.head-row{display:flex;flex-direction:column;gap:16px}
+.link{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;font-weight:600;border-bottom:1px solid var(--brass);padding-bottom:4px;display:inline-block;align-self:flex-start}
+
+/* split */
+.split{display:grid;gap:36px;align-items:center}
+.split img{width:100%;aspect-ratio:4/5}
+.list{list-style:none;margin-top:24px}
+.list li{padding:14px 0;border-bottom:1px solid var(--sand);display:flex;gap:14px}
+.list li:before{content:"—";color:var(--brass)}
+
+/* services */
+.svc{padding:30px;background:var(--white);border-top:2px solid var(--brass)}
+.svc p{color:var(--mute);margin-top:10px;font-size:.95rem}
+.svc .n{font-family:'Cormorant Garamond',serif;color:var(--brass);font-size:1.2rem}
+
+/* team */
+.team .card img{aspect-ratio:3/4;width:100%}
+.team p{color:var(--mute);font-size:.9rem}
+
+/* quote */
+.quote{background:var(--ink);color:var(--white);text-align:center;padding:80px 0}
+.quote blockquote{font-family:'Cormorant Garamond',serif;font-size:clamp(1.5rem,4.5vw,2.4rem);line-height:1.3;max-width:820px;margin:0 auto}
+.quote cite{display:block;margin-top:22px;font-style:normal;font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;color:var(--brass)}
+
+/* detail */
+.gallery{display:grid;gap:10px}
+.gallery img{width:100%;aspect-ratio:16/10}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--sand);border:1px solid var(--sand);margin:28px 0}
+.facts div{background:var(--white);padding:18px}
+.facts small{display:block;font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.facts b{font-weight:500;font-size:1.1rem}
+.detail{display:grid;gap:40px;margin-top:40px}
+.aside{background:var(--stone);padding:28px;align-self:start}
+.crumb{font-size:.78rem;color:var(--mute);margin-bottom:20px}
+.crumb a{color:var(--brass)}
+
+/* form */
+form{display:grid;gap:14px;margin-top:20px}
+input,select,textarea{width:100%;padding:14px;border:1px solid #cfc7b8;background:var(--white);font:inherit;font-size:.95rem;border-radius:0}
+input:focus,select:focus,textarea:focus{outline:1px solid var(--brass);border-color:var(--brass)}
+label{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:600}
+
+/* footer */
+footer{background:var(--ink);color:#b9b6ae;padding:60px 0 28px}
+footer .cols{display:grid;gap:32px}
+footer h4{color:var(--white);font-family:'Inter';font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;margin-bottom:14px;font-weight:600}
+footer a{display:block;padding:4px 0;font-size:.92rem}
+footer a:hover{color:var(--brass)}
+.legal{border-top:1px solid rgba(255,255,255,.1);margin-top:40px;padding-top:20px;font-size:.78rem}
+
+@media(min-width:640px){
+ .wrap{padding:0 32px}
+ .grid.c2,.grid.c3,.grid.c4{grid-template-columns:repeat(2,1fr)}
+ .stats{grid-template-columns:repeat(4,1fr)}
+ .gallery{grid-template-columns:2fr 1fr}
+ .gallery img:first-child{grid-row:span 2;height:100%;aspect-ratio:auto}
+ .facts{grid-template-columns:repeat(4,1fr)}
+ footer .cols{grid-template-columns:repeat(2,1fr)}
+ .head-row{flex-direction:row;justify-content:space-between;align-items:flex-end}
+}
+@media(min-width:960px){
+ section.block{padding:110px 0}
+ .burger{display:none}
+ .menu{position:static;display:flex;flex-direction:row;padding:0;background:none;gap:30px}
+ .menu a{border:0;padding:6px 0;font-size:.74rem}
+ .nav .btn{display:inline-block;padding:11px 22px}
+ .grid.c3{grid-template-columns:repeat(3,1fr)}
+ .grid.c4{grid-template-columns:repeat(4,1fr)}
+ .split{grid-template-columns:1fr 1fr;gap:80px}
+ .split.rev>:first-child{order:2}
+ .detail{grid-template-columns:2fr 1fr}
+ .aside{position:sticky;top:96px}
+ footer .cols{grid-template-columns:2fr 1fr 1fr 1fr}
+ .pagehead{padding:180px 0 100px}
+}
+</style>
+<style id="aiwp-page-fallback">.page{display:none!important}.page.active,.page.is-active{display:block!important}html:not(.aiwp-routed) #home,html:not(.aiwp-routed) #page-home{display:block!important}</style></head>
+<body><div data-aiwp-figma-title="gct.175228@gmail.com · Claude · claude-sonnet-5-5" style="font:600 14px/1.4 system-ui,sans-serif;padding:10px 16px;background:#111827;color:#f8fafc;border-bottom:3px solid #38bdf8">gct.175228@gmail.com · Claude · claude-sonnet-5-5</div>
+
+<header>
+ <div class="wrap nav">
+  <a href="#home" class="logo">Halden <span>&</span> Moore</a>
+  <nav class="menu" id="menu">
+   <a href="#home" data-nav="home">Home</a>
+   <a href="#properties" data-nav="properties">Properties</a>
+   <a href="#services" data-nav="services">Services</a>
+   <a href="#about" data-nav="about">About</a>
+   <a href="#contact" data-nav="contact">Contact</a>
+  </nav>
+  <a href="#contact" class="btn">Book a Viewing</a>
+  <button class="burger" id="burger" aria-label="Menu"><i></i><i></i><i></i></button>
+ </div>
+</header>
+
+<main>
+
+<!-- HOME -->
+<div class="page active" id="home">
+ <section class="hero">
+  <img src="https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1800&q=80" alt="Modern luxury villa at dusk with illuminated pool">
+  <div class="wrap">
+   <span class="eyebrow">Luxury Residential Advisors</span>
+   <h1>Exceptional homes,<br>quietly represented.</h1>
+   <p>A private, senior-led agency connecting discerning buyers and sellers with the finest residences in the city and coast.</p>
+   <div class="actions">
+    <a href="#properties" class="btn">View Properties</a>
+    <a href="#contact" class="btn ghost">Request a Valuation</a>
+   </div>
+  </div>
+ </section>
+
+ <section class="block">
+  <div class="wrap">
+   <div class="stats">
+    <div><b>$2.4B</b><span>Sold since 2009</span></div>
+    <div><b>480+</b><span>Homes placed</span></div>
+    <div><b>96%</b><span>Of asking price</span></div>
+    <div><b>28</b><span>Days average</span></div>
+   </div>
+  </div>
+ </section>
+
+ <section class="block alt">
+  <div class="wrap">
+   <div class="head-row">
+    <div><span class="eyebrow">Featured Collection</span><h2>Currently available</h2></div>
+    <a href="#properties" class="link">All properties</a>
+   </div>
+   <div class="grid c3">
+    <a href="#property-1" class="card">
+     <div class="ph"><img loading="lazy" src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=900&q=80" alt="Contemporary villa with pool"></div>
+     <div class="body"><span class="tag">For Sale · Coastal</span><h3>The Cliffside Residence</h3><div class="price">$6,450,000</div><div class="specs"><span>5 Beds</span><span>6 Baths</span><span>6,200 sq ft</span></div></div>
+    </a>
+    <a href="#property-2" class="card">
+     <div class="ph"><img loading="lazy" src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80" alt="Modern white architectural home"></div>
+     <div class="body"><span class="tag">For Sale · Hillside</span><h3>Oakridge Modern</h3><div class="price">$3,890,000</div><div class="specs"><span>4 Beds</span><span>4 Baths</span><span>4,100 sq ft</span></div></div>
+    </a>
+    <a href="#property-3" class="card">
+     <div class="ph"><img loading="lazy" src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=900&q=80" alt="Elegant estate with landscaped garden"></div>
+     <div class="body"><span class="tag">For Sale · Estate</span><h3>Wren House</h3><div class="price">$4,975,000</div><div class="specs"><span>6 Beds</span><span>5 Baths</span><span>5,400 sq ft</span></div></div>
+    </a>
+   </div>
+  </div>
+ </section>
+
+ <section class="block">
+  <div class="wrap split">
+   <img loading="lazy" src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=80" alt="Refined living room interior">
+   <div>
+    <span class="eyebrow">Our Approach</span>
+    <h2>Discretion, craft and results.</h2>
+    <p class="lead">Every instruction is handled personally by a senior partner. We combine editorial-grade presentation with a private buyer network to achieve outcomes the open market rarely delivers.</p>
+    <ul class="list">
+     <li>Off-market access to pre-qualified buyers</li>
+     <li>Architectural photography, film and floorplans</li>
+     <li>Transparent strategy and weekly reporting</li>
+    </ul>
+    <p style="margin-top:28px"><a href="#services" class="btn dark">Our Services</a></p>
+   </div>
+  </div>
+ </section>
+
+ <section class="quote">
+  <div class="wrap">
+   <blockquote>“Halden & Moore sold our home in three weeks, above asking, without a single public showing. Impeccable from start to finish.”</blockquote>
+   <cite>— Eleanor & James R., Vendors</cite>
+  </div>
+ </section>
+
+ <section class="block">
+  <div class="wrap" style="text-align:center">
+   <span class="eyebrow">Private Consultation</span>
+   <h2>Considering a move?</h2>
+   <p class="lead" style="margin:16px auto 30px">Speak with a partner in complete confidence. No obligation, no pressure.</p>
+   <a href="#contact" class="btn">Request a Valuation</a>
+  </div>
+ </section>
+</div>
+
+<!-- PROPERTIES -->
+<div class="page" id="properties">
+ <section class="pagehead">
+  <img src="https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1600&q=80" alt="">
+  <div class="wrap"><span class="eyebrow">Portfolio</span><h1>Properties</h1><p>A curated selection of residences available now. Additional homes are shared privately on request.</p></div>
+ </section>
+ <section class="block">
+  <div class="wrap">
+   <div class="grid c3" style="margin-top:0">
+    <a href="#property-1" class="card"><div class="ph"><img loading="lazy" src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=900&q=80" alt="The Cliffside Residence exterior"></div><div class="body"><span class="tag">For Sale · Coastal</span><h3>The Cliffside Residence</h3><div class="price">$6,450,000</div><div class="specs"><span>5 Beds</span><span>6 Baths</span><span>6,200 sq ft</span></div></div></a>
+    <a href="#property-2" class="card"><div class="ph"><img loading="lazy" src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80" alt="Oakridge Modern exterior"></div><div class="body"><span class="tag">For Sale · Hillside</span><h3>Oakridge Modern</h3><div class="price">$3,890,000</div><div class="specs"><span>4 Beds</span><span>4 Baths</span><span>4,100 sq ft</span></div></div></a>
+    <a href="#property-3" class="card"><div class="ph"><img loading="lazy" src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=900&q=80" alt="Wren House exterior"></div><div class="body"><span class="tag">For Sale · Estate</span><h3>Wren House</h3><div class="price">$4,975,000</div><div class="specs"><span>6 Beds</span><span>5 Baths</span><span>5,400 sq ft</span></div></div></a>
+    <a href="#property-2" class="card"><div class="ph"><img loading="lazy" src="https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=900&q=80" alt="Family home with lawn"></div><div class="body"><span class="tag">For Sale · Suburban</span><h3>Fairlawn Residence</h3><div class="price">$2,250,000</div><div class="specs"><span>4 Beds</span><span>3 Baths</span><span>3,300 sq ft</span></div></div></a>
+    <a href="#property-1" class="card"><div class="ph"><img loading="lazy" src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=900&q=80" alt="Contemporary home at twilight"></div><div class="body"><span class="tag">For Sale · Contemporary</span><h3>Maple Court</h3><div class="price">$2,890,000</div><div class="specs"><span>4 Beds</span><span>4 Baths</span><span>3,800 sq ft</span></div></div></a>
+    <a href="#property-3" class="card"><div class="ph"><img loading="lazy" src="https://images.unsplash.com/photo-1493809842364-78817add7ffb?auto=format&fit=crop&w=900&q=80" alt="Luxury apartment interior"></div><div class="body"><span class="tag">For Sale · Penthouse</span><h3>The Meridian Penthouse</h3><div class="price">$3,150,000</div><div class="specs"><span>3 Beds</span><span>3 Baths</span><span>2,700 sq ft</span></div></div></a>
+   </div>
+  </div>
+ </section>
+</div>
+
+<!-- PROPERTY 1 -->
+<div class="page" id="property-1">
+ <section class="block" style="padding-top:48px">
+  <div class="wrap">
+   <p class="crumb"><a href="#properties">Properties</a> / The Cliffside Residence</p>
+   <div class="gallery">
+    <img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1400&q=80" alt="Cliffside Residence exterior">
+    <img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=800&q=80" alt="Living room">
+    <img src="https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=800&q=80" alt="Kitchen">
+   </div>
+   <div class="detail">
+    <div>
+     <span class="eyebrow">For Sale · Coastal</span>
+     <h1 style="font-size:clamp(2.2rem,6vw,3.6rem)">The Cliffside Residence</h1>
+     <div class="price" style="font-size:2rem;margin-top:10px">$6,450,000</div>
+     <div class="facts"><div><small>Bedrooms</small><b>5</b></div><div><small>Bathrooms</small><b>6</b></div><div><small>Interior</small><b>6,200 sq ft</b></div><div><small>Plot</small><b>0.8 acre</b></div></div>
+     <p class="lead" style="max-width:none">Perched above the shoreline, this architect-designed residence offers uninterrupted sea views from every principal room. Floor-to-ceiling glazing, a sculpted infinity pool and a private terrace for entertaining define a home of rare calm and scale.</p>
+     <ul class="list"><li>Double-height living space with limestone fireplace</li><li>Chef’s kitchen with Gaggenau appliances</li><li>Primary suite with dressing room and sea-view terrace</li><li>Wine cellar, cinema room and four-car garage</li></ul>
+    </div>
+    <div class="aside">
+     <h3>Arrange a private viewing</h3>
+     <p style="color:var(--mute);font-size:.92rem;margin-top:8px">Viewings are by appointment with a senior partner.</p>
+     <p style="margin-top:20px"><a href="#contact" class="btn" style="width:100%;text-align:center">Book a Viewing</a></p>
+     <p style="margin-top:12px"><a href="#properties" class="link">Back to properties</a></p>
+    </div>
+   </div>
+  </div>
+ </section>
+</div>
+
+<!-- PROPERTY 2 -->
+<div class="page" id="property-2">
+ <section class="block" style="padding-top:48px">
+  <div class="wrap">
+   <p class="crumb"><a href="#properties">Properties</a> / Oakridge Modern</p>
+   <div class="gallery">
+    <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1400&q=80" alt="Oakridge Modern exterior">
+    <img src="https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=800&q=80" alt="Living area">
+    <img src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80" alt="Interior detail">
+   </div>
+   <div class="detail">
+    <div>
+     <span class="eyebrow">For Sale · Hillside</span>
+     <h1 style="font-size:clamp(2.2rem,6vw,3.6rem)">Oakridge Modern</h1>
+     <div class="price" style="font-size:2rem;margin-top:10px">$3,890,000</div>
+     <div class="facts"><div><small>Bedrooms</small><b>4</b></div><div><small>Bathrooms</small><b>4</b></div><div><small>Interior</small><b>4,100 sq ft</b></div><div><small>Plot</small><b>0.4 acre</b></div></div>
+     <p class="lead" style="max-width:none">A study in clean lines and natural light, Oakridge Modern sits within mature oak woodland yet moments from the city. Open-plan living flows to a landscaped terrace, while a self-contained studio suits guests or home working.</p>
+     <ul class="list"><li>Open-plan kitchen, dining and living</li><li>Detached garden studio</li><li>Underfloor heating and smart-home control</li><li>Solar array and EV charging</li></ul>
+    </div>
+    <div class="aside">
+     <h3>Arrange a private viewing</h3>
+     <p style="color:var(--mute);font-size:.92rem;margin-top:8px">Viewings are by appointment with a senior partner.</p>
+     <p style="margin-top:20px"><a href="#contact" class="btn" style="width:100%;text-align:center">Book a Viewing</a></p>
+     <p style="margin-top:12px"><a href="#properties" class="link">Back to properties</a></p>
+    </div>
+   </div>
+  </div>
+ </section>
+</div>
+
+<!-- PROPERTY 3 -->
+<div class="page" id="property-3">
+ <section class="block" style="padding-top:48px">
+  <div class="wrap">
+   <p class="crumb"><a href="#properties">Properties</a> / Wren House</p>
+   <div class="gallery">
+    <img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1400&q=80" alt="Wren House exterior">
+    <img src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80" alt="Bedroom suite">
+    <img src="https://images.unsplash.com/photo-1560185007-cde436f6a4d0?auto=format&fit=crop&w=800&q=80" alt="Front elevation">
+   </div>
+   <div class="detail">
+    <div>
+     <span class="eyebrow">For Sale · Estate</span>
+     <h1 style="font-size:clamp(2.2rem,6vw,3.6rem)">Wren House</h1>
+     <div class="price" style="font-size:2rem;margin-top:10px">$4,975,000</div>
+     <div class="facts"><div><small>Bedrooms</small><b>6</b></div><div><small>Bathrooms</small><b>5</b></div><div><small>Interior</small><b>5,400 sq ft</b></div><div><small>Plot</small><b>1.6 acres</b></div></div>
+     <p class="lead" style="max-width:none">A gracious family estate set behind private gates, Wren House balances period proportion with a sensitive modern renovation. Formal gardens, a heated pool and a tennis lawn complete a rare retreat.</p>
+     <ul class="list"><li>Grand reception hall and library</li><li>Six en-suite bedrooms across two floors</li><li>Heated pool, pavilion and tennis lawn</li><li>Gated entrance with guest cottage</li></ul>
+    </div>
+    <div class="aside">
+     <h3>Arrange a private viewing</h3>
+     <p style="color:var(--mute);font-size:.92rem;margin-top:8px">Viewings are by appointment with a senior partner.</p>
+     <p style="margin-top:20px"><a href="#contact" class="btn" style="width:100%;text-align:center">Book a Viewing</a></p>
+     <p style="margin-top:12px"><a href="#properties" class="link">Back to properties</a></p>
+    </div>
+   </div>
+  </div>
+ </section>
+</div>
+
+<!-- SERVICES -->
+<div class="page" id="services">
+ <section class="pagehead">
+  <img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1600&q=80" alt="">
+  <div class="wrap"><span class="eyebrow">What We Do</span><h1>Services</h1><p>Tailored representation for every stage of your property journey.</p></div>
+ </section>
+ <section class="block">
+  <div class="wrap">
+   <div class="grid c2" style="margin-top:0">
+    <div class="svc alt"><span class="n">01</span><h3>Selling</h3><p>Bespoke marketing, accurate pricing and expert negotiation, delivered by a dedicated senior partner.</p></div>
+    <div class="svc alt"><span class="n">02</span><h3>Buying</h3><p>Search, shortlist and secure, including off-market opportunities not available to the public.</p></div>
+    <div class="svc alt"><span class="n">03</span><h3>Valuation</h3><p>Evidence-led appraisals grounded in recent sales and real buyer demand.</p></div>
+    <div class="svc alt"><span class="n">04</span><h3>Private Office</h3><p>Portfolio advice, relocation support and confidential acquisition for investors and families.</p></div>
+   </div>
+  </div>
+ </section>
+ <section class="block alt">
+  <div class="wrap split rev">
+   <div><span class="eyebrow">Presentation</span><h2>Homes presented as editorial.</h2><p class="lead">Architectural photography, cinematic film and considered styling ensure each property is seen at its finest, online and in print.</p><p style="margin-top:28px"><a href="#contact" class="btn dark">Speak to a Partner</a></p></div>
+   <img loading="lazy" src="https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=1000&q=80" alt="Luxury kitchen interior">
+  </div>
+ </section>
+</div>
+
+<!-- ABOUT -->
+<div class="page" id="about">
+ <section class="pagehead">
+  <img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1600&q=80" alt="">
+  <div class="wrap"><span class="eyebrow">The Firm</span><h1>About Halden & Moore</h1><p>Independent, partner-led and entirely focused on exceptional homes since 2009.</p></div>
+ </section>
+ <section class="block">
+  <div class="wrap split">
+   <img loading="lazy" src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1000&q=80" alt="Elegant interior">
+   <div><span class="eyebrow">Our Story</span><h2>Fewer clients. Better outcomes.</h2><p class="lead">We founded Halden & Moore to offer a calmer, more personal alternative to volume agencies. We take on a limited number of instructions so each receives true senior attention.</p><ul class="list"><li>Founded 2009, independent and partner-owned</li><li>Strict confidentiality on every instruction</li><li>Local knowledge, global buyer network</li></ul></div>
+  </div>
+ </section>
+ <section class="block alt">
+  <div class="wrap">
+   <span class="eyebrow">Leadership</span><h2>Meet the partners</h2>
+   <div class="grid c3 team">
+    <div class="card"><img loading="lazy" src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=700&q=80" alt="Portrait of Alexander Halden"><div class="body"><h3>Alexander Halden</h3><span class="tag">Founding Partner</span><p>Twenty years placing landmark residences.</p></div></div>
+    <div class="card"><img loading="lazy" src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=700&q=80" alt="Portrait of Sofia Moore"><div class="body"><h3>Sofia Moore</h3><span class="tag">Founding Partner</span><p>Specialist in off-market and private sales.</p></div></div>
+    <div class="card"><img loading="lazy" src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=700&q=80" alt="Portrait of Daniel Reyes"><div class="body"><h3>Daniel Reyes</h3><span class="tag">Head of Acquisitions</span><p>Advises buyers and investors on strategy.</p></div></div>
+   </div>
+  </div>
+ </section>
+</div>
+
+<!-- CONTACT -->
+<div class="page" id="contact">
+ <section class="pagehead">
+  <img src="https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1600&q=80" alt="">
+  <div class="wrap"><span class="eyebrow">Get in Touch</span><h1>Contact</h1><p>Request a valuation, arrange a viewing or simply begin a conversation.</p></div>
+ </section>
+ <section class="block">
+  <div class="wrap split" style="align-items:start">
+   <div>
+    <h2>Visit our office</h2>
+    <ul class="list">
+     <li>120 Harbour Street, Suite 400<br>Downtown District</li>
+     <li>+1 (555) 014-2290</li>
+     <li>partners@haldenmoore.example</li>
+     <li>Mon–Fri 9:00–18:00 · Sat by appointment</li>
+    </ul>
+   </div>
+   <div class="aside" style="position:static">
+    <h3>Private enquiry</h3>
+    <form onsubmit="event.preventDefault();this.querySelector('button').textContent='Request received — thank you';">
+     <div><label for="n">Full name</label><input id="n" required></div>
+     <div><label for="e">Email</label><input id="e" type="email" required></div>
+     <div><label for="t">Phone</label><input id="t" type="tel"></div>
+     <div><label for="i">I am interested in</label><select id="i"><option>Buying</option><option>Selling</option><option>Valuation</option><option>Private viewing</option></select></div>
+     <div><label for="m">Message</label><textarea id="m" rows="4"></textarea></div>
+     <button class="btn dark" type="submit">Send Enquiry</button>
+    </form>
+   </div>
+  </div>
+ </section>
+</div>
+
+</main>
+
+<footer>
+ <div class="wrap">
+  <div class="cols">
+   <div><a href="#home" class="logo" style="padding:0;font-size:1.6rem">Halden <span>&</span> Moore</a><p style="margin-top:14px;max-width:320px;font-size:.92rem">Private, partner-led representation for exceptional residential property.</p></div>
+   <div><h4>Explore</h4><a href="#home">Home</a><a href="#properties">Properties</a><a href="#services">Services</a></div>
+   <div><h4>Company</h4><a href="#about">About</a><a href="#contact">Contact</a><a href="#contact">Valuation</a></div>
+   <div><h4>Contact</h4><a href="#contact">120 Harbour Street</a><a href="#contact">+1 (555) 014-2290</a><a href="#contact">partners@haldenmoore.example</a></div>
+  </div>
+  <div class="legal">© 2025 Halden & Moore. All rights reserved. Prices and details subject to change.</div>
+ </div>
+</footer>
+
+
+<script>(function(){
+try{document.documentElement.classList.add("aiwp-routed")}catch(e){}
+function qs(s,r){return (r||document).querySelector(s)}
+function qsa(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function norm(v){return String(v||"").replace(/^#/,"").replace(/^\/+/,"").toLowerCase()}
+function pageMatches(el,target){
+  if(!el)return false;
+  var id=norm(el.id),key=norm(el.getAttribute("data-page")||el.getAttribute("data-key")||"");
+  var t=norm(target);
+  return id===t||id==="page-"+t||key===t||id.replace(/^page-/,"")===t;
+}
+function showPage(raw){
+  var target=norm(raw)||"home";
+  if(target.indexOf("property/")===0)target=target;
+  var pages=qsa(".page,[data-page],[data-key]");
+  if(!pages.length)return;
+  var found=null;
+  for(var i=0;i<pages.length;i++){
+    if(pageMatches(pages[i],target)){found=pages[i];break;}
+  }
+  if(!found&&target==="home"){
+    found=qs("#home,#page-home,.page[data-page='home'],.page[data-key='home']")||pages[0];
+  }
+  pages.forEach(function(p){p.classList.remove("active","is-active");p.style.display="none";});
+  if(found){found.classList.add("active","is-active");found.style.display="block";}
+  try{document.documentElement.scrollTop=0;document.body.scrollTop=0;}catch(e){}
+}
+function fromHash(){showPage(location.hash||"#home")}
+document.addEventListener("click",function(e){
+  var a=e.target&&e.target.closest?e.target.closest("a[href], [data-nav]"):null;
+  if(!a)return;
+  var href=a.getAttribute("href")||"";
+  var nav=a.getAttribute("data-nav")||"";
+  var target="";
+  if(nav)target=nav;
+  else if(href.charAt(0)==="#")target=href.slice(1);
+  else return;
+  if(!target)return;
+  e.preventDefault();
+  try{history.pushState(null,"","#"+String(target).replace(/^#/,""))}catch(err){}
+  showPage(target);
+},true);
+window.addEventListener("hashchange",fromHash);
+fromHash();
+var burger=qs("[data-mobile-toggle],.nav-toggle,.burger");
+if(burger){burger.addEventListener("click",function(){document.body.classList.toggle("nav-open")});}
+})();</script></body>
+</html>

@@ -133,7 +133,8 @@ npm run aiwp:manual -- --payload /tmp/manual.json
 | Symptom | Likely cause |
 | --- | --- |
 | Google auth error | Missing `google.local.json` / refresh token / scopes |
-| No candidate events | Event still future, no Meet link, or outside lookback |
+| No candidate events | Event still future, no Meet link, or outside lookback. A new transcript Doc in Drive is still picked up for the last 3 hours when the Calendar invite has the client email |
+| Transcript in Drive, no client email folder | Invite is missing the client email, or the Doc is older than the 3-hour Drive watch. Reused Meet links are included |
 | No conferenceRecords | Wrong host account or Meet scope |
 | Transcript not ready | Transcripts disabled in the meeting |
 | Wrong client folder | `AGENCY_EMAIL_DOMAINS` or multiple external attendees |

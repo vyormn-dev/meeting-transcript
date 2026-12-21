@@ -1,0 +1,2129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nguyen Strategic Advisory | Executive Management & Advisory Services</title>
+  <meta name="description" content="Nguyen Strategic Advisory delivers high-impact management consulting, corporate strategy, digital transformation, and growth scaling for enterprise leaders and C-suite executives.">
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Structured Schema Markup -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ManagementConsulting",
+    "name": "Nguyen Strategic Advisory",
+    "url": "https://nguyenadvisory.com",
+    "logo": "https://nguyenadvisory.com/logo.png",
+    "description": "Executive advisory and corporate strategy consulting for C-level executives, corporate decision-makers, and private equity partners.",
+    "founder": [
+      {
+        "@type": "Person",
+        "name": "Peter Nguyen",
+        "jobTitle": "Senior Partner"
+      },
+      {
+        "@type": "Person",
+        "name": "Phong Nguyen",
+        "jobTitle": "Managing Partner"
+      }
+    ],
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "700 Fifth Avenue, 42nd Floor",
+      "addressLocality": "New York",
+      "addressRegion": "NY",
+      "postalCode": "10019",
+      "addressCountry": "US"
+    }
+  }
+  </script>
+
+  <style>
+    :root {
+      --primary: #0A192F;
+      --secondary: #1E293B;
+      --accent: #C5A059;
+      --accent-hover: #B08B46;
+      --accent-light: rgba(197, 160, 89, 0.12);
+      --neutral-dark: #0F172A;
+      --neutral-light: #F8FAFC;
+      --surface: #FFFFFF;
+      --border-color: rgba(15, 23, 42, 0.08);
+      --border-dark: rgba(255, 255, 255, 0.12);
+      --text-muted: #64748B;
+      --shadow-sm: 0 4px 12px rgba(10, 25, 47, 0.04);
+      --shadow-md: 0 12px 32px rgba(10, 25, 47, 0.08);
+      --shadow-lg: 0 24px 48px rgba(10, 25, 47, 0.14);
+      --transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      --font-heading: 'Cormorant Garamond', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    /* Reset & Base Styles */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--neutral-light);
+      color: var(--neutral-dark);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+      font-family: var(--font-heading);
+      font-weight: 600;
+      line-height: 1.15;
+      color: var(--primary);
+    }
+
+    h1 { font-size: clamp(2.5rem, 5vw, 3.75rem); }
+    h2 { font-size: clamp(2rem, 3.5vw, 2.75rem); }
+    h3 { font-size: clamp(1.4rem, 2.2vw, 1.85rem); }
+    h4 { font-size: 1.25rem; font-family: var(--font-body); font-weight: 600; }
+
+    p {
+      font-size: 1.0625rem;
+      color: var(--secondary);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+      transition: var(--transition);
+    }
+
+    img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      object-fit: cover;
+    }
+
+    /* Layout Utility */
+    .container {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    .section-padding {
+      padding: 6rem 0;
+    }
+
+    @media (max-width: 768px) {
+      .section-padding {
+        padding: 4rem 0;
+      }
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.35rem 1rem;
+      background: var(--accent-light);
+      border: 1px solid rgba(197, 160, 89, 0.3);
+      color: #8C6A27;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border-radius: 100px;
+      margin-bottom: 1.25rem;
+    }
+
+    .badge-dark {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 760px;
+      margin: 0 auto 4rem auto;
+    }
+
+    .section-header p {
+      margin-top: 1rem;
+      font-size: 1.125rem;
+      color: var(--text-muted);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      padding: 1rem 2rem;
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: var(--transition);
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: var(--primary);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(197, 160, 89, 0.3);
+    }
+
+    .btn-secondary {
+      background-color: transparent;
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--primary);
+      color: var(--surface);
+      transform: translateY(-2px);
+    }
+
+    .btn-outline-gold {
+      background: transparent;
+      color: var(--surface);
+      border-color: var(--accent);
+    }
+
+    .btn-outline-gold:hover {
+      background: var(--accent);
+      color: var(--primary);
+    }
+
+    .btn svg {
+      width: 18px;
+      height: 18px;
+      transition: transform 0.2s ease;
+    }
+
+    .btn:hover svg {
+      transform: translateX(4px);
+    }
+
+    /* Sticky Navigation */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(10, 25, 47, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      transition: var(--transition);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 90px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      text-decoration: none;
+    }
+
+    .logo-mark {
+      width: 42px;
+      height: 42px;
+      background: linear-gradient(135deg, var(--accent) 0%, #8C6A27 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+      font-family: var(--font-heading);
+      font-weight: 700;
+      font-size: 1.4rem;
+      border-radius: 4px;
+      box-shadow: 0 4px 12px rgba(197, 160, 89, 0.25);
+    }
+
+    .logo-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .logo-title {
+      color: var(--surface);
+      font-family: var(--font-heading);
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      line-height: 1.1;
+    }
+
+    .logo-subtitle {
+      color: var(--accent);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .nav-menu {
+      display: flex;
+      align-items: center;
+      gap: 2.25rem;
+      list-style: none;
+    }
+
+    .nav-link {
+      color: rgba(255, 255, 255, 0.82);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      padding: 0.5rem 0;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .nav-link:hover, .nav-link.active {
+      color: var(--accent);
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0%;
+      height: 2px;
+      background: var(--accent);
+      transition: width 0.3s ease;
+    }
+
+    .nav-link:hover::after, .nav-link.active::after {
+      width: 100%;
+    }
+
+    /* Sub-menu Dropdown */
+    .nav-item-dropdown {
+      position: relative;
+    }
+
+    .dropdown-menu {
+      position: absolute;
+      top: 100%;
+      left: -1rem;
+      width: 260px;
+      background: var(--primary);
+      border: 1px solid var(--border-dark);
+      border-radius: 8px;
+      padding: 0.75rem 0;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(10px);
+      transition: var(--transition);
+      list-style: none;
+    }
+
+    .nav-item-dropdown:hover .dropdown-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .dropdown-item {
+      display: block;
+      padding: 0.6rem 1.25rem;
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: var(--transition);
+    }
+
+    .dropdown-item:hover {
+      background: rgba(197, 160, 89, 0.1);
+      color: var(--accent);
+      padding-left: 1.5rem;
+    }
+
+    .mobile-toggle {
+      display: none;
+      background: none;
+      border: none;
+      color: var(--surface);
+      cursor: pointer;
+      padding: 0.5rem;
+    }
+
+    /* Page View System */
+    .page-view {
+      display: none;
+      animation: fadeIn 0.4s ease forwards;
+    }
+
+    .page-view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* --- HOME PAGE SECTIONS --- */
+    /* Hero */
+    .hero {
+      position: relative;
+      background-color: var(--primary);
+      color: var(--surface);
+      padding: 6rem 0 8rem 0;
+      overflow: hidden;
+    }
+
+    .hero-bg-overlay {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      background: radial-gradient(circle at 75% 30%, rgba(197, 160, 89, 0.15) 0%, rgba(10, 25, 47, 0.95) 60%);
+      z-index: 1;
+    }
+
+    .hero-grid {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 4rem;
+      align-items: center;
+    }
+
+    .hero-content h1 {
+      color: var(--surface);
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-content h1 span {
+      color: var(--accent);
+      font-style: italic;
+    }
+
+    .hero-content p {
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 1.2rem;
+      margin-bottom: 2.5rem;
+      max-width: 600px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .hero-image-wrapper {
+      position: relative;
+    }
+
+    .hero-img-main {
+      width: 100%;
+      height: 520px;
+      border-radius: 8px;
+      object-fit: cover;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .hero-float-card {
+      position: absolute;
+      bottom: -2rem;
+      left: -2rem;
+      background: rgba(30, 41, 59, 0.85);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--accent);
+      padding: 1.5rem 2rem;
+      border-radius: 8px;
+      color: var(--surface);
+      box-shadow: var(--shadow-lg);
+      max-width: 280px;
+    }
+
+    .hero-float-card .num {
+      font-family: var(--font-heading);
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .hero-float-card .label {
+      font-size: 0.875rem;
+      color: rgba(255, 255, 255, 0.8);
+      margin-top: 0.25rem;
+    }
+
+    /* Trust & Credibility Bar */
+    .trust-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border-color);
+      padding: 2.5rem 0;
+      margin-top: -3rem;
+      position: relative;
+      z-index: 10;
+      border-radius: 8px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .trust-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2rem;
+      text-align: center;
+    }
+
+    .trust-item {
+      padding: 0 1rem;
+      border-right: 1px solid var(--border-color);
+    }
+
+    .trust-item:last-child {
+      border-right: none;
+    }
+
+    .trust-val {
+      font-family: var(--font-heading);
+      font-size: 2.75rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .trust-label {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-top: 0.25rem;
+    }
+
+    /* Core Pillars Cards */
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+    }
+
+    .pillar-card {
+      background: var(--surface);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 2.5rem;
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pillar-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 0;
+      background: var(--accent);
+      transition: height 0.3s ease;
+    }
+
+    .pillar-card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-md);
+      border-color: rgba(197, 160, 89, 0.4);
+    }
+
+    .pillar-card:hover::before {
+      height: 100%;
+    }
+
+    .pillar-icon {
+      width: 56px;
+      height: 56px;
+      background: var(--accent-light);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      margin-bottom: 1.75rem;
+    }
+
+    .pillar-icon svg {
+      width: 28px;
+      height: 28px;
+    }
+
+    .pillar-card h3 {
+      margin-bottom: 1rem;
+    }
+
+    .pillar-card p {
+      color: var(--text-muted);
+      font-size: 0.9875rem;
+      margin-bottom: 2rem;
+      flex-grow: 1;
+    }
+
+    .pillar-link {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .pillar-card:hover .pillar-link {
+      color: var(--accent);
+    }
+
+    /* Leadership Spotlight Home */
+    .leadership-home {
+      background: var(--secondary);
+      color: var(--surface);
+      position: relative;
+    }
+
+    .leadership-home h2 {
+      color: var(--surface);
+    }
+
+    .leaders-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 3rem;
+      margin-top: 2rem;
+    }
+
+    .leader-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-dark);
+      border-radius: 8px;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 0.8fr 1.2fr;
+      transition: var(--transition);
+    }
+
+    .leader-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-4px);
+    }
+
+    .leader-img {
+      width: 100%;
+      height: 100%;
+      min-height: 280px;
+      object-fit: cover;
+    }
+
+    .leader-info {
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .leader-name {
+      color: var(--surface);
+      font-size: 1.6rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .leader-title {
+      color: var(--accent);
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 1rem;
+    }
+
+    .leader-bio {
+      color: rgba(255, 255, 255, 0.75);
+      font-size: 0.9375rem;
+      line-height: 1.6;
+      margin-bottom: 1.25rem;
+    }
+
+    /* Case Studies Cards */
+    .cases-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+    }
+
+    .case-card {
+      background: var(--surface);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+    }
+
+    .case-card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .case-img-wrap {
+      position: relative;
+      height: 220px;
+    }
+
+    .case-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .case-tag {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: var(--primary);
+      color: var(--accent);
+      padding: 0.35rem 0.85rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    .case-body {
+      padding: 1.75rem;
+    }
+
+    .case-body h3 {
+      font-size: 1.35rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .case-metrics {
+      display: flex;
+      gap: 1.5rem;
+      padding-top: 1rem;
+      margin-top: 1rem;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .metric-val {
+      font-family: var(--font-heading);
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .metric-lbl {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    /* Insights Preview Cards */
+    .insights-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+    }
+
+    .insight-card {
+      background: var(--surface);
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .insight-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .insight-card img {
+      height: 200px;
+    }
+
+    .insight-content {
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+    }
+
+    .insight-meta {
+      font-size: 0.8125rem;
+      color: var(--accent);
+      font-weight: 600;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+
+    .insight-content h3 {
+      font-size: 1.25rem;
+      margin-bottom: 0.75rem;
+      line-height: 1.3;
+    }
+
+    .insight-content p {
+      font-size: 0.9375rem;
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+      flex-grow: 1;
+    }
+
+    /* Consultation Banner CTA */
+    .cta-banner {
+      background: linear-gradient(135deg, var(--primary) 0%, #06101E 100%);
+      color: var(--surface);
+      border-radius: 12px;
+      padding: 5rem 3rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--border-dark);
+    }
+
+    .cta-banner::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -20%;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(197, 160, 89, 0.15) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .cta-banner h2 {
+      color: var(--surface);
+      margin-bottom: 1.25rem;
+    }
+
+    .cta-banner p {
+      color: rgba(255, 255, 255, 0.8);
+      max-width: 650px;
+      margin: 0 auto 2.5rem auto;
+      font-size: 1.15rem;
+    }
+
+    /* --- INNER PAGES STYLES --- */
+    .inner-hero {
+      background: var(--primary);
+      color: var(--surface);
+      padding: 5rem 0 6rem 0;
+      position: relative;
+      border-bottom: 1px solid var(--border-dark);
+    }
+
+    .inner-hero h1 {
+      color: var(--surface);
+      margin-bottom: 1rem;
+    }
+
+    .inner-hero p {
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 1.2rem;
+      max-width: 720px;
+    }
+
+    /* About Us Page Details */
+    .about-philosophy-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+    }
+
+    .timeline {
+      position: relative;
+      padding-left: 2rem;
+      border-left: 2px solid var(--accent);
+      margin-top: 2rem;
+    }
+
+    .timeline-item {
+      position: relative;
+      margin-bottom: 2.5rem;
+    }
+
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -2.45rem;
+      top: 0.25rem;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .timeline-year {
+      font-family: var(--font-heading);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    /* Services Detail Specific */
+    .framework-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+    }
+
+    .framework-card {
+      background: var(--surface);
+      padding: 2rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .roadmap-steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.5rem;
+      margin-top: 3rem;
+    }
+
+    .step-card {
+      background: var(--surface);
+      padding: 2rem 1.5rem;
+      border-radius: 8px;
+      border-top: 3px solid var(--accent);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .step-num {
+      font-family: var(--font-heading);
+      font-size: 2.5rem;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    /* Filter Controls (Case Studies / Insights) */
+    .filter-bar {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 3rem;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      padding: 0.6rem 1.4rem;
+      background: var(--surface);
+      border: 1px solid var(--border-color);
+      border-radius: 100px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--secondary);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .filter-btn.active, .filter-btn:hover {
+      background: var(--primary);
+      color: var(--accent);
+      border-color: var(--primary);
+    }
+
+    /* Contact Form Layout */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 4rem;
+    }
+
+    .contact-form {
+      background: var(--surface);
+      padding: 3rem;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-md);
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 0.85rem 1rem;
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      background: var(--neutral-light);
+      color: var(--neutral-dark);
+      transition: var(--transition);
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: var(--surface);
+      box-shadow: 0 0 0 3px rgba(197, 160, 89, 0.15);
+    }
+
+    textarea.form-control {
+      resize: vertical;
+      min-height: 140px;
+    }
+
+    .contact-info-card {
+      background: var(--primary);
+      color: var(--surface);
+      padding: 3rem;
+      border-radius: 10px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .contact-info-card h3 {
+      color: var(--surface);
+      margin-bottom: 1.5rem;
+    }
+
+    .info-item {
+      display: flex;
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    .info-icon {
+      width: 44px;
+      height: 44px;
+      background: rgba(197, 160, 89, 0.15);
+      color: var(--accent);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Footer Styles */
+    .footer {
+      background: #06101E;
+      color: var(--surface);
+      padding: 5rem 0 2rem 0;
+      border-top: 1px solid var(--border-dark);
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1.5fr;
+      gap: 3rem;
+      margin-bottom: 4rem;
+    }
+
+    .footer-col h4 {
+      color: var(--surface);
+      font-size: 1.1rem;
+      margin-bottom: 1.5rem;
+      position: relative;
+    }
+
+    .footer-col h4::after {
+      content: '';
+      position: absolute;
+      bottom: -0.5rem;
+      left: 0;
+      width: 30px;
+      height: 2px;
+      background: var(--accent);
+    }
+
+    .footer-links {
+      list-style: none;
+    }
+
+    .footer-links li {
+      margin-bottom: 0.75rem;
+    }
+
+    .footer-links a {
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 0.9375rem;
+      transition: var(--transition);
+    }
+
+    .footer-links a:hover {
+      color: var(--accent);
+      padding-left: 0.25rem;
+    }
+
+    .footer-bottom {
+      padding-top: 2rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.875rem;
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    /* Mobile Responsive Breakpoints */
+    @media (max-width: 960px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 3rem; }
+      .trust-grid { grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+      .trust-item { border-right: none; }
+      .leaders-grid { grid-template-columns: 1fr; }
+      .leader-card { grid-template-columns: 1fr; }
+      .cases-grid, .insights-grid, .framework-grid { grid-template-columns: 1fr; }
+      .roadmap-steps { grid-template-columns: repeat(2, 1fr); }
+      .contact-grid { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+      .about-philosophy-grid { grid-template-columns: 1fr; }
+      
+      .mobile-toggle { display: block; }
+      
+      .nav-menu {
+        position: fixed;
+        top: 90px;
+        left: 0;
+        right: 0;
+        background: var(--primary);
+        flex-direction: column;
+        padding: 2rem;
+        gap: 1.5rem;
+        align-items: flex-start;
+        border-bottom: 1px solid var(--border-dark);
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-10px);
+        transition: var(--transition);
+      }
+
+      .nav-menu.open {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+      }
+
+      .dropdown-menu {
+        position: static;
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+        background: rgba(255, 255, 255, 0.04);
+        box-shadow: none;
+        width: 100%;
+        margin-top: 0.5rem;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .trust-grid { grid-template-columns: 1fr; }
+      .roadmap-steps { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+      .footer-bottom { flex-direction: column; gap: 1rem; text-align: center; }
+    }
+  </style>
+<style id="aiwp-page-fallback">.page{display:none!important}.page.active,.page.is-active{display:block!important}html:not(.aiwp-routed) #home,html:not(.aiwp-routed) #page-home{display:block!important}</style></head>
+<body><div data-aiwp-figma-title="info@proweb365.com · Gemini · gemini-3.5-flash" style="font:600 14px/1.4 system-ui,sans-serif;padding:10px 16px;background:#111827;color:#f8fafc;border-bottom:3px solid #38bdf8">info@proweb365.com · Gemini · gemini-3.5-flash</div>
+
+  <!-- Header Navigation -->
+  <header class="header">
+    <div class="container">
+      <div class="header-inner">
+        <a href="#home" class="logo" onclick="navigateTo('home')">
+          <div class="logo-mark">N</div>
+          <div class="logo-text">
+            <span class="logo-title">NGUYEN</span>
+            <span class="logo-subtitle">Strategic Advisory</span>
+          </div>
+        </a>
+
+        <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle navigation">
+          <svg width="28" height="28" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+
+        <ul class="nav-menu" id="navMenu">
+          <li><a href="#home" class="nav-link active" onclick="navigateTo('home')">Home</a></li>
+          <li><a href="#about" class="nav-link" onclick="navigateTo('about')">About Us</a></li>
+          <li class="nav-item-dropdown">
+            <a href="#services" class="nav-link" onclick="navigateTo('services')">Services &#9662;</a>
+            <ul class="dropdown-menu">
+              <li><a href="#services" class="dropdown-item" onclick="navigateTo('services')">All Services Overview</a></li>
+              <li><a href="#service-detail" class="dropdown-item" onclick="navigateTo('service-detail')">Corporate Strategy & Advisory</a></li>
+              <li><a href="#service-detail" class="dropdown-item" onclick="navigateTo('service-detail')">Operational Excellence</a></li>
+              <li><a href="#service-detail" class="dropdown-item" onclick="navigateTo('service-detail')">Digital Transformation</a></li>
+              <li><a href="#service-detail" class="dropdown-item" onclick="navigateTo('service-detail')">Financial Advisory</a></li>
+            </ul>
+          </li>
+          <li><a href="#case-studies" class="nav-link" onclick="navigateTo('case-studies')">Case Studies</a></li>
+          <li><a href="#insights" class="nav-link" onclick="navigateTo('insights')">Insights</a></li>
+          <li><a href="#contact" class="nav-link" onclick="navigateTo('contact')">Contact</a></li>
+          <li>
+            <a href="#contact" class="btn btn-primary" onclick="navigateTo('contact')" style="padding: 0.65rem 1.25rem; font-size: 0.875rem;">
+              Book Discovery Call
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== HOME PAGE VIEW ==================== -->
+  <main id="home" class="page-view active">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="hero-bg-overlay"></div>
+      <div class="container">
+        <div class="hero-grid">
+          <div class="hero-content">
+            <div class="badge badge-dark">Premier Executive Advisory</div>
+            <h1>Architecting Growth &amp; <span>Sustainable Market Leadership</span></h1>
+            <p>We advise Fortune 500 boards, enterprise executives, and private equity partners on high-stakes strategic positioning, operational efficiency, and capital scaling.</p>
+            <div class="hero-actions">
+              <a href="#contact" class="btn btn-primary" onclick="navigateTo('contact')">
+                Schedule Executive Consultation
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              </a>
+              <a href="#case-studies" class="btn btn-outline-gold" onclick="navigateTo('case-studies')">
+                Explore Case Studies
+              </a>
+            </div>
+          </div>
+          <div class="hero-image-wrapper">
+            <img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80" alt="Executive Management Boardroom" class="hero-img-main">
+            <div class="hero-float-card">
+              <div class="num">$4.2B+</div>
+              <div class="label">Enterprise Value Generated Across Global Client Engagements</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Trust & Credibility Banner -->
+    <section class="container">
+      <div class="trust-bar">
+        <div class="trust-grid">
+          <div class="trust-item">
+            <div class="trust-val">180+</div>
+            <div class="trust-label">Enterprise Engagements</div>
+          </div>
+          <div class="trust-item">
+            <div class="trust-val">98%</div>
+            <div class="trust-label">Client Retainer Rate</div>
+          </div>
+          <div class="trust-item">
+            <div class="trust-val">$1.8B</div>
+            <div class="trust-label">M&A Strategy Facilitated</div>
+          </div>
+          <div class="trust-item">
+            <div class="trust-val">15+ Yrs</div>
+            <div class="trust-label">Industry Leadership</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Core Advisory Pillars -->
+    <section class="section-padding">
+      <div class="container">
+        <div class="section-header">
+          <div class="badge">Core Practice Areas</div>
+          <h2>Specialized Advisory Frameworks</h2>
+          <p>Delivering precision strategy, operational overhaul, and financial transformation designed for market dominant organizations.</p>
+        </div>
+
+        <div class="pillars-grid">
+          <div class="pillar-card">
+            <div class="pillar-icon">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+            </div>
+            <h3>Corporate Strategy &amp; Advisory</h3>
+            <p>Long-term competitive market positioning, business model innovation, market expansion blueprints, and restructuring strategies.</p>
+            <a href="#service-detail" class="pillar-link" onclick="navigateTo('service-detail')">Explore Strategy Framework &rarr;</a>
+          </div>
+
+          <div class="pillar-card">
+            <div class="pillar-icon">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            </div>
+            <h3>Operational Excellence</h3>
+            <p>Streamlining global operations, supply chain resilience, process automation, and high-performance workflow restructuring.</p>
+            <a href="#service-detail" class="pillar-link" onclick="navigateTo('service-detail')">Explore Operational Model &rarr;</a>
+          </div>
+
+          <div class="pillar-card">
+            <div class="pillar-icon">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+            </div>
+            <h3>Digital Transformation</h3>
+            <p>Modernizing core enterprise infrastructure, enterprise AI strategy integration, cloud deployment, and legacy system modernization.</p>
+            <a href="#service-detail" class="pillar-link" onclick="navigateTo('service-detail')">Explore Tech Framework &rarr;</a>
+          </div>
+
+          <div class="pillar-card">
+            <div class="pillar-icon">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <h3>Financial Advisory &amp; Scaling</h3>
+            <p>Capital allocation strategy, enterprise financial modeling, private equity advisory, liquidity planning, and transaction readiness.</p>
+            <a href="#service-detail" class="pillar-link" onclick="navigateTo('service-detail')">Explore Financial Advisory &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Leadership & Vision Spotlight -->
+    <section class="section-padding leadership-home">
+      <div class="container">
+        <div class="section-header">
+          <div class="badge badge-dark">Executive Leadership</div>
+          <h2 style="color: #fff;">Guided by Experienced Leadership</h2>
+          <p style="color: rgba(255,255,255,0.7);">Peter Nguyen and Phong Nguyen bring over three decades of combined executive leadership in top-tier corporate strategy and enterprise growth scaling.</p>
+        </div>
+
+        <div class="leaders-grid">
+          <div class="leader-card">
+            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80" alt="Peter Nguyen - Senior Partner" class="leader-img">
+            <div class="leader-info">
+              <h3 class="leader-name">Peter Nguyen</h3>
+              <div class="leader-title">Senior Partner &amp; Co-Founder</div>
+              <p class="leader-bio">Former Managing Director with Fortune 100 advisory experience. Specializes in global corporate restructuring, strategic positioning, and board governance.</p>
+              <a href="#about" class="pillar-link" onclick="navigateTo('about')" style="color: var(--accent);">Read Full Profile &rarr;</a>
+            </div>
+          </div>
+
+          <div class="leader-card">
+            <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=600&q=80" alt="Phong Nguyen - Managing Partner" class="leader-img">
+            <div class="leader-info">
+              <h3 class="leader-name">Phong Nguyen</h3>
+              <div class="leader-title">Managing Partner</div>
+              <p class="leader-bio">Leading operational excellence and technology strategy. Oversees financial restructuring, cross-border M&amp;A integration, and enterprise scaling initiatives.</p>
+              <a href="#about" class="pillar-link" onclick="navigateTo('about')" style="color: var(--accent);">Read Full Profile &rarr;</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured Case Studies -->
+    <section class="section-padding">
+      <div class="container">
+        <div class="section-header">
+          <div class="badge">Proven Impact</div>
+          <h2>Featured Transformations</h2>
+          <p>Quantifiable business outcomes engineered for global enterprises and mid-market growth leaders.</p>
+        </div>
+
+        <div class="cases-grid">
+          <div class="case-card">
+            <div class="case-img-wrap">
+              <img src="https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=800&q=80" alt="Global Supply Chain Transformation" class="case-img">
+              <span class="case-tag">Operational Strategy</span>
+            </div>
+            <div class="case-body">
+              <h3>Global Logistics Network Restructuring</h3>
+              <p>Re-architected supply chain logistics across 14 international markets for a leading industrial manufacturer.</p>
+              <div class="case-metrics">
+                <div>
+                  <div class="metric-val">+34%</div>
+                  <div class="metric-lbl">EBITDA Margin</div>
+                </div>
+                <div>
+                  <div class="metric-val">$120M</div>
+                  <div class="metric-lbl">OpEx Saved</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="case-card">
+            <div class="case-img-wrap">
+              <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=80" alt="Fintech Enterprise Scaling" class="case-img">
+              <span class="case-tag">Financial Advisory</span>
+            </div>
+            <div class="case-body">
+              <h3>Scale-Up Capital &amp; Strategic M&amp;A</h3>
+              <p>Facilitated a Series D capital structure raise and subsequent strategic bolt-on acquisition for an enterprise SaaS platform.</p>
+              <div class="case-metrics">
+                <div>
+                  <div class="metric-val">2.8x</div>
+                  <div class="metric-lbl">Valuation Bump</div>
+                </div>
+                <div>
+                  <div class="metric-val">$450M</div>
+                  <div class="metric-lbl">Deal Size</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="case-card">
+            <div class="case-img-wrap">
+              <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=800&q=80" alt="Digital Infrastructure Overhaul" class="case-img">
+              <span class="case-tag">Digital Transformation</span>
+            </div>
+            <div class="case-body">
+              <h3>Enterprise Modernization &amp; AI Integration</h3>
+              <p>Re-platformed legacy IT architectures and implemented intelligent automated workflows across 5,000+ business units.</p>
+              <div class="case-metrics">
+                <div>
+                  <div class="metric-val">4.5x</div>
+                  <div class="metric-lbl">Processing Speed</div>
+                </div>
+                <div>
+                  <div class="metric-val">65%</div>
+                  <div class="metric-lbl">Effort Reduction</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 3rem;">
+          <a href="#case-studies" class="btn btn-secondary" onclick="navigateTo('case-studies')">
+            View All Executive Case Studies
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Consultation Banner CTA -->
+    <section class="section-padding" style="padding-top: 0;">
+      <div class="container">
+        <div class="cta-banner">
+          <div class="badge badge-dark">Initiate Advisory Engagement</div>
+          <h2>Ready to Elevate Your Strategic Trajectory?</h2>
+          <p>Book a confidential, zero-obligation consultation directly with Senior Partner Peter Nguyen or Managing Partner Phong Nguyen.</p>
+          <a href="#contact" class="btn btn-primary" onclick="navigateTo('contact')">
+            Schedule Executive Consultation
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== ABOUT US PAGE VIEW ==================== -->
+  <main id="about" class="page-view">
+    <section class="inner-hero">
+      <div class="container">
+        <div class="badge badge-dark">Who We Are</div>
+        <h1>Institutional Rigor. Strategic Vision.</h1>
+        <p>Nguyen Strategic Advisory was established to bridge the gap between high-level executive strategy and high-impact operational execution.</p>
+      </div>
+    </section>
+
+    <section class="section-padding">
+      <div class="container">
+        <div class="about-philosophy-grid">
+          <div>
+            <div class="badge">Executive Philosophy</div>
+            <h2>Built on Uncompromising Excellence &amp; Alignment</h2>
+            <p style="margin-bottom: 1.25rem;">At Nguyen Strategic Advisory, we reject off-the-shelftemplates and boilerplate playbooks. We design customized executive strategies that integrate seamlessly with your organization's core operations and culture.</p>
+            <p style="margin-bottom: 1.25rem; color: var(--text-muted);">With over two decades of experience navigating high-stakes business environments, cross-border expansions, and complex M&amp;A integrations, our firm delivers measurable valuation growth and long-term enterprise resilience.</p>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 2rem;">
+              <div style="padding: 1.25rem; background: var(--bg-alt); border-radius: var(--radius-sm); border-left: 3px solid var(--accent);">
+                <div style="font-weight: 700; color: var(--text-main); margin-bottom: 0.25rem;">Direct Partner Access</div>
+                <div style="font-size: 0.875rem; color: var(--text-muted);">No junior hand-offs. You work directly with managing partners on every engagement.</div>
+              </div>
+              <div style="padding: 1.25rem; background: var(--bg-alt); border-radius: var(--radius-sm); border-left: 3px solid var(--primary);">
+                <div style="font-weight: 700; color: var(--text-main); margin-bottom: 0.25rem;">Fiduciary Accountability</div>
+                <div style="font-size: 0.875rem; color: var(--text-muted);">Our advisory structures are directly aligned with your bottom-line economic targets.</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="position: relative;">
+            <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80" alt="Executive Strategy Session" style="width: 100%; border-radius: var(--radius-md); box-shadow: var(--shadow-lg); object-fit: cover; height: 100%; min-height: 400px;">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Leadership Profiles Detailed -->
+    <section class="section-padding" style="background-color: var(--bg-alt);">
+      <div class="container">
+        <div class="section-header">
+          <div class="badge">Executive Leadership</div>
+          <h2>Meet Our Managing Partners</h2>
+          <p>Decades of institutional experience driving high-stakes transactions and global strategic shifts.</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 2.5rem;">
+          <div style="background: var(--bg-card); border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border-color); box-shadow: var(--shadow-sm);">
+            <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=800&q=80" alt="Peter Nguyen - Founder & Executive Chairman" style="width: 100%; height: 320px; object-fit: cover;">
+            <div style="padding: 2rem;">
+              <div class="badge badge-dark" style="margin-bottom: 0.5rem;">Founder &amp; Executive Chairman</div>
+              <h3 style="font-size: 1.5rem; color: var(--text-main); margin-bottom: 0.5rem;">Peter Nguyen</h3>
+              <p style="font-size: 0.95rem; color: var(--text-muted); margin-bottom: 1.5rem;">Former Fortune 500 Strategy Executive with 22+ years in global business transformation, cross-border M&amp;A, and high-growth capital structuring.</p>
+              
+              <h4 style="font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--primary); margin-bottom: 0.75rem;">Core Expertise</h4>
+              <ul style="list-style: none; font-size: 0.875rem; color: var(--text-muted); line-height: 1.8;">
+                <li>✓ Enterprise Valuation &amp; Growth Strategy</li>
+                <li>✓ Cross-Border M&amp;A Integration</li>
+                <li>✓ Board Governance &amp; Executive Advisory</li>
+                <li>✓ Private Equity Portfolio Optimization</li>
+              </ul>
+            </div>
+          </div>
+
+          <div style="background: var(--bg-card); border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border-color); box-shadow: var(--shadow-sm);">
+            <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=800&q=80" alt="Phong Nguyen - Managing Partner" style="width: 100%; height: 320px; object-fit: cover;">
+            <div style="padding: 2rem;">
+              <div class="badge badge-dark" style="margin-bottom: 0.5rem;">Managing Partner</div>
+              <h3 style="font-size: 1.5rem; color: var(--text-main); margin-bottom: 0.5rem;">Phong Nguyen</h3>
+              <p style="font-size: 0.95rem; color: var(--text-muted); margin-bottom: 1.5rem;">Leading technology architecture, digital transformation, and operational turnaround across manufacturing, technology, and financial sectors.</p>
+              
+              <h4 style="font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--primary); margin-bottom: 0.75rem;">Core Expertise</h4>
+              <ul style="list-style: none; font-size: 0.875rem; color: var(--text-muted); line-height: 1.8;">
+                <li>✓ Operational Excellence &amp; Lean Systems</li>
+                <li>✓ Technology Strategy &amp; AI Integration</li>
+                <li>✓ Supply Chain Resilience</li>
+                <li>✓ Financial Restructuring &amp; Turnaround</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Core Values -->
+    <section class="section-padding">
+      <div class="container">
+        <div class="section-header">
+          <div class="badge">Guided By Values</div>
+          <h2>Our Core Advisory Principles</h2>
+          <p>The institutional standards that govern every engagement and partnership.</p>
+        </div>
+
+        <div class="pillars-grid">
+          <div class="pillar-card">
+            <div class="pillar-icon">01</div>
+            <h3>Intellectual Integrity</h3>
+            <p>We provide clear, unvarnished analytical truth. Our recommendations are grounded in empirical evidence and rigorous financial modeling.</p>
+          </div>
+          <div class="pillar-card">
+            <div class="pillar-icon">02</div>
+            <h3>Owner-Mindset Alignment</h3>
+            <p>We treat client resources as our own, evaluating capital deployment and strategic risk through the lens of long-term economic stewardship.</p>
+          </div>
+          <div class="pillar-card">
+            <div class="pillar-icon">03</div>
+            <h3>Sustained Execution</h3>
+            <p>Strategy is meaningless without execution. We remain shoulder-to-shoulder with leadership teams through realization and measurement.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== SERVICES PAGE VIEW ==================== -->
+  <main id="services" class="page-view">
+    <section class="inner-hero">
+      <div class="container">
+        <div class="badge badge-dark">Advisory Capabilities</div>
+        <h1>Comprehensive Strategic Architecture</h1>
+        <p>End-to-end management consulting engineered to elevate performance, optimize capital efficiency, and drive market leadership.</p>
+      </div>
+    </section>
+
+    <section class="section-padding">
+      <div class="container">
+        <div style="display: flex; flex-direction: column; gap: 4rem;">
+          
+          <!-- Service 1 -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 3rem; align-items: center;">
+            <div>
+              <div class="badge">Service Area 01</div>
+              <h2 style="font-size: 2rem; color: var(--primary); margin-top: 0.5rem; margin-bottom: 1rem;">Corporate Strategy &amp; Growth Architecture</h2>
+              <p style="color: var(--text-muted); margin-bottom: 1.5rem;">We partner with C-suite leadership to define multi-year strategic roadmaps, uncover untapped growth channels, and optimize market positioning.</p>
+              <ul style="list-style: none; font-size: 0.95rem; color: var(--text-main); margin-bottom: 1.5rem;">
+                <li style="margin-bottom: 0.5rem;">✔ Market Entry &amp; International Expansion</li>
+                <li style="margin-bottom: 0.5rem;">✔ Competitive Moat Engineering</li>
+                <li style="margin-bottom: 0.5rem;">✔ Commercial Realignment &amp; Pricing Optimization</li>
+                <li style="margin-bottom: 0.5rem;">✔ Long-Term Strategic Planning (3-5 Year Horizons)</li>
+              </ul>
+              <a href="#contact" class="btn btn-secondary" onclick="navigateTo('contact')">Inquire About Strategy Services</a>
+            </div>
+            <div>
+              <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=80" alt="Corporate Strategy" style="width: 100%; border-radius: var(--radius-md); box-shadow: var(--shadow-md);">
+            </div>
+          </div>
+
+          <!-- Service 2 -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 3rem; align-items: center;">
+            <div style="order: 2;">
+              <div class="badge">Service Area 02</div>
+              <h2 style="font-size: 2rem; color: var(--primary); margin-top: 0.5rem; margin-bottom: 1rem;">Operational Excellence &amp; Turnaround</h2>
+              <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Led by Managing Partner Phong Nguyen, we systematically identify operational bottlenecks, streamline supply chain logistics, and implement lean workflows.</p>
+              <ul style="list-style: none; font-size: 0.95rem; color: var(--text-main); margin-bottom: 1.5rem;">
+                <li style="margin-bottom: 0.5rem;">✔ Supply Chain &amp; Global Logistics Optimization</li>
+                <li style="margin-bottom: 0.5rem;">✔ Business Process Re-engineering (BPR)</li>
+                <li style="margin-bottom: 0.5rem;">✔ Margin Enhancement &amp; Cost Rationalization</li>
+                <li style="margin-bottom: 0.5rem;">✔ Restructuring &amp; Turnaround Management</li>
+              </ul>
+              <a href="#contact" class="btn btn-secondary" onclick="navigateTo('contact')">Inquire About Operations Services</a>
+            </div>
+            <div style="order: 1;">
+              <img src="https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=800&q=80" alt="Operational Excellence" style="width: 100%; border-radius: var(--radius-md); box-shadow: var(--shadow-md);">
+            </div>
+          </div>
+
+          <!-- Service 3 -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 3rem; align-items: center;">
+            <div>
+              <div class="badge">Service Area 03</div>
+              <h2 style="font-size: 2rem; color: var(--primary); margin-top: 0.5rem; margin-bottom: 1rem;">Financial Transformation &amp; M&amp;A Advisory</h2>
+              <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Navigating complex corporate finance transactions, buy-side/sell-side M&amp;A advisory, capital structuring, and post-merger integration.</p>
+              <ul style="list-style: none; font-size: 0.95rem; color: var(--text-main); margin-bottom: 1.5rem;">
+                <li style="margin-bottom: 0.5rem;">✔ M&amp;A Due Diligence &amp; Target Screening</li>
+                <li style="margin-bottom: 0.5rem;">✔ Post-Merger Integration (PMI) Execution</li>
+                <li style="margin-bottom: 0.5rem;">✔ Capital Structure &amp; Debt Refinancing</li>
+                <li style="margin-bottom: 0.5rem;">✔ Financial Modeling &amp; Enterprise Valuation</li>
+              </ul>
+              <a href="#contact" class="btn btn-secondary" onclick="navigateTo('contact')">Inquire About M&amp;A Advisory</a>
+            </div>
+            <div>
+              <img src="https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=800&q=80" alt="Financial Advisory" style="width: 100%; border-radius: var(--radius-md); box-shadow: var(--shadow-md);">
+            </div>
+          </div>
+
+          <!-- Service 4 -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 3rem; align-items: center;">
+            <div style="order: 2;">
+              <div class="badge">Service Area 04</div>
+              <h2 style="font-size: 2rem; color: var(--primary); margin-top: 0.5rem; margin-bottom: 1rem;">Digital Infrastructure &amp; AI Modernization</h2>
+              <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Bridging legacy enterprise architecture with state-of-the-art digital tools, cloud infrastructure, and intelligent automation systems.</p>
+              <ul style="list-style: none; font-size: 0.95rem; color: var(--text-main); margin-bottom: 1.5rem;">
+                <li style="margin-bottom: 0.5rem;">✔ Digital Transformation Strategy</li>
+                <li style="margin-bottom: 0.5rem;">✔ Enterprise AI &amp; Process Automation Implementation</li>
+                <li style="margin-bottom: 0.5rem;">✔ Technology Architecture Modernization</li>
+                <li style="margin-bottom: 0.5rem;">✔ Data Governance &amp; Cyber Risk Advisory</li>
+              </ul>
+              <a href="#contact" class="btn btn-secondary" onclick="navigateTo('contact')">Inquire About Digital Services</a>
+            </div>
+            <div style="order: 1;">
+              <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=800&q=80" alt="Digital Infrastructure" style="width: 100%; border-radius: var(--radius-md); box-shadow: var(--shadow-md);">
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Engagement Framework -->
+    <section class="section-padding" style="background-color: var(--bg-alt);">
+      <div class="container">
+        <div class="section-header">
+          <div class="badge">Methodology</div>
+          <h2>Our 4-Phase Advisory Framework</h2>
+          <p>A structured approach built for rapid insights, seamless implementation, and sustained ROI.</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem;">
+          <div style="background: var(--bg-card); padding: 2rem; border-radius: var(--radius-md); border-top: 4px solid var(--primary);">
+            <div style="font-size: 0.875rem; font-weight: 700; color: var(--accent); margin-bottom: 0.5rem;">PHASE 01</div>
+            <h3 style="font-size: 1.25rem; margin-bottom: 0.75rem;">Discovery &amp; Diagnostic</h3>
+            <p style="font-size: 0.875rem; color: var(--text-muted);">Deep-dive quantitative modeling, executive interviews, and competitive benchmark analysis.</p>
+          </div>
+          
+          <div style="background: var(--bg-card); padding: 2rem; border-radius: var(--radius-md); border-top: 4px solid var(--accent);">
+            <div style="font-size: 0.875rem; font-weight: 700; color: var(--accent); margin-bottom: 0.5rem;">PHASE 02</div>
+            <h3 style="font-size: 1.25rem; margin-bottom: 0.75rem;">Strategic Design</h3>
+            <p style="font-size: 0.875rem; color: var(--text-muted);">Developing clear execution roadmaps, capital allocation frameworks, and target KPIs.</p>
+          </div>
+
+          <div style="background: var(--bg-card); padding: 2rem; border-radius: var(--radius-md); border-top: 4px solid var(--primary);">
+            <div style="font-size: 0.875rem; font-weight: 700; color: var(--accent); margin-bottom: 0.5rem;">PHASE 03</div>
+            <h3 style="font-size: 1.25rem; margin-bottom: 0.75rem;">Active Co-Execution</h3>
+            <p style="font-size: 0.875rem; color: var(--text-muted);">Embedded partner leadership, steering committee oversight, and change management.</p>
+          </div>
+
+          <div style="background: var(--bg-card); padding: 2rem; border-radius: var(--radius-md); border-top: 4px solid var(--accent);">
+            <div style="font-size: 0.875rem; font-weight: 700; color: var(--accent); margin-bottom: 0.5rem;">PHASE 04</div>
+            <h3 style="font-size: 1.25rem; margin-bottom: 0.75rem;">Institutionalization</h3>
+            <p style="font-size: 0.875rem; color: var(--text-muted);">Transfer of operational capabilities, metric governance, and long-term sustainability tracking.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== CASE STUDIES PAGE VIEW ==================== -->
+  <main id="case-studies" class="page-view">
+    <section class="inner-hero">
+      <div class="container">
+        <div class="badge badge-dark">Track Record</div>
+        <h1>Executive Case Studies</h1>
+        <p>Explore how our tailored strategic solutions create lasting enterprise value across complex global industries.</p>
+      </div>
+    </section>
+
+    <section class="section-padding">
+      <div class="container">
+        
+        <div class="cases-grid">
+          <!-- Case 1 -->
+          <div class="case-card">
+            <div class="case-img-wrap">
+              <img src="https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=800&q=80" alt="Supply Chain Realignment" class="case-img">
+              <span class="case-tag">Operational Strategy</span>
+            </div>
+            <div class="case-body">
+              <h3>Global Industrial Logistics Optimization</h3>
+              <p>Redesigned distribution networks, renegotiated vendor agreements, and streamlined inventory control for a multi-national manufacturer.</p>
+              <div class="case-metrics">
+                <div>
+                  <div class="metric-val">+34%</div>
+                  <div class="metric-lbl">EBITDA Margin Growth</div>
+                </div>
+                <div>
+                  <div class="metric-val">$120M</div>
+                  <div class="metric-lbl">Cost Savings</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Case 2 -->
+          <div class="case-card">
+            <div class="case-img-wrap">
+              <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=80" alt="Fintech M&A" class="case-img">
+              <span class="case-tag">Financial Advisory</span>
+            </div>
+            <div class="case-body">
+              <h3>Scale-Up Capital &amp; Strategic M&amp;A</h3>
+              <p>Advised SaaS company through a $450M acquisition strategy, securing institutional debt financing and executing post-merger integration.</p>
+              <div class="case-metrics">
+                <div>
+                  <div class="metric-val">2.8x</div>
+                  <div class="metric-lbl">Valuation Growth</div>
+                </div>
+                <div>
+                  <div class="metric-val">$450M</div>
+                  <div class="metric-lbl">Deal Size</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Case 3 -->
+          <div class="case-card">
+            <div class="case-img-wrap">
+              <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=800&q=80" alt="Enterprise AI Deployment" class="case-img">
+              <span class="case-tag">Digital Transformation</span>
+            </div>
+            <div class="case-body">
+              <h3>Enterprise Infrastructure Modernization</h3>
+              <p>Re-platformed core operating architectures and automated data pipeline processing for a top-tier healthcare provider network.</p>
+              <div class="case-metrics">
+                <div>
+                  <div class="metric-val">4.5x</div>
+                  <div class="metric-lbl">Throughput Speed</div>
+                </div>
+                <div>
+                  <div class="metric-val">65%</div>
+                  <div class="metric-lbl">OpEx Efficiency</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Case 4 -->
+          <div class="case-card">
+            <div class="case-img-wrap">
+              <img src="https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=800&q=80" alt="Cross-Border Joint Venture" class="case-img">
+              <span class="case-tag">Corporate Strategy</span>
+            </div>
+            <div class="case-body">
+              <h3>Cross-Border Expansion &amp; Joint Venture</h3>
+              <p>Structured an APAC market entry framework for a US-based defense technology conglomerate, including local regulatory compliance.</p>
+              <div class="case-metrics">
+                <div>
+                  <div class="metric-val">18 Mos</div>
+                  <div class="metric-lbl">Time-to-Market</div>
+                </div>
+                <div>
+                  <div class="metric-val">$85M</div>
+                  <div class="metric-lbl">New Revenue pipeline</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Case 5 -->
+          <div class="case-card">
+            <div class="case-img-wrap">
+              <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80" alt="PE Portfolio Turnaround" class="case-img">
+              <span class="case-tag">Operational Strategy</span>
+            </div>
+            <div class="case-body">
+              <h3>Private Equity Portfolio Company Restructuring</h3>
+              <p>Interim leadership engagement that remediated declining gross margins and stabilized key accounts during leadership turnover.</p>
+              <div class="case-metrics">
+                <div>
+                  <div class="metric-val">420 bps</div>
+                  <div class="metric-lbl">Margin Recovery</div>
+                </div>
+                <div>
+                  <div class="metric-val">100%</div>
+                  <div class="metric-lbl">Client Retention</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Case 6 -->
+          <div class="case-card">
+            <div class="case-img-wrap">
+              <img src="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=800&q=80" alt="Commercial Realignment" class="case-img">
+              <span class="case-tag">Financial Advisory</span>
+            </div>
+            <div class="case-body">
+              <h3>Commercial Pricing Realignment</h3>
+              <p>Deployed algorithmic value-based pricing strategies for enterprise software solutions, boosting ARR across enterprise customer accounts.</p>
+              <div class="case-metrics">
+                <div>
+                  <div class="metric-val">+22%</div>
+                  <div class="metric-lbl">ARR Lift</div>
+                </div>
+                <div>
+                  <div class="metric-val">Zero</div>
+                  <div class="metric-lbl">Customer Churn</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== INSIGHTS PAGE VIEW ==================== -->
+  <main id="insights" class="page-view">
+    <section class="inner-hero">
+      <div class="container">
+        <div class="badge badge-dark">Thought Leadership</div>
+        <h1>Executive Insights &amp; Market Research</h1>
+        <p>Analytical briefs and strategic intelligence from our managing partners on macroeconomics, technology, and M&amp;A trends.</p>
+      </div>
+    </section>
+
+    <section class="section-padding">
+      <div class="container">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 2.5rem;">
+          
+          <article style="background: var(--bg-card); border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border-color);">
+            <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=80" alt="Navigating High Interest Rates" style="width: 100%; height: 220px; object-fit: cover;">
+            <div style="padding: 1.75rem;">
+              <div class="badge" style="margin-bottom: 0.5rem;">Quarterly Report</div>
+              <h3 style="font-size: 1.25rem; margin-bottom: 0.75rem; color: var(--text-main);">Navigating High Capital Costs: Capital Allocation in 2025</h3>
+              <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.25rem;">A deep dive by Peter Nguyen into debt restructuring strategies, liquidity management, and hurdle rate recalibration.</p>
+              <div style="font-size: 0.8rem; font-weight: 600; color: var(--accent);">By Peter Nguyen • 8 min read</div>
+            </div>
+          </article>
+
+          <article style="background: var(--bg-card); border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border-color);">
+            <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=800&q=80" alt="AI in Supply Chain" style="width: 100%; height: 220px; object-fit: cover;">
+            <div style="padding: 1.75rem;">
+              <div class="badge" style="margin-bottom: 0.5rem;">Tech Architecture</div>
+              <h3 style="font-size: 1.25rem; margin-bottom: 0.75rem; color: var(--text-main);">Beyond the AI Hype: Operationalizing Generative Models</h3>
+              <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.25rem;">Phong Nguyen outlines practical enterprise integration patterns for artificial intelligence that drive real cost-efficiency.</p>
+              <div style="font-size: 0.8rem; font-weight: 600; color: var(--accent);">By Phong Nguyen • 12 min read</div>
+            </div>
+          </article>
+
+          <article style="background: var(--bg-card); border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border-color);">
+            <img src="https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=800&q=80" alt="Cross-Border Supply Chain Resilience" style="width: 100%; height: 220px; object-fit: cover;">
+            <div style="padding: 1.75rem;">
+              <div class="badge" style="margin-bottom: 0.5rem;">Macro Dynamics</div>
+              <h3 style="font-size: 1.25rem; margin-bottom: 0.75rem; color: var(--text-main);">The Geopolitics of Supply Chain Resilience</h3>
+              <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.25rem;">Evaluating nearshoring trends and regionalization frameworks for global manufacturers navigating trade shifts.</p>
+              <div style="font-size: 0.8rem; font-weight: 600; color: var(--accent);">Advisory Research Brief • 10 min read</div>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== CONTACT / CONSULTATION PAGE VIEW ==================== -->
+  <main id="contact" class="page-view">
+    <section class="inner-hero">
+      <div class="container">
+        <div class="badge badge-dark">Executive Engagement</div>
+        <h1>Schedule an Advisory Consultation</h1>
+        <p>Connect directly with Senior Partner Peter Nguyen or Managing Partner Phong Nguyen to discuss your strategic objectives.</p>
+      </div>
+    </section>
+
+    <section class="section-padding">
+      <div class="container">
+        <div class="contact-grid">
+          
+          <div>
+            <div class="badge">Direct Access</div>
+            <h2 style="font-size: 2rem; color: var(--primary); margin-top: 0.5rem; margin-bottom: 1rem;">Confidential Consultation Inquiry</h2>
+            <p style="color: var(--text-muted); margin-bottom: 2rem;">Please submit your details below. Every inquiry is reviewed personally by our managing partners within 24 business hours.</p>
+
+            <form class="contact-form" onsubmit="event.preventDefault(); alert('Thank you for reaching out. A Managing Partner will respond to your request within 24 hours.');">
+              <div class="form-group">
+                <label for="fullName">Full Name *</label>
+                <input type="text" id="fullName" class="form-control" placeholder="e.g. Sarah Jenkins" required>
+              </div>
+
+              <div class="form-group">
+                <label for="workEmail">Corporate Email *</label>
+                <input type="email" id="workEmail" class="form-control" placeholder="e.g. s.jenkins@enterprise.com" required>
+              </div>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div class="form-group">
+                  <label for="company">Company / Organization *</label>
+                  <input type="text" id="company" class="form-control" placeholder="Company Name" required>
+                </div>
+                <div class="form-group">
+                  <label for="title">Executive Title *</label>
+                  <input type="text" id="title" class="form-control" placeholder="e.g. CEO, CFO, Managing Director" required>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="partnerPref">Preferred Partner Consultation *</label>
+                <select id="partnerPref" class="form-control" required>
+                  <option value="">Select Managing Partner...</option>
+                  <option value="peter">Peter Nguyen (Founder &amp; Executive Chairman)</option>
+                  <option value="phong">Phong Nguyen (Managing Partner)</option>
+                  <option value="either">First Available Partner</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="engagementType">Engagement Focus *</label>
+                <select id="engagementType" class="form-control" required>
+                  <option value="">Select Primary Objective...</option>
+                  <option value="corporate-strategy">Corporate Strategy &amp; Growth</option>
+                  <option value="operational-turnaround">Operational Excellence &amp; Turnaround</option>
+                  <option value="ma-advisory">M&amp;A Advisory &amp; Integration</option>
+                  <option value="digital-ai">Digital Transformation &amp; Enterprise AI</option>
+                  <option value="other">General Advisory Inquiry</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="message">Scope of Discussion / Objectives</label>
+                <textarea id="message" class="form-control" placeholder="Briefly outline key strategic goals, timelines, or context..."></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-primary" style="width: 100%;">
+                Submit Consultation Request
+              </button>
+            </form>
+          </div>
+
+          <div>
+            <div style="background: var(--bg-alt); padding: 2.5rem; border-radius: var(--radius-md); border: 1px solid var(--border-color); height: 100%;">
+              <h3 style="font-size: 1.5rem; color: var(--primary); margin-bottom: 1.5rem;">Global Headquarters</h3>
+              
+              <div style="margin-bottom: 2rem;">
+                <div style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); font-weight: 700; margin-bottom: 0.5rem;">Executive Offices</div>
+                <div style="font-weight: 600; color: var(--text-main); line-height: 1.6;">
+                  Nguyen Strategic Advisory Group<br>
+                  600 Montgomery Street, Suite 3800<br>
+                  San Francisco, CA 94111
+                </div>
+              </div>
+
+              <div style="margin-bottom: 2rem;">
+                <div style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); font-weight: 700; margin-bottom: 0.5rem;">Direct Partner Contact</div>
+                <div style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.8;">
+                  <strong>General Inquiries:</strong> contact@nguyenadvisory.com<br>
+                  <strong>Executive Desk:</strong> +1 (415) 890-3400<br>
+                  <strong>M&amp;A Desk:</strong> ma@nguyenadvisory.com
+                </div>
+              </div>
+
+              <div style="margin-bottom: 2rem;">
+                <div style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); font-weight: 700; margin-bottom: 0.5rem;">Hours of Operation</div>
+                <div style="color: var(--text-muted); font-size: 0.95rem;">
+                  Monday – Friday: 08:00 – 18:00 PST<br>
+                  Weekend Advisory by Appointment Only
+                </div>
+              </div>
+
+              <div style="border-top: 1px solid var(--border-color); padding-top: 1.5rem;">
+                <div style="font-size: 0.875rem; color: var(--text-muted); font-style: italic;">
+                  "Strict non-disclosure agreements are executed prior to all initial partner strategic briefings."
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="#home" class="logo" onclick="navigateTo('home')" style="color: #ffffff; margin-bottom: 1rem; display: inline-block;">
+            NGUYEN <span>STRATEGIC</span>
+          </a>
+          <p class="footer-text">
+            Institutional management consulting, cross-border M&amp;A advisory, and operational transformation led by Managing Partners Peter Nguyen and Phong Nguyen.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Navigation</h4>
+          <ul class="footer-links">
+            <li><a href="#home" onclick="navigateTo('home')">Home</a></li>
+            <li><a href="#about" onclick="navigateTo('about')">About Us</a></li>
+            <li><a href="#services" onclick="navigateTo('services')">Services &amp; Capabilities</a></li>
+            <li><a href="#case-studies" onclick="navigateTo('case-studies')">Case Studies</a></li>
+            <li><a href="#insights" onclick="navigateTo('insights')">Executive Insights</a></li>
+            <li><a href="#contact" onclick="navigateTo('contact')">Book Consultation</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Advisory Pillars</h4>
+          <ul class="footer-links">
+            <li><a href="#services" onclick="navigateTo('services')">Corporate Strategy</a></li>
+            <li><a href="#services" onclick="navigateTo('services')">Operational Excellence</a></li>
+            <li><a href="#services" onclick="navigateTo('services')">M&amp;A Advisory</a></li>
+            <li><a href="#services" onclick="navigateTo('services')">Digital Architecture</a></li>
+            <li><a href="#services" onclick="navigateTo('services')">Restructuring</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Executive Office</h4>
+          <p class="footer-text">
+            600 Montgomery St, Suite 3800<br>
+            San Francisco, CA 94111<br><br>
+            <strong>T:</strong> +1 (415) 890-3400<br>
+            <strong>E:</strong> contact@nguyenadvisory.com
+          </p>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>&copy; 2025 Nguyen Strategic Advisory LLC. All Rights Reserved.</div>
+        <div>Confidentiality &amp; Privacy Policy | Fiduciary Terms</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Inline Script for Routing and Mobile Menu Toggle -->
+  
+<script>(function(){
+try{document.documentElement.classList.add("aiwp-routed")}catch(e){}
+function qs(s,r){return (r||document).querySelector(s)}
+function qsa(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function norm(v){return String(v||"").replace(/^#/,"").replace(/^\/+/,"").toLowerCase()}
+function pageMatches(el,target){
+  if(!el)return false;
+  var id=norm(el.id),key=norm(el.getAttribute("data-page")||el.getAttribute("data-key")||"");
+  var t=norm(target);
+  return id===t||id==="page-"+t||key===t||id.replace(/^page-/,"")===t;
+}
+function showPage(raw){
+  var target=norm(raw)||"home";
+  if(target.indexOf("property/")===0)target=target;
+  var pages=qsa(".page,[data-page],[data-key]");
+  if(!pages.length)return;
+  var found=null;
+  for(var i=0;i<pages.length;i++){
+    if(pageMatches(pages[i],target)){found=pages[i];break;}
+  }
+  if(!found&&target==="home"){
+    found=qs("#home,#page-home,.page[data-page='home'],.page[data-key='home']")||pages[0];
+  }
+  pages.forEach(function(p){p.classList.remove("active","is-active");p.style.display="none";});
+  if(found){found.classList.add("active","is-active");found.style.display="block";}
+  try{document.documentElement.scrollTop=0;document.body.scrollTop=0;}catch(e){}
+}
+function fromHash(){showPage(location.hash||"#home")}
+document.addEventListener("click",function(e){
+  var a=e.target&&e.target.closest?e.target.closest("a[href], [data-nav]"):null;
+  if(!a)return;
+  var href=a.getAttribute("href")||"";
+  var nav=a.getAttribute("data-nav")||"";
+  var target="";
+  if(nav)target=nav;
+  else if(href.charAt(0)==="#")target=href.slice(1);
+  else return;
+  if(!target)return;
+  e.preventDefault();
+  try{history.pushState(null,"","#"+String(target).replace(/^#/,""))}catch(err){}
+  showPage(target);
+},true);
+window.addEventListener("hashchange",fromHash);
+fromHash();
+var burger=qs("[data-mobile-toggle],.nav-toggle,.burger");
+if(burger){burger.addEventListener("click",function(){document.body.classList.toggle("nav-open")});}
+})();</script></body>
+</html>

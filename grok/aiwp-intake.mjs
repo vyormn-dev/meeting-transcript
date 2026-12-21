@@ -41,6 +41,52 @@ function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
 }
 
+/** Google Meet names transcript Docs "Title - YYYY/MM/DD HH:MM TZ - Transcript". */
+export function parseMeetTranscriptTitle(name) {
+  const raw = String(name || "").trim();
+  if (!/transcript/i.test(raw)) return null;
+  const withoutSuffix = raw.replace(/\s*[-–—]\s*Transcript\s*$/i, "").trim();
+  const dated = withoutSuffix.match(/^(.*?)\s+[-–—]\s+\d{4}[/-]\d{1,2}[/-]\d{1,2}\b/);
+  const title = (dated ? dated[1] : withoutSuffix).trim();
+  return title || null;
+}
+
+export function isRecentDriveFile(file, lookbackMinutes, now = Date.now()) {
+  const stamp = file?.createdTime || file?.modifiedTime;
+  const createdAt = stamp ? new Date(stamp).getTime() : NaN;
+  if (!Number.isFinite(createdAt)) return false;
+  const windowMs = lookbackMinutes * 60_000;
+  return createdAt <= now + 60_000 && now - createdAt <= windowMs;
+}
+
+/**
+ * A new Drive transcript should create the client folder even when the Calendar
+ * event ended earlier (reused Meet link). Skip docs already copied, and skip
+ * events this tick already saved.
+ */
+export function driveWatchCalendarEventId({
+  calendarEventId,
+  sourceDocumentId,
+  alreadySaved,
+  meetingReady,
+  savedThisTick,
+}) {
+  if (!sourceDocumentId || alreadySaved) {
+    return { ingest: false, reason: alreadySaved ? "already_saved" : "no_doc" };
+  }
+  if (savedThisTick) {
+    return { ingest: false, reason: "saved_this_tick" };
+  }
+  if (meetingReady) {
+    return {
+      ingest: true,
+      calendarEventId: `${calendarEventId}:${sourceDocumentId}`,
+      reason: "rejoin",
+    };
+  }
+  return { ingest: true, calendarEventId, reason: "new" };
+}
+
 function filterEndedMeetEvents(events, { lookbackMinutes, agencyDomains, cfg }) {
   const lookbackMs = lookbackMinutes * 60_000;
   const now = Date.now();
@@ -332,8 +378,10 @@ async function processCandidate({
     return { skipped: true, reason: "already_processed", calendarEventId: candidate.calendarEventId };
   }
 
-  const conferences = await listConferenceRecords(auth, candidate.meetCode);
-  if (!conferences.length) {
+  const conferences = candidate.meetCode
+    ? await listConferenceRecords(auth, candidate.meetCode)
+    : [];
+  if (!conferences.length && !candidate.forcedSourceDocumentId) {
     // Soft wait — Meet conference records can lag a few minutes after hangup.
     if (!dryRun) {
       await sb.upsert(
@@ -354,14 +402,28 @@ async function processCandidate({
     return { skipped: false, failed: false, waiting: true, reason: "no_conference" };
   }
 
-  const transcript = dryRun
-    ? { transcriptReady: false, dryRun: true, conference: conferences[0] || null }
-    : await findReadyTranscriptAcrossConferences(auth, conferences, {
-        waitMs: cfg.transcriptWaitMs,
-        maxAttempts: cfg.transcriptMaxAttempts,
-        drive,
-        meetingTitle: candidate.title,
-      });
+  const transcript = candidate.forcedSourceDocumentId
+    ? {
+        transcriptReady: !dryRun,
+        dryRun,
+        conference: {
+          ...(conferences[0] || {}),
+          endTime: candidate.endedAt,
+          name: conferences[0]?.name || null,
+        },
+        transcriptResourceName: null,
+        sourceDocumentId: candidate.forcedSourceDocumentId,
+        exportUri: null,
+        viaDriveWatch: true,
+      }
+    : dryRun
+      ? { transcriptReady: false, dryRun: true, conference: conferences[0] || null }
+      : await findReadyTranscriptAcrossConferences(auth, conferences, {
+          waitMs: cfg.transcriptWaitMs,
+          maxAttempts: cfg.transcriptMaxAttempts,
+          drive,
+          meetingTitle: candidate.title,
+        });
 
   const conference = transcript.conference || conferences[0] || null;
 
@@ -608,6 +670,160 @@ async function processCandidate({
   };
 }
 
+async function savedSourceDocument(sb, sourceDocumentId) {
+  const rows = await sb.get(
+    "files",
+    `source_document_id=eq.${encodeURIComponent(sourceDocumentId)}&select=id&limit=1`,
+  );
+  return Array.isArray(rows) && rows.length > 0;
+}
+
+async function meetingReadyForCalendarEvent(sb, calendarEventId) {
+  const rows = await sb.get(
+    "meetings",
+    `calendar_event_id=eq.${encodeURIComponent(calendarEventId)}&select=id,status&limit=1`,
+  );
+  const row = Array.isArray(rows) ? rows[0] : null;
+  return Boolean(row && ["transcript_saved", "ready_for_brief"].includes(row.status));
+}
+
+async function findCalendarEventByTitle(calendar, title, lookbackDays) {
+  const now = new Date();
+  const timeMin = new Date(now.getTime() - lookbackDays * 24 * 60 * 60 * 1000).toISOString();
+  const timeMax = new Date(now.getTime() + 60 * 60 * 1000).toISOString();
+  const res = await calendar.events.list({
+    calendarId: "primary",
+    q: title,
+    timeMin,
+    timeMax,
+    singleEvents: true,
+    orderBy: "startTime",
+    maxResults: 20,
+  });
+  const want = title.trim().toLowerCase();
+  const matches = (res.data.items || []).filter((event) => {
+    const summary = String(event.summary || "").trim().toLowerCase();
+    return summary === want && extractMeetCode(event);
+  });
+  matches.sort((a, b) => {
+    const ta = new Date(a.start?.dateTime || a.start?.date || 0).getTime();
+    const tb = new Date(b.start?.dateTime || b.start?.date || 0).getTime();
+    return tb - ta;
+  });
+  return matches[0] || null;
+}
+
+/**
+ * New transcript Docs in Drive start the client folder even when Calendar
+ * still shows an older end time for the same Meet link.
+ */
+async function ingestRecentDriveTranscripts({
+  calendar,
+  drive,
+  sb,
+  cfg,
+  auth,
+  dryRun,
+  skipDesignTrigger,
+  savedEventIds,
+}) {
+  const lookbackMinutes = cfg.lookbackMinutes;
+  const since = new Date(Date.now() - lookbackMinutes * 60_000).toISOString();
+  const files = await driveSearch(
+    drive,
+    `mimeType='application/vnd.google-apps.document' and name contains 'Transcript' and trashed=false and createdTime > '${since}'`,
+    {
+      pageSize: 20,
+      fields: "files(id,name,createdTime,modifiedTime)",
+    },
+  );
+  const recent = files.filter((file) => isRecentDriveFile(file, lookbackMinutes));
+  console.log(`[intake] drive-watch: ${recent.length} new transcript doc(s)`);
+
+  const lookbackDays = Number(cfg.driveEventLookbackDays) || 30;
+  const results = [];
+  for (const file of recent) {
+    const title = parseMeetTranscriptTitle(file.name);
+    if (!title || !file.id) {
+      results.push({ skipped: true, reason: "unparsed_title", name: file.name || null });
+      continue;
+    }
+    const alreadySaved = await savedSourceDocument(sb, file.id);
+    const event = await findCalendarEventByTitle(calendar, title, lookbackDays);
+    if (!event) {
+      results.push({
+        skipped: true,
+        reason: "no_calendar_invite",
+        sourceDocumentId: file.id,
+        title,
+      });
+      continue;
+    }
+    const baseEventId = event.id;
+    const decision = driveWatchCalendarEventId({
+      calendarEventId: baseEventId,
+      sourceDocumentId: file.id,
+      alreadySaved,
+      meetingReady: await meetingReadyForCalendarEvent(sb, baseEventId),
+      savedThisTick: savedEventIds.has(baseEventId),
+    });
+    if (!decision.ingest) {
+      results.push({
+        skipped: true,
+        reason: decision.reason,
+        sourceDocumentId: file.id,
+        calendarEventId: baseEventId,
+      });
+      continue;
+    }
+
+    const endedAt = file.createdTime || file.modifiedTime || event.end?.dateTime || event.end?.date;
+    const candidate = {
+      calendarEventId: decision.calendarEventId,
+      title: event.summary || title,
+      startedAt: event.start?.dateTime || event.start?.date || endedAt,
+      endedAt,
+      meetCode: extractMeetCode(event),
+      hangoutLink: event.hangoutLink || null,
+      attendees: event.attendees || [],
+      agencyDomains: cfg.agencyEmailDomains,
+      supabaseUrl: cfg.supabaseUrl,
+      supabaseKey: cfg.supabaseKey,
+      driveRootFolderId: cfg.driveRootFolderId,
+      forcedSourceDocumentId: file.id,
+    };
+    console.log(
+      `[intake] drive-watch: ingest ${file.name} → ${decision.calendarEventId} (${decision.reason})`,
+    );
+    try {
+      const result = await processCandidate({
+        candidate,
+        cfg,
+        drive,
+        auth,
+        sb,
+        dryRun,
+        skipDesignTrigger,
+      });
+      results.push({
+        calendarEventId: decision.calendarEventId,
+        sourceDocumentId: file.id,
+        via: "drive-watch",
+        ...result,
+      });
+    } catch (e) {
+      results.push({
+        calendarEventId: decision.calendarEventId,
+        sourceDocumentId: file.id,
+        via: "drive-watch",
+        failed: true,
+        error: String(e?.message || e),
+      });
+    }
+  }
+  return results;
+}
+
 export async function runIntake(options = {}) {
   const cfg = loadRuntimeConfig();
   const dryRun = Boolean(options.dryRun);
@@ -628,11 +844,10 @@ export async function runIntake(options = {}) {
     cfg,
   });
 
-  if (!candidates.length) {
-    return { ok: true, processed: 0, message: "No ended Meet candidates in lookback window" };
-  }
-
   const results = [];
+  if (!candidates.length) {
+    console.log("[intake] no ended Meet candidates in lookback window");
+  }
   for (const candidate of candidates) {
     try {
       const result = await processCandidate({
@@ -654,12 +869,30 @@ export async function runIntake(options = {}) {
     }
   }
 
+  const savedEventIds = new Set(results.filter((row) => row.ok).map((row) => row.calendarEventId));
+  const driveResults = await ingestRecentDriveTranscripts({
+    calendar,
+    drive,
+    sb,
+    cfg,
+    auth,
+    dryRun,
+    skipDesignTrigger,
+    savedEventIds,
+  });
+  results.push(...driveResults);
+
   return {
     ok: true,
     processed: results.filter((r) => r.ok).length,
     candidates: candidates.length,
+    driveTranscripts: driveResults.length,
     dryRun,
     results,
+    message:
+      !candidates.length && !driveResults.some((row) => row.ok)
+        ? "No ended Meet candidates in lookback window"
+        : undefined,
   };
 }
 

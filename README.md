@@ -16,7 +16,8 @@ Automation that, **after a Google Meet ends**:
 ```text
 Google Meet ends
     → Grok server / cron → grok/aiwp-intake.mjs
-    → Calendar + Meet API (conference record → transcript Doc)
+    → Calendar + Meet API, and new transcript Docs already in Drive
+      (including a reused Meet link whose Calendar end time is older)
     → Resolve client email (exclude agency domains)
     → Supabase client lookup
     → Create Drive tree once  OR  reuse drive_folder_id

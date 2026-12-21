@@ -663,6 +663,98 @@ async function sendToFigma(cfg, design) {
   return figmaExport;
 }
 
+function cursorModelForProvider(provider) {
+  if (provider === "openai") return "cursor-gpt";
+  if (provider === "gemini") return "cursor-gemini";
+  return "cursor-claude";
+}
+
+function personalModelForProvider(cfg, provider) {
+  if (provider === "openai") return cfg.openaiModel;
+  if (provider === "gemini") return cfg.geminiModel;
+  return cfg.anthropicModel;
+}
+
+async function postDashboardRunningCallback(cfg, ctx, slot) {
+  if (!cfg.hmacSecret) throw new Error("N8N_WEBHOOK_HMAC_SECRET missing");
+  if (!cfg.appBaseUrl && !ctx.appBaseUrl) throw new Error("APP_BASE_URL missing");
+
+  const eventId = uuidv4();
+  const timestamp = new Date().toISOString();
+  const provider = slot.provider;
+  const aiBackend = slot.aiBackend;
+  const envelope = {
+    event_id: eventId,
+    event_type: "design.concept.from_client_drive_transcript",
+    schema_version: "1.0.0",
+    client_id: null,
+    project_id: null,
+    correlation_id: eventId,
+    idempotency_key: `aiwp53:${ctx.transcriptFileId}:queued:${provider}:${aiBackend}`,
+    timestamp,
+    status: "running",
+    n8n_execution_id: `grok-${eventId}`,
+    result: {
+      design_concept_id: null,
+      create_if_missing: true,
+      force_new_version: false,
+      meeting_id: ctx.meetingId,
+      client_email: ctx.clientEmail,
+      provider,
+      provider_label: PROVIDER_LABELS[provider] || provider,
+      model: slot.model,
+      ai_backend: aiBackend,
+      drive_client_folder_id: ctx.clientFolderId,
+      drive_transcript_file_id: ctx.transcriptFileId,
+      drive_transcript_file_name: ctx.transcriptFileName,
+      title: "Website design concept",
+      summary: "Design generation started for this client mail.",
+    },
+  };
+
+  const signed = signCallback(cfg.hmacSecret, timestamp, envelope);
+  const base = (ctx.appBaseUrl || cfg.appBaseUrl).replace(/\/$/, "");
+  const res = await fetch(`${base}/api/webhooks/n8n/callback`, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "x-aiwp-timestamp": signed.timestamp,
+      "x-aiwp-correlation-id": envelope.correlation_id,
+      "x-aiwp-signature": signed.signature,
+      "ngrok-skip-browser-warning": "true",
+    },
+    body: signed.rawBody,
+  });
+  const text = await res.text();
+  if (!res.ok) {
+    throw new Error(`Dashboard start callback ${res.status}: ${text.slice(0, 500)}`);
+  }
+  return { ok: true, status: res.status, eventId };
+}
+
+async function notifyDashboardDesignStarted(cfg, ctx, slots) {
+  const results = [];
+  for (const slot of slots) {
+    try {
+      results.push({
+        ...slot,
+        ...(await postDashboardRunningCallback(cfg, ctx, slot)),
+      });
+    } catch (err) {
+      console.warn(
+        `[design] start callback skipped for ${slot.provider}/${slot.aiBackend}:`,
+        String(err?.message || err).slice(0, 240),
+      );
+      results.push({
+        ...slot,
+        ok: false,
+        error: err instanceof Error ? err.message : String(err),
+      });
+    }
+  }
+  return results;
+}
+
 async function postDashboardCallback(cfg, ctx, design) {
   if (!cfg.hmacSecret) throw new Error("N8N_WEBHOOK_HMAC_SECRET missing");
   if (!cfg.appBaseUrl && !ctx.appBaseUrl) throw new Error("APP_BASE_URL missing");
@@ -1059,6 +1151,25 @@ export async function runDesign(body, options = {}) {
       runPersonalApi,
       personalApiProviders: personalProviders,
     });
+    const startSlots = [
+      ...providers.map((provider) => ({
+        provider,
+        aiBackend: "cursor",
+        model: cursorModelForProvider(provider),
+      })),
+      ...(runPersonalApi
+        ? personalProviders.map((provider) => ({
+            provider,
+            aiBackend: "api",
+            model: personalModelForProvider(cfg, provider),
+          }))
+        : []),
+    ];
+    const startNotify = await notifyDashboardDesignStarted(
+      cfg,
+      validated,
+      startSlots,
+    );
     const { wakeDesignAutomation } = await import("./lib/wake-automation.mjs");
     const wakeBody = {
       event: "aiwp.design_job_queued",
@@ -1098,6 +1209,7 @@ export async function runDesign(body, options = {}) {
       runPersonalApi,
       personalApiProviders: personalProviders,
       localPersonalApi,
+      startNotify,
       wake,
       message: wake.ok
         ? `Design job queued and Cursor Automation woken (Grok Designs${personalNote}).`

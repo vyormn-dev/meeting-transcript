@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taha Grocery — Fresh groceries, delivered</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--b:#0a0a0a;--w:#fff;--g1:#f2f2f2;--g2:#8a8a8a;--hd:'Manrope',system-ui,sans-serif;--bd:'Inter',system-ui,sans-serif;--ease:cubic-bezier(.7,0,.2,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font:400 16px/1.6 var(--bd);color:var(--b);background:#fff;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+ul{list-style:none}
+h1,h2,h3,h4{font-family:var(--hd);letter-spacing:-.03em;line-height:1.05;font-weight:800}
+.wrap{max-width:1280px;margin:0 auto;padding:0 20px}
+.page{display:none}.page.active{display:block;animation:pg .6s ease both}
+@keyframes pg{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* NAV */
+.nav{position:sticky;top:0;z-index:60;background:#fff;border-bottom:1px solid #e6e6e6}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
+.logo{font:800 20px var(--hd);letter-spacing:-.04em;display:flex;align-items:center;gap:8px}
+.logo i{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#0a0a0a;color:#fff;font-style:normal;font-size:14px}
+.nav-links{display:none;gap:26px;font-weight:500;font-size:15px}
+.nav-links a{position:relative;padding:6px 0}
+.nav-links a:after{content:"";position:absolute;left:0;bottom:0;height:2px;width:100%;background:#0a0a0a;transform:scaleX(0);transform-origin:left;transition:transform .35s var(--ease)}
+.nav-links a:hover:after,.nav-links a.on:after{transform:scaleX(1)}
+.nav-r{display:flex;align-items:center;gap:8px}
+.cartbtn{position:relative;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#0a0a0a;color:#fff;transition:transform .3s}
+.cartbtn:hover{transform:scale(1.06)}
+.cartbtn svg,.burger svg{width:22px;height:22px}
+.badge{position:absolute;top:-4px;right:-4px;min-width:21px;height:21px;border-radius:99px;background:#fff;color:#0a0a0a;border:2px solid #0a0a0a;font:700 11px/17px var(--bd);text-align:center;padding:0 4px}
+.badge.bump{animation:bump .5s}
+@keyframes bump{40%{transform:scale(1.5)}}
+.burger{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;border:1px solid #d9d9d9}
+.mm{position:absolute;left:0;right:0;top:64px;background:#fff;border-bottom:1px solid #e6e6e6;max-height:0;overflow:hidden;transition:max-height .5s var(--ease)}
+.menu-open .mm{max-height:480px}
+.mm a{display:block;padding:15px 20px;font:700 20px var(--hd);border-top:1px solid #efefef}
+
+/* SEARCH */
+.sbar{background:#0a0a0a;padding:14px 0}
+.sbar form{display:flex;gap:8px;background:#fff;border-radius:99px;padding:5px;max-width:880px;margin:0 auto;align-items:center}
+.sbar svg{width:20px;height:20px;margin-left:14px;flex:none;color:#8a8a8a}
+.sbar input{flex:1;min-width:0;border:0;outline:0;background:none;height:46px;padding:0 8px;font-size:16px}
+.sbar button{background:#0a0a0a;color:#fff;height:46px;padding:0 22px;border-radius:99px;font-weight:600;transition:background .3s}
+.sbar button:hover{background:#333}
+.cart-page .sbar{display:none}
+
+/* SECTIONS */
+.sec{--line:#e6e6e6;--card:#fff;--mut:#6b6b6b;--bb:#0a0a0a;--bf:#fff;padding:72px 0;background:#fff;color:#0a0a0a}
+.dark{--line:#2a2a2a;--card:#111;--mut:#9c9c9c;--bb:#fff;--bf:#0a0a0a;background:#0a0a0a;color:#fff}
+.sh{display:flex;flex-direction:column;gap:18px;margin-bottom:36px}
+.tag{font:600 13px var(--bd);letter-spacing:.14em;text-transform:uppercase;color:var(--mut);display:block;margin-bottom:14px}
+.sh h2{font-size:clamp(44px,9vw,96px)}
+.sh p{color:var(--mut);max-width:460px;margin-top:14px}
+.va{font-weight:600;border-bottom:2px solid currentColor;align-self:flex-start;padding-bottom:2px;transition:letter-spacing .3s}
+.va:hover{letter-spacing:.04em}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;transition:transform .4s var(--ease),box-shadow .4s}
+.pcard:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(0,0,0,.18)}
+.pimg{aspect-ratio:1/1;overflow:hidden;background:#e9e9e9;display:block}
+.pimg img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease)}
+.pcard:hover .pimg img{transform:scale(1.08)}
+.pinfo{padding:14px;display:flex;flex-direction:column;flex:1}
+.unit{font-size:13px;color:var(--mut)}
+.pinfo h3{font-size:17px;line-height:1.2;letter-spacing:-.02em;margin:4px 0 14px;font-weight:700}
+.prow{margin-top:auto;display:flex;flex-direction:column;gap:10px}
+.price{font:800 20px var(--hd);letter-spacing:-.02em}
+.add{background:var(--bb);color:var(--bf);border-radius:99px;padding:11px 14px;font-size:14px;font-weight:600;transition:transform .2s,opacity .3s;border:1px solid var(--bb)}
+.add:hover{opacity:.85}
+.add:active{transform:scale(.96)}
+.dark .add:hover{opacity:.9}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:54px;padding:0 28px;border-radius:99px;font-weight:600;background:#fff;color:#0a0a0a;border:1px solid #fff;transition:transform .3s var(--ease),background .3s,color .3s}
+.btn:hover{transform:translateY(-3px)}
+.btn.blk{background:#0a0a0a;color:#fff;border-color:#0a0a0a}
+.btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.6)}
+.btn.ghost:hover{background:#fff;color:#0a0a0a}
+.btn.out{background:transparent;color:#0a0a0a;border-color:#0a0a0a}
+.btn.out:hover{background:#0a0a0a;color:#fff}
+
+/* HERO */
+.hero{position:relative;min-height:calc(100svh - 130px);min-height:560px;display:flex;align-items:flex-end;color:#fff;background:#0a0a0a;overflow:hidden}
+.hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.7}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.85))}
+.hero .wrap{position:relative;z-index:2;padding-top:80px;padding-bottom:48px;width:100%}
+.hero h1{font-size:clamp(52px,13vw,168px);max-width:12ch}
+.hero p{max-width:480px;margin:22px 0 28px;font-size:18px;color:#e3e3e3}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:12px}
+.hstats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:44px;border-top:1px solid rgba(255,255,255,.3);padding-top:20px}
+.hstats b{display:block;font:800 clamp(24px,6vw,44px) var(--hd);letter-spacing:-.03em}
+.hstats span{font-size:13px;color:#cfcfcf}
+
+/* CATEGORIES */
+.cats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.cat{position:relative;aspect-ratio:4/5;border-radius:18px;overflow:hidden;color:#fff;display:flex;align-items:flex-end;background:#222}
+.cat img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .9s var(--ease)}
+.cat:hover img{transform:scale(1.08)}
+.cat:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.8))}
+.cat span{position:relative;z-index:2;padding:16px;font:800 20px var(--hd);letter-spacing:-.02em;display:flex;justify-content:space-between;width:100%}
+
+/* FEATURES */
+.feats{display:grid;gap:0;border-top:1px solid var(--line)}
+.feat{display:grid;grid-template-columns:56px 1fr;gap:8px;padding:26px 0;border-bottom:1px solid var(--line)}
+.feat em{font:700 14px var(--bd);font-style:normal;color:var(--mut);padding-top:6px}
+.feat h3{font-size:26px;margin-bottom:8px}
+.feat p{color:var(--mut);max-width:520px}
+
+/* SPLIT */
+.split{display:grid;gap:28px;align-items:center}
+.split .im{border-radius:22px;overflow:hidden;aspect-ratio:4/3;background:#222}
+.split .im img{width:100%;height:100%;object-fit:cover}
+.split h2{font-size:clamp(38px,7vw,76px);margin-bottom:18px}
+.split p{color:var(--mut);margin-bottom:24px;max-width:520px}
+
+/* PAGE HEAD */
+.ph{padding:64px 0 48px}
+.ph h1{font-size:clamp(52px,12vw,150px)}
+.ph p{color:var(--mut);max-width:520px;margin-top:18px;font-size:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px}
+.chip{border:1px solid var(--line);border-radius:99px;padding:9px 18px;font-size:14px;font-weight:500;transition:background .3s,color .3s}
+.chip:hover,.chip.on{background:#0a0a0a;color:#fff;border-color:#0a0a0a}
+
+/* DETAIL */
+.crumb{font-size:14px;color:#6b6b6b;margin-bottom:24px}
+.crumb a{text-decoration:underline}
+.det{display:grid;gap:28px}
+.det .im{border-radius:22px;overflow:hidden;aspect-ratio:1/1;background:#e9e9e9}
+.det .im img{width:100%;height:100%;object-fit:cover}
+.det h1{font-size:clamp(40px,8vw,80px);margin:8px 0 14px}
+.det .price{font-size:34px;margin:14px 0}
+.det .lead{color:#555;max-width:520px;margin-bottom:22px}
+.spec{border-top:1px solid #e6e6e6;margin:26px 0}
+.spec li{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid #e6e6e6;font-size:15px}
+.spec li span{color:#6b6b6b}
+.det .btn{width:100%}
+
+/* CART */
+.crow{display:grid;grid-template-columns:84px 1fr auto;gap:14px;align-items:center;padding:18px 0;border-bottom:1px solid #e6e6e6}
+.crow img{width:84px;height:84px;object-fit:cover;border-radius:14px}
+.crow h3{font-size:18px;margin-bottom:4px}
+.crow small{color:#6b6b6b}
+.sum{background:#0a0a0a;color:#fff;border-radius:22px;padding:26px;margin-top:28px}
+.sum div{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #2a2a2a;color:#cfcfcf}
+.sum div.t{color:#fff;font:800 24px var(--hd);border:0;padding-top:18px}
+.sum .btn{width:100%;margin-top:14px}
+
+/* FORM */
+.form{display:grid;gap:14px}
+.form label{font-size:14px;font-weight:600;display:grid;gap:6px}
+.form input,.form textarea,.form select{width:100%;border:1px solid #cfcfcf;border-radius:14px;padding:14px 16px;font:inherit;background:#fff;outline:0}
+.form input:focus,.form textarea:focus,.form select:focus{border-color:#0a0a0a}
+.form textarea{min-height:130px;resize:vertical}
+.info{display:grid;gap:22px}
+.info h3{font-size:22px;margin-bottom:6px}
+.info p{color:#6b6b6b}
+.slots{display:grid;gap:12px}
+.slot{border:1px solid var(--line);border-radius:18px;padding:22px;background:var(--card)}
+.slot h3{font-size:24px;margin:6px 0}
+.slot p{color:var(--mut);font-size:15px}
+
+/* FOOTER */
+footer{background:#0a0a0a;color:#fff;padding:64px 0 28px}
+.fbig{font:800 clamp(52px,14vw,190px)/.95 var(--hd);letter-spacing:-.05em;margin-bottom:44px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:28px;border-top:1px solid #2a2a2a;padding-top:32px}
+.fgrid h4{font:600 13px var(--bd);letter-spacing:.14em;text-transform:uppercase;color:#9c9c9c;margin-bottom:14px}
+.fgrid li{margin-bottom:9px}
+.fgrid a:hover{text-decoration:underline}
+.fgrid .full{grid-column:1/-1}
+.fcopy{margin-top:36px;color:#8a8a8a;font-size:13px;display:flex;flex-direction:column;gap:6px}
+
+/* BREAKPOINTS */
+@media(min-width:640px){
+.wrap{padding:0 32px}
+.grid{grid-template-columns:repeat(3,1fr);gap:18px}
+.cats{grid-template-columns:repeat(4,1fr);gap:16px}
+.prow{flex-direction:row;align-items:center;justify-content:space-between}
+.sh{flex-direction:row;align-items:flex-end;justify-content:space-between}
+.slots{grid-template-columns:repeat(3,1fr)}
+.fgrid{grid-template-columns:repeat(4,1fr)}
+.fgrid .full{grid-column:auto}
+.fcopy{flex-direction:row;justify-content:space-between}
+.det .btn{width:auto;min-width:280px}
+}
+@media(min-width:960px){
+.nav-links{display:flex}
+.burger{display:none}
+.mm{display:none}
+.sec{padding:120px 0}
+.grid.g4{grid-template-columns:repeat(4,1fr)}
+.pinfo{padding:18px}
+.feats{grid-template-columns:repeat(3,1fr);border-top:0;gap:32px}
+.feat{display:block;border:1px solid var(--line);border-radius:22px;padding:30px;min-height:280px}
+.feat em{display:block;margin-bottom:60px}
+.split{grid-template-columns:1fr 1fr;gap:72px}
+.split.rev .im{order:2}
+.det{grid-template-columns:1.1fr 1fr;gap:64px;align-items:start}
+.cartgrid{display:grid;grid-template-columns:1.5fr 1fr;gap:48px;align-items:start}
+.cartgrid .sum{margin-top:0;position:sticky;top:90px}
+.cols2{display:grid;grid-template-columns:1.2fr 1fr;gap:72px}
+}
+</style>
+<style id="aiwp-page-fallback">.page{display:none!important}.page.active,.page.is-active{display:block!important}html:not(.aiwp-routed) #home,html:not(.aiwp-routed) #page-home{display:block!important}</style></head>
+<body><div data-aiwp-figma-title="tahasheikh682@gmail.com · Claude · claude-sonnet-5-5" style="font:600 14px/1.4 system-ui,sans-serif;padding:10px 16px;background:#111827;color:#f8fafc;border-bottom:3px solid #38bdf8">tahasheikh682@gmail.com · Claude · claude-sonnet-5-5</div>
+
+<header class="nav">
+<div class="wrap">
+<a href="#" class="logo" data-go="home"><i>T</i>Taha Grocery</a>
+<nav class="nav-links">
+<a href="#" data-go="home" class="on">Home</a>
+<a href="#" data-go="shop">Shop</a>
+<a href="#" data-go="delivery">Delivery</a>
+<a href="#" data-go="about">About</a>
+<a href="#" data-go="contact">Contact</a>
+</nav>
+<div class="nav-r">
+<a href="#" class="cartbtn" data-go="cart" aria-label="Cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6 5 3H2"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg><span class="badge" id="cnt">3</span></a>
+<button class="burger" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</div>
+</div>
+<div class="mm">
+<a href="#" data-go="home">Home</a>
+<a href="#" data-go="shop">Shop</a>
+<a href="#" data-go="delivery">Delivery</a>
+<a href="#" data-go="about">About</a>
+<a href="#" data-go="contact">Contact</a>
+<a href="#" data-go="cart">Cart</a>
+</div>
+</header>
+
+<div class="sbar">
+<div class="wrap">
+<form id="sf">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+<input type="search" placeholder="Search fruit, bread, dairy…" aria-label="Search groceries">
+<button type="submit">Search</button>
+</form>
+</div>
+</div>
+
+<main>
+
+<!-- HOME -->
+<section class="page active" id="home">
+<div class="hero">
+<img src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1800&q=80" alt="Fresh produce at a grocery market">
+<div class="wrap">
+<h1>Fresh groceries, delivered.</h1>
+<p>Handpicked produce, bakery and dairy from local growers — at your door in as little as two hours.</p>
+<div class="ctas">
+<a href="#" class="btn" data-go="shop">Shop now</a>
+<a href="#" class="btn ghost" data-go="delivery">Delivery times</a>
+</div>
+<div class="hstats">
+<div><b>2 hrs</b><span>Same-day delivery</span></div>
+<div><b>400+</b><span>Fresh products</span></div>
+<div><b>100%</b><span>Freshness promise</span></div>
+</div>
+</div>
+</div>
+
+<div class="sec">
+<div class="wrap">
+<div class="sh">
+<div><span class="tag">Browse</span><h2>Aisles</h2></div>
+<a href="#" class="va" data-go="shop">See everything</a>
+</div>
+<div class="cats">
+<a href="#" class="cat" data-go="shop"><img src="https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=700&q=80" alt="Fresh fruit" loading="lazy"><span>Fruit <b>→</b></span></a>
+<a href="#" class="cat" data-go="shop"><img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=700&q=80" alt="Vegetables" loading="lazy"><span>Vegetables <b>→</b></span></a>
+<a href="#" class="cat" data-go="shop"><img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=700&q=80" alt="Bakery" loading="lazy"><span>Bakery <b>→</b></span></a>
+<a href="#" class="cat" data-go="shop"><img src="https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=700&q=80" alt="Dairy" loading="lazy"><span>Dairy <b>→</b></span></a>
+</div>
+</div>
+</div>
+
+<div class="sec dark">
+<div class="wrap">
+<div class="sh">
+<div><span class="tag">This week</span><h2>Fresh picks</h2></div>
+<a href="#" class="va" data-go="shop">View all products</a>
+</div>
+<div class="grid">
+<article class="pcard"><a href="#" class="pimg" data-go="p1"><img src="https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=600&q=80" alt="Hass avocados" loading="lazy"></a><div class="pinfo"><span class="unit">Pack of 4</span><h3>Hass Avocados</h3><div class="prow"><span class="price">$5.99</span><button class="add">Add to cart</button></div></div></article>
+<article class="pcard"><a href="#" class="pimg" data-go="p2"><img src="https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=600&q=80" alt="Vine tomatoes" loading="lazy"></a><div class="pinfo"><span class="unit">500 g</span><h3>Vine Tomatoes</h3><div class="prow"><span class="price">$3.49</span><button class="add">Add to cart</button></div></div></article>
+<article class="pcard"><a href="#" class="pimg" data-go="p3"><img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=600&q=80" alt="Sourdough loaf" loading="lazy"></a><div class="pinfo"><span class="unit">800 g loaf</span><h3>Sourdough Loaf</h3><div class="prow"><span class="price">$6.50</span><button class="add">Add to cart</button></div></div></article>
+</div>
+</div>
+</div>
+
+<div class="sec">
+<div class="wrap">
+<div class="sh"><div><span class="tag">Why Taha</span><h2>Better basics</h2></div></div>
+<div class="feats">
+<div class="feat"><em>01</em><div><h3>Picked this morning</h3><p>We source daily from regional farms and bakeries, so what reaches you is at its peak.</p></div></div>
+<div class="feat"><em>02</em><div><h3>Delivered in 2 hours</h3><p>Choose a slot that suits you. Cold-chain bags keep everything crisp and chilled.</p></div></div>
+<div class="feat"><em>03</em><div><h3>Not happy? We refund.</h3><p>If anything isn’t perfect, tell us within 24 hours and we’ll make it right.</p></div></div>
+</div>
+</div>
+</div>
+
+<div class="sec dark">
+<div class="wrap split">
+<div class="im"><img src="https://images.unsplash.com/photo-1488459716781-31db52582fe9?auto=format&fit=crop&w=1100&q=80" alt="Local market produce stall" loading="lazy"></div>
+<div>
+<span class="tag">Our story</span>
+<h2>A neighbourhood grocer, online.</h2>
+<p>Taha Grocery started as a family-run shop. Today we bring the same care for quality and the same friendly faces to your kitchen.</p>
+<a href="#" class="btn" data-go="about">About us</a>
+</div>
+</div>
+</div>
+</section>
+
+<!-- SHOP -->
+<section class="page" id="shop">
+<div class="sec dark ph" style="padding-bottom:48px">
+<div class="wrap"><span class="tag">Shop</span><h1>All groceries</h1><p>Fresh, seasonal and sourced close to home. Add to your cart and choose a delivery slot at checkout.</p></div>
+</div>
+<div class="sec" style="padding-top:48px">
+<div class="wrap">
+<div class="chips">
+<a href="#" class="chip on" data-go="shop">All</a>
+<a href="#" class="chip" data-go="shop">Fruit</a>
+<a href="#" class="chip" data-go="shop">Vegetables</a>
+<a href="#" class="chip" data-go="shop">Bakery</a>
+<a href="#" class="chip" data-go="shop">Dairy &amp; eggs</a>
+</div>
+<div class="grid">
+<article class="pcard"><a href="#" class="pimg" data-go="p1"><img src="https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=600&q=80" alt="Hass avocados" loading="lazy"></a><div class="pinfo"><span class="unit">Pack of 4</span><h3>Hass Avocados</h3><div class="prow"><span class="price">$5.99</span><button class="add">Add to cart</button></div></div></article>
+<article class="pcard"><a href="#" class="pimg" data-go="p2"><img src="https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=600&q=80" alt="Vine tomatoes" loading="lazy"></a><div class="pinfo"><span class="unit">500 g</span><h3>Vine Tomatoes</h3><div class="prow"><span class="price">$3.49</span><button class="add">Add to cart</button></div></div></article>
+<article class="pcard"><a href="#" class="pimg" data-go="p3"><img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=600&q=80" alt="Sourdough loaf" loading="lazy"></a><div class="pinfo"><span class="unit">800 g loaf</span><h3>Sourdough Loaf</h3><div class="prow"><span class="price">$6.50</span><button class="add">Add to cart</button></div></div></article>
+<article class="pcard"><a href="#" class="pimg" data-go="p4"><img src="https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=600&q=80" alt="Whole milk" loading="lazy"></a><div class="pinfo"><span class="unit">2 L bottle</span><h3>Fresh Whole Milk</h3><div class="prow"><span class="price">$3.99</span><button class="add">Add to cart</button></div></div></article>
+<article class="pcard"><a href="#" class="pimg" data-go="p5"><img src="https://images.unsplash.com/photo-1464965911861-746a04b4bca6?auto=format&fit=crop&w=600&q=80" alt="Strawberries" loading="lazy"></a><div class="pinfo"><span class="unit">400 g punnet</span><h3>Sweet Strawberries</h3><div class="prow"><span class="price">$4.75</span><button class="add">Add to cart</button></div></div></article>
+<article class="pcard"><a href="#" class="pimg" data-go="p6"><img src="https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?auto=format&fit=crop&w=600&q=80" alt="Free-range eggs" loading="lazy"></a><div class="pinfo"><span class="unit">Dozen</span><h3>Free-range Eggs</h3><div class="prow"><span class="price">$5.25</span><button class="add">Add to cart</button></div></div></article>
+</div>
+</div>
+</div>
+</section>
+
+<!-- PRODUCT 1 -->
+<section class="page" id="p1">
+<div class="sec"><div class="wrap">
+<p class="crumb"><a href="#" data-go="home">Home</a> / <a href="#" data-go="shop">Shop</a> / Hass Avocados</p>
+<div class="det">
+<div class="im"><img src="https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=1200&q=80" alt="Hass avocados"></div>
+<div>
+<span class="tag">Fruit</span>
+<h1>Hass Avocados</h1>
+<p class="lead">Creamy, nutty and ripe-and-ready. Four medium avocados, perfect for toast, salads and guacamole.</p>
+<div class="price">$5.99</div>
+<button class="btn blk add">Add to cart</button>
+<ul class="spec"><li><span>Pack</span>4 avocados</li><li><span>Origin</span>Mexico &amp; Spain</li><li><span>Ripeness</span>Ready to eat in 1–2 days</li></ul>
+<a href="#" class="va" data-go="shop">← Back to shop</a>
+</div>
+</div>
+</div></div>
+</section>
+
+<!-- PRODUCT 2 -->
+<section class="page" id="p2">
+<div class="sec"><div class="wrap">
+<p class="crumb"><a href="#" data-go="home">Home</a> / <a href="#" data-go="shop">Shop</a> / Vine Tomatoes</p>
+<div class="det">
+<div class="im"><img src="https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=1200&q=80" alt="Vine tomatoes"></div>
+<div>
+<span class="tag">Vegetables</span>
+<h1>Vine Tomatoes</h1>
+<p class="lead">Sun-ripened on the vine for deep, sweet flavour. Slice into salads or roast with olive oil.</p>
+<div class="price">$3.49</div>
+<button class="btn blk add">Add to cart</button>
+<ul class="spec"><li><span>Weight</span>500 g</li><li><span>Origin</span>Local greenhouse</li><li><span>Storage</span>Room temperature</li></ul>
+<a href="#" class="va" data-go="shop">← Back to shop</a>
+</div>
+</div>
+</div></div>
+</section>
+
+<!-- PRODUCT 3 -->
+<section class="page" id="p3">
+<div class="sec"><div class="wrap">
+<p class="crumb"><a href="#" data-go="home">Home</a> / <a href="#" data-go="shop">Shop</a> / Sourdough Loaf</p>
+<div class="det">
+<div class="im"><img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1200&q=80" alt="Sourdough loaf"></div>
+<div>
+<span class="tag">Bakery</span>
+<h1>Sourdough Loaf</h1>
+<p class="lead">Slow-fermented for 24 hours and baked this morning. Crackling crust, soft open crumb.</p>
+<div class="price">$6.50</div>
+<button class="btn blk add">Add to cart</button>
+<ul class="spec"><li><span>Weight</span>800 g</li><li><span>Baked</span>Daily, 5 am</li><li><span>Ingredients</span>Flour, water, salt, starter</li></ul>
+<a href="#" class="va" data-go="shop">← Back to shop</a>
+</div>
+</div>
+</div></div>
+</section>
+
+<!-- PRODUCT 4 -->
+<section class="page" id="p4">
+<div class="sec"><div class="wrap">
+<p class="crumb"><a href="#" data-go="home">Home</a> / <a href="#" data-go="shop">Shop</a> / Fresh Whole Milk</p>
+<div class="det">
+<div class="im"><img src="https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=1200&q=80" alt="Fresh whole milk"></div>
+<div>
+<span class="tag">Dairy</span>
+<h1>Fresh Whole Milk</h1>
+<p class="lead">Pasteurised whole milk from pasture-fed cows at a nearby dairy. Rich, clean and creamy.</p>
+<div class="price">$3.99</div>
+<button class="btn blk add">Add to cart</button>
+<ul class="spec"><li><span>Size</span>2 litres</li><li><span>Origin</span>Regional dairy</li><li><span>Storage</span>Keep refrigerated</li></ul>
+<a href="#" class="va" data-go="shop">← Back to shop</a>
+</div>
+</div>
+</div></div>
+</section>
+
+<!-- PRODUCT 5 -->
+<section class="page" id="p5">
+<div class="sec"><div class="wrap">
+<p class="crumb"><a href="#" data-go="home">Home</a> / <a href="#" data-go="shop">Shop</a> / Sweet Strawberries</p>
+<div class="det">
+<div class="im"><img src="https://images.unsplash.com/photo-1464965911861-746a04b4bca6?auto=format&fit=crop&w=1200&q=80" alt="Sweet strawberries"></div>
+<div>
+<span class="tag">Fruit</span>
+<h1>Sweet Strawberries</h1>
+<p class="lead">Juicy, fragrant berries picked at full ripeness. Delicious on their own or with cream.</p>
+<div class="price">$4.75</div>
+<button class="btn blk add">Add to cart</button>
+<ul class="spec"><li><span>Weight</span>400 g punnet</li><li><span>Origin</span>Local farm</li><li><span>Storage</span>Refrigerate, eat within 3 days</li></ul>
+<a href="#" class="va" data-go="shop">← Back to shop</a>
+</div>
+</div>
+</div></div>
+</section>
+
+<!-- PRODUCT 6 -->
+<section class="page" id="p6">
+<div class="sec"><div class="wrap">
+<p class="crumb"><a href="#" data-go="home">Home</a> / <a href="#" data-go="shop">Shop</a> / Free-range Eggs</p>
+<div class="det">
+<div class="im"><img src="https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?auto=format&fit=crop&w=1200&q=80" alt="Free-range eggs"></div>
+<div>
+<span class="tag">Dairy &amp; eggs</span>
+<h1>Free-range Eggs</h1>
+<p class="lead">Laid by happy, free-roaming hens. Golden yolks and rich flavour for any breakfast.</p>
+<div class="price">$5.25</div>
+<button class="btn blk add">Add to cart</button>
+<ul class="spec"><li><span>Pack</span>12 large eggs</li><li><span>Farm</span>Family-run, free-range</li><li><span>Storage</span>Cool, dry place</li></ul>
+<a href="#" class="va" data-go="shop">← Back to shop</a>
+</div>
+</div>
+</div></div>
+</section>
+
+<!-- DELIVERY -->
+<section class="page" id="delivery">
+<div class="sec dark ph" style="padding-bottom:56px">
+<div class="wrap"><span class="tag">Delivery</span><h1>At your door, fast.</h1><p>Pick the slot that fits your day. Free delivery on orders over $40.</p></div>
+</div>
+<div class="sec">
+<div class="wrap">
+<div class="slots">
+<div class="slot"><span class="tag">Express</span><h3>Within 2 hours</h3><p>Order before 6 pm. Delivery fee $6.</p></div>
+<div class="slot"><span class="tag">Scheduled</span><h3>Choose a time</h3><p>Pick a 2-hour window from 8 am to 9 pm. Fee $3.</p></div>
+<div class="slot"><span class="tag">Free</span><h3>Orders over $40</h3><p>Next-day morning delivery at no cost.</p></div>
+</div>
+</div>
+</div>
+<div class="sec dark">
+<div class="wrap split rev">
+<div class="im"><img src="https://images.unsplash.com/photo-1578916171728-46686eac8d58?auto=format&fit=crop&w=1100&q=80" alt="Grocery shelves being stocked" loading="lazy"></div>
+<div>
+<span class="tag">Cold chain</span>
+<h2>Fresh all the way.</h2>
+<p>Chilled and frozen items travel in insulated bags, so your dairy stays cold and your produce stays crisp until you open the door.</p>
+<a href="#" class="btn" data-go="shop">Start shopping</a>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ABOUT -->
+<section class="page" id="about">
+<div class="sec dark ph" style="padding-bottom:56px">
+<div class="wrap"><span class="tag">About</span><h1>Good food, close to home.</h1><p>Taha Grocery connects neighbourhoods with the best local growers and bakers.</p></div>
+</div>
+<div class="sec">
+<div class="wrap split">
+<div class="im"><img src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1100&q=80" alt="Fresh produce display" loading="lazy"></div>
+<div>
+<span class="tag" style="color:#6b6b6b">Our promise</span>
+<h2>Quality you can taste.</h2>
+<p>We work directly with farms and bakeries within a short drive of the city. Fewer miles means fresher food, fairer prices for growers, and less waste for everyone.</p>
+<a href="#" class="btn blk" data-go="contact">Get in touch</a>
+</div>
+</div>
+</div>
+<div class="sec dark">
+<div class="wrap">
+<div class="feats">
+<div class="feat"><em>01</em><div><h3>Local first</h3><p>Over 60% of our range comes from producers within 100 km.</p></div></div>
+<div class="feat"><em>02</em><div><h3>Honest pricing</h3><p>Fair to growers, fair to you. No hidden fees at checkout.</p></div></div>
+<div class="feat"><em>03</em><div><h3>Less waste</h3><p>Smart ordering and recyclable packaging keep waste to a minimum.</p></div></div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- CONTACT -->
+<section class="page" id="contact">
+<div class="sec dark ph" style="padding-bottom:56px">
+<div class="wrap"><span class="tag">Contact</span><h1>Say hello.</h1><p>Questions about an order or want to supply us? We reply within a few hours.</p></div>
+</div>
+<div class="sec">
+<div class="wrap cols2">
+<form class="form" id="cf">
+<label>Name<input type="text" placeholder="Your name" required></label>
+<label>Email<input type="email" placeholder="you@email.com" required></label>
+<label>Topic<select><option>Order help</option><option>Delivery</option><option>Become a supplier</option><option>Other</option></select></label>
+<label>Message<textarea placeholder="How can we help?"></textarea></label>
+<button class="btn blk" type="submit">Send message</button>
+</form>
+<div class="info" style="margin-top:36px">
+<div><h3>Store &amp; pickup</h3><p>128 Market Street<br>Open daily 8 am – 9 pm</p></div>
+<div><h3>Phone</h3><p>(555) 014-2290</p></div>
+<div><h3>Email</h3><p>hello@tahagrocery.com</p></div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- CART -->
+<section class="page" id="cart">
+<div class="sec ph" style="padding-bottom:24px">
+<div class="wrap"><span class="tag">Your basket</span><h1>Cart</h1></div>
+</div>
+<div class="sec" style="padding-top:24px">
+<div class="wrap cartgrid">
+<div>
+<div class="crow"><img src="https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=300&q=80" alt="Hass avocados"><div><h3>Hass Avocados</h3><small>Pack of 4 · Qty 1</small></div><b>$5.99</b></div>
+<div class="crow"><img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=300&q=80" alt="Sourdough loaf"><div><h3>Sourdough Loaf</h3><small>800 g · Qty 1</small></div><b>$6.50</b></div>
+<div class="crow"><img src="https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=300&q=80" alt="Whole milk"><div><h3>Fresh Whole Milk</h3><small>2 L · Qty 1</small></div><b>$3.99</b></div>
+<p style="margin-top:20px"><a href="#" class="va" data-go="shop">← Continue shopping</a></p>
+</div>
+<div class="sum">
+<div><span>Subtotal</span><span>$16.48</span></div>
+<div><span>Delivery</span><span>$3.00</span></div>
+<div class="t"><span>Total</span><span>$19.48</span></div>
+<a href="#" class="btn" data-go="delivery">Choose delivery slot</a>
+</div>
+</div>
+</div>
+</section>
+
+</main>
+
+<footer>
+<div class="wrap">
+<div class="fbig">Taha<br>Grocery</div>
+<div class="fgrid">
+<div class="full"><h4>Visit</h4><ul><li>128 Market Street</li><li>Daily 8 am – 9 pm</li><li>hello@tahagrocery.com</li></ul></div>
+<div><h4>Shop</h4><ul><li><a href="#" data-go="shop">All products</a></li><li><a href="#" data-go="p1">Fruit</a></li><li><a href="#" data-go="p3">Bakery</a></li><li><a href="#" data-go="p4">Dairy</a></li></ul></div>
+<div><h4>Company</h4><ul><li><a href="#" data-go="about">About</a></li><li><a href="#" data-go="delivery">Delivery</a></li><li><a href="#" data-go="contact">Contact</a></li></ul></div>
+<div><h4>Account</h4><ul><li><a href="#" data-go="cart">Cart</a></li><li><a href="#" data-go="home">Home</a></li></ul></div>
+</div>
+<div class="fcopy"><span>© 2025 Taha Grocery. All rights reserved.</span><span>Fresh groceries, delivered.</span></div>
+</div>
+</footer>
+
+<script>
+(function(){
+var b=document.body,c=document.getElementById('cnt'),n=3;
+function go(id){
+document.querySelectorAll('.page').forEach(function(p){p.classList.toggle('active',p.id===id)});
+document.querySelectorAll('.nav-links a').forEach(function(a){a.classList.toggle('on',a.dataset.go===id)});
+b.classList.remove('menu-open');
+b.classList.toggle('cart-page',id==='cart');
+window.scrollTo(0,0);
+}
+document.addEventListener('click',function(e){
+var a=e.target.closest('[data-go]');
+if(a){e.preventDefault();go(a.dataset.go);return}
+if(e.target.closest('.burger')){b.classList.toggle('menu-open');return}
+if(e.target.closest('.add')){
+n++;c.textContent=n;c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump');
+}
+});
+document.getElementById('sf').addEventListener('submit',function(e){e.preventDefault();go('shop')});
+document.getElementById('cf').addEventListener('submit',function(e){
+e.preventDefault();e.target.querySelector('button').textContent='Message sent ✓';
+});
+})();
+</script>
+<script>(function(){
+try{document.documentElement.classList.add("aiwp-routed")}catch(e){}
+function qs(s,r){return (r||document).querySelector(s)}
+function qsa(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function norm(v){return String(v||"").replace(/^#/,"").replace(/^\/+/,"").toLowerCase()}
+function pageMatches(el,target){
+  if(!el)return false;
+  var id=norm(el.id),key=norm(el.getAttribute("data-page")||el.getAttribute("data-key")||"");
+  var t=norm(target);
+  return id===t||id==="page-"+t||key===t||id.replace(/^page-/,"")===t;
+}
+function showPage(raw){
+  var target=norm(raw)||"home";
+  if(target.indexOf("property/")===0)target=target;
+  var pages=qsa(".page,[data-page],[data-key]");
+  if(!pages.length)return;
+  var found=null;
+  for(var i=0;i<pages.length;i++){
+    if(pageMatches(pages[i],target)){found=pages[i];break;}
+  }
+  if(!found&&target==="home"){
+    found=qs("#home,#page-home,.page[data-page='home'],.page[data-key='home']")||pages[0];
+  }
+  pages.forEach(function(p){p.classList.remove("active","is-active");p.style.display="none";});
+  if(found){found.classList.add("active","is-active");found.style.display="block";}
+  try{document.documentElement.scrollTop=0;document.body.scrollTop=0;}catch(e){}
+}
+function fromHash(){showPage(location.hash||"#home")}
+document.addEventListener("click",function(e){
+  var a=e.target&&e.target.closest?e.target.closest("a[href], [data-nav]"):null;
+  if(!a)return;
+  var href=a.getAttribute("href")||"";
+  var nav=a.getAttribute("data-nav")||"";
+  var target="";
+  if(nav)target=nav;
+  else if(href.charAt(0)==="#")target=href.slice(1);
+  else return;
+  if(!target)return;
+  e.preventDefault();
+  try{history.pushState(null,"","#"+String(target).replace(/^#/,""))}catch(err){}
+  showPage(target);
+},true);
+window.addEventListener("hashchange",fromHash);
+fromHash();
+var burger=qs("[data-mobile-toggle],.nav-toggle,.burger");
+if(burger){burger.addEventListener("click",function(){document.body.classList.toggle("nav-open")});}
+})();</script></body>
+</html>

@@ -20,6 +20,8 @@ export function loadRuntimeConfig() {
   return {
     agencyEmailDomains: env("AGENCY_EMAIL_DOMAINS", "bestechvision.com"),
     lookbackMinutes: Number(env("AIWP_LOOKBACK_MINUTES", "180")) || 180,
+    /** How far back a reused Meet link's Calendar invite can be and still match a new Drive transcript. */
+    driveEventLookbackDays: Number(env("AIWP_DRIVE_EVENT_LOOKBACK_DAYS", "30")) || 30,
     calendarHours: Number(env("AIWP_CALENDAR_HOURS", "6")) || 6,
     transcriptWaitMs: Number(env("AIWP_TRANSCRIPT_WAIT_MS", "45000")) || 45000,
     transcriptMaxAttempts: Number(env("AIWP_TRANSCRIPT_MAX_ATTEMPTS", "6")) || 6,
