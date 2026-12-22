@@ -112,6 +112,9 @@ function validatePayload(body, cfg) {
     previousPrototypeHtml: body.previousPrototypeHtml || body.prototype_html || null,
     previousRequirements: body.requirements || body.previousRequirements || null,
     approvedConceptId: body.approvedConceptId || body.previousConceptId || null,
+    parentConceptId: body.parentConceptId || body.parent_concept_id || body.previousConceptId || null,
+    designConceptId: body.design_concept_id || body.designConceptId || null,
+    personalApiRevision: Boolean(body.personalApiRevision),
     versionNumber: body.versionNumber || null,
     designVersionLabel: body.designVersionLabel || null,
     appBaseUrl: String(body.appBaseUrl || cfg.appBaseUrl || "").replace(/\/$/, ""),
@@ -770,7 +773,9 @@ async function postDashboardFailedCallback(cfg, ctx, slot, errorMessage) {
     client_id: null,
     project_id: null,
     correlation_id: eventId,
-    idempotency_key: `aiwp53:${ctx.transcriptFileId}:failed:${provider}:${aiBackend}`,
+    idempotency_key: ctx.designConceptId
+      ? `aiwp53:${ctx.transcriptFileId}:failed:${provider}:${aiBackend}:${ctx.designConceptId}`
+      : `aiwp53:${ctx.transcriptFileId}:failed:${provider}:${aiBackend}`,
     timestamp,
     status: "failed",
     n8n_execution_id: `grok-${eventId}`,
@@ -778,7 +783,7 @@ async function postDashboardFailedCallback(cfg, ctx, slot, errorMessage) {
       message: String(errorMessage || "Design generation failed").slice(0, 500),
     },
     result: {
-      design_concept_id: null,
+      design_concept_id: ctx.designConceptId || null,
       create_if_missing: true,
       force_new_version: false,
       meeting_id: ctx.meetingId,
@@ -790,6 +795,10 @@ async function postDashboardFailedCallback(cfg, ctx, slot, errorMessage) {
       drive_client_folder_id: ctx.clientFolderId,
       drive_transcript_file_id: ctx.transcriptFileId,
       drive_transcript_file_name: ctx.transcriptFileName,
+      parent_concept_id: ctx.designConceptId
+        ? ctx.parentConceptId || ctx.approvedConceptId || null
+        : null,
+      rejection_feedback: ctx.designConceptId ? ctx.rejectionFeedback || null : null,
       title: "Website design concept",
       summary: "Design generation failed for this client mail.",
     },
@@ -839,12 +848,14 @@ async function postDashboardCallback(cfg, ctx, design) {
     client_id: null,
     project_id: null,
     correlation_id: eventId,
-    idempotency_key: `aiwp53:${ctx.transcriptFileId}:${design.designVersionLabel}:${provider}:${aiBackend}`,
+    idempotency_key: ctx.designConceptId
+      ? `aiwp53:${ctx.transcriptFileId}:${design.designVersionLabel}:${provider}:${aiBackend}:${ctx.designConceptId}`
+      : `aiwp53:${ctx.transcriptFileId}:${design.designVersionLabel}:${provider}:${aiBackend}`,
     timestamp,
     status: "succeeded",
     n8n_execution_id: `grok-${eventId}`,
     result: {
-      design_concept_id: null,
+      design_concept_id: ctx.designConceptId || null,
       create_if_missing: true,
       force_new_version: Boolean(ctx.regenerate),
       meeting_id: ctx.meetingId,
@@ -868,6 +879,10 @@ async function postDashboardCallback(cfg, ctx, design) {
       live_ai: design.liveAi,
       content_hash: contentHash,
       design_spec: design.designSpec,
+      parent_concept_id: ctx.designConceptId
+        ? ctx.parentConceptId || ctx.approvedConceptId || null
+        : null,
+      rejection_feedback: ctx.designConceptId ? ctx.rejectionFeedback || null : null,
       title: design.title,
       summary: design.summary,
       n8n_resume_url: null,
@@ -972,7 +987,11 @@ async function runSingleProvider(
     // Cursor-Claude and Anthropic-key Claude both use provider=anthropic — keep them distinct.
     return rowBackend === wantAiBackend;
   });
-  if (active && !ctx.regenerate && !ctx.approveExisting) {
+  const isSurgicalChatRevision =
+    ctx.revisionMode === "surgical" &&
+    Boolean(ctx.previousPrototypeHtml) &&
+    Boolean(ctx.designConceptId);
+  if (active && !ctx.regenerate && !ctx.approveExisting && !isSurgicalChatRevision) {
     return {
       ok: true,
       skip: true,
@@ -1123,8 +1142,43 @@ export async function runDesign(body, options = {}) {
 
   // Claude Design tab: personal Anthropic + OpenAI + Gemini (skip missing keys)
   if (options.personalApi) {
-    const apiProviders = personalApiProviders(cfg);
+    const surgicalRevision =
+      validated.revisionMode === "surgical" &&
+      Boolean(validated.previousPrototypeHtml) &&
+      Boolean(validated.designProvider);
+    const apiProviders = surgicalRevision
+      ? personalApiProviders(cfg).includes(validated.designProvider)
+        ? [validated.designProvider]
+        : []
+      : personalApiProviders(cfg);
     if (!apiProviders.length) {
+      if (surgicalRevision) {
+        const error = `No personal API key enabled for ${validated.designProvider}.`;
+        try {
+          await postDashboardFailedCallback(
+            cfg,
+            validated,
+            {
+              provider: validated.designProvider,
+              aiBackend: "api",
+              model: personalModelForProvider(cfg, validated.designProvider),
+            },
+            error,
+          );
+        } catch (callbackErr) {
+          console.warn(
+            `[design] failed callback skipped for ${validated.designProvider}/api:`,
+            String(callbackErr?.message || callbackErr).slice(0, 240),
+          );
+        }
+        return {
+          ok: false,
+          skipped: true,
+          mode: "personal_api",
+          reason: error,
+          results: [],
+        };
+      }
       return {
         ok: true,
         skipped: true,
@@ -1136,7 +1190,9 @@ export async function runDesign(body, options = {}) {
     }
     const results = [];
     const skipped = [];
-    for (const provider of ["anthropic", "openai", "gemini"]) {
+    for (const provider of surgicalRevision
+      ? apiProviders
+      : ["anthropic", "openai", "gemini"]) {
       if (!apiProviders.includes(provider)) {
         skipped.push({
           provider,
@@ -1447,6 +1503,15 @@ if (isMain) {
     if (args.jobPath && args.flags.has("finalize") && out.ok && !out.skip) {
       const { markJobDone } = await import("./lib/jobs.mjs");
       // Only mark done when all providers finished — agent may finalize one provider at a time
+    }
+    if (
+      args.jobPath &&
+      args.flags.has("personal-api") &&
+      body?.revisionMode === "surgical" &&
+      body?.design_concept_id
+    ) {
+      const { markJobDone } = await import("./lib/jobs.mjs");
+      markJobDone(args.jobPath, out);
     }
     console.log(JSON.stringify(out, null, 2));
     process.exit(out.ok ? 0 : 1);
